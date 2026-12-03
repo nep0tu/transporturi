@@ -1025,12 +1025,12 @@ BUILD.aerian=function(){
     env:{top:0x5c86b8,hor:0xdfe8ee,bot:0xb9c4c4,fog:0xd8e2e8,fogD:.006,sunDir:[.4,.5,.6],sunCol:0xfffaf0,sunI:2,hemiS:0xf4f8ff,hemiG:0x8a7a5a,hemiI:.75,bloom:.2},
     view:{from:[-25,25,38],pos:[7,3.4,12],target:[2,2,-6]},focus:V3(2,2,-6),
     hotspots:[
-      {at:()=>fly.position.clone().add(V3(0,3.4,0)),k:'17 dec. 1903, 10:35',t:'Wright Flyer',b:'12 s · 37 m',p:'Orville stă culcat pe aripa de jos și conduce. Avionul decolează de pe o șină de lemn, contra vântului. Primul zbor: 12 secunde și 37 de metri.'},
+      {d:14,at:()=>fly.position.clone().add(V3(0,3.4,0)),k:'17 dec. 1903, 10:35',t:'Wright Flyer',b:'12 s · 37 m',p:'Orville stă culcat pe aripa de jos și conduce. Avionul decolează de pe o șină de lemn, contra vântului. Primul zbor: 12 secunde și 37 de metri.'},
       {at:()=>wil.position.clone().add(V3(0,2.3,0)),k:'Wilbur Wright',t:'Fratele care aleargă',b:'',p:'Wilbur a ținut aripa ca avionul să nu se încline la pornire, apoi a alergat pe lângă el. Frații au aruncat o monedă ca să decidă cine zboară primul.'},
       {at:()=>tri.position.clone().add(V3(0,2.2,0)),k:'Fotografia',t:'John T. Daniels',b:'',p:'Un salvamar din zonă, care nu mai făcuse niciodată o fotografie, a apăsat declanșatorul exact la momentul decolării. Poza lui e pe telefonul lui Gabi.'},
       {at:()=>V3(-30,6,-20),k:'1906 · 1910',t:'Vuia și Vlaicu',b:'',p:'Traian Vuia a decolat în 1906, la Paris, doar cu forța motorului, fără șină și fără vânt de față. Aurel Vlaicu a zburat cu avionul său în 1910.'},
       {cls:'kids',at:()=>crew.position.clone().add(V3(0,2.3,0)),k:'Din 2026',t:'Gabi, Tudor și Ianis',b:'',p:'Ianis: „12 secunde? Atât stau eu la coada la check-in.” Tudor: „Eu zbor doar dacă am loc la culoar pentru picior.”'},
-      {cls:'holo',at:()=>holo.obj.position.clone().add(V3(0,6,0)),k:'Azi',t:'Avionul de linie',b:'~900 km/h',p:'Un avion de linie modern zboară cu ~900 km/h, la 11 km altitudine, cu sute de pasageri. Doar aripa lui e mai lungă decât tot primul zbor al fraților Wright.'}],
+      {cls:'holo',d:45,at:()=>holo.obj.position.clone().add(V3(0,6,0)),k:'Azi',t:'Avionul de linie',b:'~900 km/h',p:'Un avion de linie modern zboară cu ~900 km/h, la 11 km altitudine, cu sute de pasageri. Doar aripa lui e mai lungă decât tot primul zbor al fraților Wright.'}],
     update(t,dt){const a=wp.array;for(let i=0;i<a.length;i+=3)a[i+1]=Math.sin(wb[i]*.08+t*1.2)*.3+Math.cos(wb[i+2]*.1+t)*.25;wp.needsUpdate=true;
       cyc=(t%14)/14;const x0=-7,y0=H(2,-6)+.1;let x,y,pitch=0;
       if(cyc<.15){x=x0;y=y0}else if(cyc<.3){const k=(cyc-.15)/.15;x=x0+k*k*14;y=y0}else if(cyc<.62){const k=(cyc-.3)/.32;x=x0+14+k*37;y=y0+Math.sin(k*Math.PI)*3;pitch=Math.cos(k*Math.PI)*.12}else{const k=Math.min(1,(cyc-.62)/.1);x=x0+51+k*3;y=y0}
@@ -1080,12 +1080,12 @@ BUILD.spatial=function(){
     env:{top:0x050812,hor:0x1c2638,bot:0x0e1320,fog:0x141c2a,fogD:.0065,sunDir:[-.3,.4,-.8],sunCol:0x9fb0d0,sunI:.6,hemiS:0x7c8cb0,hemiG:0x1a1a20,hemiI:.55,stars:1.2,bloom:.75,bloomT:.85},
     view:{from:[40,25,40],pos:[16,5.5,12],target:[0,12,-22]},focus:V3(0,14,-22),
     hotspots:[
-      {at:()=>rocket.position.clone().add(V3(0,34,0)),k:'12 apr. 1961, 9:07',t:'Racheta Vostok',b:'108 min',p:'O rachetă cu 4 propulsoare laterale care se desprind după 2 minute. În vârf, capsula Vostok 1, o sferă de 2,3 m în care stătea Gagarin.'},
+      {d:48,at:()=>rocket.position.clone().add(V3(0,22,0)),k:'12 apr. 1961, 9:07',t:'Racheta Vostok',b:'108 min',p:'O rachetă cu 4 propulsoare laterale care se desprind după 2 minute. În vârf, capsula Vostok 1, o sferă de 2,3 m în care stătea Gagarin.'},
       {at:()=>V3(0,6,PZ-14),k:'Lansarea',t:'„Poehali!”',b:'„Să mergem!”',p:'La decolare, Gagarin a spus „Poehali!” („Să mergem!”). După un singur ocol al Pământului, a aterizat cu parașuta, separat de capsulă.'},
       {at:()=>V3(-22,4.5,8),k:'Baikonur',t:'Cosmodromul',b:'',p:'Cosmodromul Baikonur, din stepa Kazahstanului, e cel mai vechi din lume și se folosește și azi.'},
       {at:()=>V3(-30,10,-30),k:'14 mai 1981',t:'Dumitru Prunariu',b:'7 zile',p:'Primul român în spațiu a zburat tot de la Baikonur și a petrecut aproape 8 zile pe stația spațială Saliut 6.'},
       {cls:'kids',at:()=>crew.position.clone().add(V3(0,2.3,0)),k:'Din 2026',t:'Gabi, Tudor și Ianis',b:'',p:'Tudor: „Și ăsta n-avea nici volan, nici GPS.” Ianis numără în gând până la zero.'},
-      {cls:'holo',at:()=>holo.obj.position.clone().add(V3(0,14,0)),k:'Azi',t:'Starship',b:'~120 m',p:'Starship (SpaceX) e cea mai mare rachetă construită vreodată, cam 120 m. În 2024, boosterul ei a fost prins la întoarcere de „brațele” turnului de lansare, ca să poată fi refolosit.'}],
+      {cls:'holo',d:26,at:()=>holo.obj.position.clone().add(V3(0,14,0)),k:'Azi',t:'Starship',b:'~120 m',p:'Starship (SpaceX) e cea mai mare rachetă construită vreodată, cam 120 m. În 2024, boosterul ei a fost prins la întoarcere de „brațele” turnului de lansare, ca să poată fi refolosit.'}],
     update(t,dt){ph=(t%24)/24;let lift=0;
       const open=Math.min(1,Math.max(0,(ph-.08)/.12));arms.forEach(a=>a.children[0].rotation.x=-open*.5);
       const ign=ph>.22&&ph<.95;flame.visible=ign;fl.intensity=ign?(mobile?6:10)+Math.sin(t*30)*2:0;
@@ -1221,14 +1221,14 @@ function enterEra(i){
     hsBox.innerHTML='';hsEls=cur.hotspots.map(h=>{const b=document.createElement('button');b.className='hs'+(h.cls?' '+h.cls:'');b.innerHTML='<i>+</i><span>'+h.t+'</span>';b.setAttribute('aria-label',h.t);b.onclick=()=>{flyTo(h);openPanel(h)};hsBox.appendChild(b);return b});
     setHolo(holoOn);closePanel();
     if(innerWidth>760)$('card').classList.add('on');else $('card').classList.remove('on');
-    fly=null;const v=cur.view;controls.autoRotate=false;$('tourBtn').classList.remove('on');
+    fly=null;track=null;const v=cur.view;controls.autoRotate=false;$('tourBtn').classList.remove('on');
     const to=V3(...v.pos),tg=V3(...v.target);if(innerWidth<761){to.sub(tg).multiplyScalar(1.45).add(tg);to.y+=1}
     cam.position.set(...v.from);controls.target.copy(tg);intro={t:0,from:V3(...v.from),to,tg};controls.enabled=false;
     $('home').classList.add('off');$('ui').classList.add('on');
     $('prev').disabled=i===0;$('next').disabled=i===ERAS.length-1;
     $('fade').classList.remove('on');try{history.replaceState(null,'','#'+e.id)}catch(_){}
   },560)}
-function toHome(){$('fade').classList.add('on');setTimeout(()=>{$('ui').classList.remove('on');$('card').classList.remove('on');$('home').classList.remove('off');closePanel();hsBox.innerHTML='';hsEls=[];
+function toHome(){track=null;$('fade').classList.add('on');setTimeout(()=>{$('ui').classList.remove('on');$('card').classList.remove('on');$('home').classList.remove('off');closePanel();hsBox.innerHTML='';hsEls=[];
   document.querySelectorAll('.tcard.zoom').forEach(c=>c.classList.remove('zoom'));controls.autoRotate=true;controls.autoRotateSpeed=.35;$('fade').classList.remove('on');try{history.replaceState(null,'','#')}catch(_){}},560)}
 function openPanel(h){if(h.photo&&!photo.userData.ok&&innerWidth>760){$('card').classList.add('on');$('cFig').scrollIntoView({behavior:'smooth',block:'nearest'});return}
   const p=$('panel');p.classList.remove('holo','kids');if(h.cls)p.classList.add(h.cls);$('pk').textContent=h.k;$('ph').textContent=h.t;$('pb').textContent=h.b||'';$('pb').hidden=!h.b;$('pp').textContent=h.p;p.classList.add('on');if(innerWidth<761)$('card').classList.remove('on')}
@@ -1245,25 +1245,26 @@ addEventListener('keydown',ev=>{if(!$('ui').classList.contains('on'))return;if(e
 
 
 /* ---- free camera: fly-to, click-to-zoom, WASD, reset ---- */
-function flyToPoint(p,dist){if(!cur)return;intro=null;controls.autoRotate=false;$('tourBtn').classList.remove('on');
+function flyToPoint(p,dist,src){if(!cur)return;track=null;intro=null;controls.autoRotate=false;$('tourBtn').classList.remove('on');
   const dir=cam.position.clone().sub(controls.target);dir.normalize();if(dir.y<.18){dir.y=.18;dir.normalize()}
-  fly={t:0,fc:cam.position.clone(),ft:controls.target.clone(),tt:p.clone(),tc:p.clone().add(dir.multiplyScalar(dist))}}
-function flyTo(h){const p=h.at().clone();const big=p.y>10;p.y-=big?6:1.4;flyToPoint(p,h.d||(big?20:(h.cls==='holo'?9:6.5)))}
-function resetView(){if(!cur||!cur.view)return;const v=cur.view,tg=V3(...v.target),to=V3(...v.pos);if(innerWidth<761){to.sub(tg).multiplyScalar(1.45).add(tg);to.y+=1}
+  const rel=dir.multiplyScalar(dist);fly={t:0,fc:cam.position.clone(),ft:controls.target.clone(),tt:p.clone(),tc:p.clone().add(rel),rel,src,off:src?p.clone().sub(src()):null}}
+function flyTo(h){const p=h.at().clone();const big=p.y>10;p.y-=big?6:1.4;flyToPoint(p,h.d||(big?26:(h.cls==='holo'?12:10)),h.at);trackName=h.t}
+function resetView(){if(!cur||!cur.view)return;track=null;const v=cur.view,tg=V3(...v.target),to=V3(...v.pos);if(innerWidth<761){to.sub(tg).multiplyScalar(1.45).add(tg);to.y+=1}
   fly={t:0,fc:cam.position.clone(),ft:controls.target.clone(),tt:tg,tc:to}}
 $('viewBtn').onclick=resetView;
+let track=null,trackName='';const tChip=document.createElement('button');tChip.className='btn';tChip.hidden=true;tChip.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));z-index:30';tChip.onclick=()=>{track=null};document.body.appendChild(tChip);
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let downAt=null;
 canvas.addEventListener('pointerdown',e=>{downAt={x:e.clientX,y:e.clientY,t:performance.now()};fly=null});
 canvas.addEventListener('pointerup',e=>{if(!downAt||!cur||!$('ui').classList.contains('on'))return;const d=Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y),dt=performance.now()-downAt.t;downAt=null;
   if(d>7||dt>350)return;const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
   const hits=ray.intersectObject(cur.G,true).filter(h=>(h.object.isMesh||h.object.isInstancedMesh)&&h.object.visible&&!(h.object.material&&h.object.material.blending===THREE.AdditiveBlending)&&h.distance<400);
-  if(!hits.length)return;let o=hits[0].object,top=o;while(top.parent&&top.parent!==cur.G)top=top.parent;
+  if(!hits.length){track=null;return}let o=hits[0].object,top=o;while(top.parent&&top.parent!==cur.G)top=top.parent;
   const box=new THREE.Box3().setFromObject(top),sz=box.getSize(V3()).length();
-  if(top.isMesh&&sz>60){flyToPoint(hits[0].point,Math.max(4,cam.position.distanceTo(controls.target)*.5));return}
-  const c=box.getCenter(V3());flyToPoint(c,Math.min(40,Math.max(3.5,sz*1.1)))});
+  if(top.isMesh&&sz>60){flyToPoint(hits[0].point,Math.max(6,cam.position.distanceTo(controls.target)*.5));return}
+  const c=box.getCenter(V3());flyToPoint(c,Math.min(60,Math.max(6,sz*1.4)),()=>top.getWorldPosition(V3()));trackName=top.name||'obiectul'});
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 function moveKeys(dt){if(!cur||!$('ui').classList.contains('on'))return;let f=(keys.w?1:0)-(keys.s?1:0),s=(keys.d?1:0)-(keys.a?1:0),u=(keys.e?1:0)-(keys.q?1:0);if(!f&&!s&&!u)return;
-  fly=null;const fw=controls.target.clone().sub(cam.position);fw.y=0;fw.normalize();const rt=V3(-fw.z,0,fw.x);const sp=dt*Math.max(4,cam.position.distanceTo(controls.target)*.8);
+  fly=null;track=null;const fw=controls.target.clone().sub(cam.position);fw.y=0;fw.normalize();const rt=V3(-fw.z,0,fw.x);const sp=dt*Math.max(4,cam.position.distanceTo(controls.target)*.8);
   const m=fw.multiplyScalar(f*sp).add(rt.multiplyScalar(s*sp));m.y=u*sp;cam.position.add(m);controls.target.add(m)}
 
 const trail=$('trail');
@@ -1284,7 +1285,9 @@ function frame(){
   if(intro){intro.t+=dt/2.6;const k=ease(Math.min(1,intro.t));cam.position.lerpVectors(intro.from,intro.to,k);cam.position.y+=Math.sin(k*Math.PI)*4;controls.target.copy(intro.tg);
     if(intro.t>=1){intro=null;controls.enabled=true}}
   moveKeys(dt);
-  if(fly){fly.t+=dt/1.1;const k=ease(Math.min(1,fly.t));cam.position.lerpVectors(fly.fc,fly.tc,k);controls.target.lerpVectors(fly.ft,fly.tt,k);if(fly.t>=1)fly=null}
+  if(track&&cur){const now=track.src().add(track.off),d=now.clone().sub(track.last);cam.position.add(d);controls.target.add(d);track.last=now}
+  if(fly){fly.t+=dt/1.3;const k=ease(Math.min(1,fly.t));if(fly.src){fly.tt=fly.src().add(fly.off);fly.tc=fly.tt.clone().add(fly.rel)}cam.position.lerpVectors(fly.fc,fly.tc,k);controls.target.lerpVectors(fly.ft,fly.tt,k);if(fly.t>=1){if(fly.src)track={src:fly.src,off:fly.off,last:fly.tt.clone()};fly=null}}
+  tChip.hidden=!(track&&$('ui').classList.contains('on'));if(!tChip.hidden)tChip.textContent='◎ Urmăresc: '+trackName+'  ✕';
   controls.update();
   if(cur){cur.update(time,dt);
     const C=cur.crew.userData;[C.gabi,C.tudor,C.ianis].forEach((p,k)=>{const U=p.userData;U.chest.scale.y=1+Math.sin(time*1.6+k)*.006;p.updateMatrixWorld();v3.copy(cur.focus);p.worldToLocal(v3);
