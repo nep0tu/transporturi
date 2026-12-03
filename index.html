@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cum se mișcă lumea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Archivo:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a fixed night-time 3D world (bloom-lit) behind a tall scroll; chapter cards ride over it
+(left/right on desktop, bottom sheet on phones), then the page turns into paper "analysis" boards. */
+:root{
+--night:#060a11; --night-2:#0d1520; --sodium:#ffb547; --sodium-2:#ffd58f; --steel:#8fa3b8; --ink-light:#eef1f4; --ink-soft:#c6cfd9;
+--paper:#f2efe8; --paper-ink:#121820; --clay:#b9946b; --clay-ink:#8a6a43; --line:#cfc9be; --muted:#5b6470; --bad:#b4472f; --good:#2f7a52;
+--f-display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+--f-body:"Archivo","Helvetica Neue",Arial,sans-serif;
+--f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+--safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+--gl:max(16px,env(safe-area-inset-left,0px)); --gr:max(16px,env(safe-area-inset-right,0px));
+color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--night);-webkit-text-size-adjust:100%}
+body{background:var(--night);color:var(--ink-light);font-family:var(--f-body);font-size:16px;line-height:1.55;overflow-x:hidden}
+#scene{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;display:block;z-index:0;
+background:radial-gradient(120% 80% at 50% 100%,#1a2638 0%,var(--night) 60%)}
+.fx{position:fixed;inset:0;z-index:1;pointer-events:none;
+background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+.fx::after{content:"";position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{position:relative;z-index:2}
+.gut{padding-left:var(--gl);padding-right:var(--gr)}
+/* top HUD */
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--safe-t);z-index:10;background:var(--night)}
+.hud{position:fixed;z-index:9;left:0;right:0;top:var(--safe-t);display:flex;align-items:center;justify-content:space-between;gap:1rem;
+padding:14px var(--gr) 12px var(--gl);font-family:var(--f-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--steel);
+background:linear-gradient(rgba(6,10,17,.75),rgba(6,10,17,0));transition:color .4s,background .4s}
+.hud b{color:var(--ink-light);font-weight:600}
+.hud .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(143,163,184,.18)}
+.hud .bar i{display:block;height:100%;width:100%;background:var(--sodium);transform-origin:left;transform:scaleX(0);box-shadow:0 0 12px var(--sodium)}
+.hud.paper{color:var(--muted);background:linear-gradient(rgba(242,239,232,.92),rgba(242,239,232,0))}
+.hud.paper b{color:var(--paper-ink)}
+#chap{color:var(--sodium);min-width:9ch;text-align:right}
+.hud.paper #chap{color:var(--clay-ink)}
+/* hero */
+.hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-block:18vh 8vh}
+.eyebrow{font-family:var(--f-mono);font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sodium)}
+.hero h1{font-family:var(--f-display);font-weight:900;text-transform:uppercase;line-height:.8;letter-spacing:-.01em;
+font-size:clamp(5rem,21vw,19rem);margin:.12em 0 .14em;color:var(--ink-light)}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.02em}
+.hero h1 .ln>span{display:inline-block;animation:rise 1.1s cubic-bezier(.2,.8,.2,1) both}
+.hero h1 .ln:nth-child(2)>span{animation-delay:.12s}
+.hero h1 .ln:nth-child(3)>span{animation-delay:.24s;color:var(--sodium);text-shadow:0 0 50px rgba(255,181,71,.45)}
+@keyframes rise{from{transform:translateY(105%)}to{transform:none}}
+.hero-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.6rem 3rem}
+.hero p{max-width:32rem;font-size:clamp(1rem,1.5vw,1.2rem);color:var(--ink-soft);margin:0}
+.hstats{display:flex;gap:2.2rem;flex-wrap:wrap}
+.hstats div{display:flex;flex-direction:column}
+.hstats strong{font-family:var(--f-display);font-weight:800;font-size:2.4rem;line-height:1;color:var(--ink-light);font-variant-numeric:tabular-nums}
+.hstats span{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--steel)}
+.scrollcue{margin-top:2.4rem;display:flex;align-items:center;gap:.8rem;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--steel)}
+.scrollcue i{display:block;width:1px;height:44px;background:linear-gradient(var(--sodium),transparent);animation:cue 2s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(.2);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(.2);transform-origin:bottom}}
+/* marquee */
+.marq{overflow:hidden;border-block:1px solid rgba(255,181,71,.25);background:rgba(6,10,17,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.marq div{display:flex;width:max-content;animation:marq 28s linear infinite}
+.marq span{font-family:var(--f-display);font-weight:800;text-transform:uppercase;font-size:clamp(1.6rem,4vw,2.8rem);padding:.35rem 1.4rem;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(238,241,244,.55)}
+.marq span:nth-child(odd){color:var(--sodium);-webkit-text-stroke:0}
+@keyframes marq{to{transform:translateX(-50%)}}
+/* chapters */
+.step{min-height:150vh;min-height:150svh;display:flex;align-items:flex-start;position:relative}
+.card{position:sticky;top:calc(var(--safe-t) + 13vh);width:min(31rem,100%);
+background:linear-gradient(160deg,rgba(14,21,32,.82),rgba(6,10,17,.78));backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);
+border:1px solid rgba(255,181,71,.22);border-radius:4px;padding:1.6rem 1.6rem 1.5rem;display:flex;flex-direction:column;gap:.95rem;overflow:hidden;
+box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.card::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:linear-gradient(90deg,var(--sodium),transparent 70%)}
+.ghost{position:absolute;right:-.06em;top:-.22em;font-family:var(--f-display);font-weight:900;font-size:10rem;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(255,181,71,.18);pointer-events:none;user-select:none}
+.step:nth-of-type(even) .card{margin-left:auto}
+.num{font-family:var(--f-mono);font-size:.74rem;color:var(--sodium);letter-spacing:.16em}
+.card h2{font-family:var(--f-display);font-weight:800;text-transform:uppercase;font-size:clamp(2.5rem,5vw,3.9rem);line-height:.9;margin:0;text-wrap:balance;position:relative}
+.metric{display:flex;align-items:baseline;gap:.7rem;padding:.5rem 0 .2rem;border-top:1px solid rgba(143,163,184,.2)}
+.metric strong{font-family:var(--f-display);font-weight:900;font-size:clamp(2.6rem,5vw,3.6rem);line-height:1;color:var(--sodium);text-shadow:0 0 24px rgba(255,181,71,.35);font-variant-numeric:tabular-nums;white-space:nowrap}
+.metric span{font-size:.88rem;color:var(--ink-soft)}
+.card p{margin:0;color:#d3dae2}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:0;font-size:.9rem}
+.facts dt{font-family:var(--f-mono);color:var(--sodium-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.facts dd{margin:0;color:#c3ccd6;min-width:0}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;font-size:.86rem}
+.pc div{min-width:0}
+.pc b{display:block;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;margin-bottom:.2rem}
+.pc .plus b{color:#7fd6a4}.pc .minus b{color:#ff8a7a}
+.pc span{color:#c3ccd6}
+.more{display:none}
+/* reveal: only when JS has run, starting from a visible resting state */
+.js .card .rv{transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s}
+.js .card:not(.in) .rv{transform:translateY(18px);opacity:.25}
+.js .card .rv:nth-child(3){transition-delay:.06s}.js .card .rv:nth-child(4){transition-delay:.12s}.js .card .rv:nth-child(5){transition-delay:.18s}.js .card .rv:nth-child(6){transition-delay:.24s}
+/* rail = the presentation's own timeline */
+.rail{position:fixed;z-index:8;right:calc(var(--gr) + 4px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end}
+.rail a{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--steel);font-family:var(--f-mono);font-size:.66rem;letter-spacing:.08em;padding:.3rem 0;position:relative}
+.rail a::after{content:"";width:24px;height:11px;border:1px solid currentColor;border-radius:2px;transition:.3s}
+.rail a+a::before{content:"";position:absolute;right:12px;top:-7px;height:14px;width:1px;background:rgba(143,163,184,.4)}
+.rail a span{opacity:0;transform:translateX(6px);transition:.25s;white-space:nowrap;background:rgba(6,10,17,.7);padding:.1rem .35rem;border-radius:2px}
+.rail:hover a span,.rail a:focus-visible span{opacity:1;transform:none}
+.rail a.on{color:var(--sodium)}.rail a.on::after{background:var(--sodium);box-shadow:0 0 16px rgba(255,181,71,.7);width:34px}
+.rail a:focus-visible{outline:2px solid var(--sodium);outline-offset:3px}
+.rail.paper a{color:var(--muted)}.rail.paper a.on{color:var(--clay-ink)}.rail.paper a.on::after{background:var(--clay-ink);box-shadow:none}
+@media (min-width:761px){.step{padding-right:calc(var(--gr) + 70px)}}
+/* phones: card becomes a bottom sheet, the 3D stays visible above */
+@media (max-width:760px){
+.rail{display:none}
+.hud{font-size:.64rem;letter-spacing:.1em}
+.hud .brand{display:none}
+.hero{padding-block:16vh 6vh}
+.hstats{gap:1.4rem}.hstats strong{font-size:1.9rem}
+.step{min-height:170svh;align-items:flex-end;padding-bottom:calc(14px + var(--safe-b))}
+.step .card{margin-left:0!important;top:auto;bottom:calc(12px + var(--safe-b));padding:1.15rem 1.1rem 1.1rem;gap:.7rem;max-height:56svh;overflow:auto;
+background:linear-gradient(160deg,rgba(14,21,32,.9),rgba(6,10,17,.88))}
+.ghost{font-size:7rem}
+.card h2{font-size:2.3rem}
+.metric strong{font-size:2.4rem}
+.js .step .card{position:fixed;left:var(--gl);right:var(--gr);width:auto;bottom:calc(12px + var(--safe-b));opacity:0;transform:translateY(30px);pointer-events:none;transition:opacity .45s,transform .45s;z-index:4}
+.js .step .card.act{opacity:1;transform:none;pointer-events:auto}
+.js .step .card{gap:.45rem;padding:.9rem 1rem .85rem;max-height:62svh;background:linear-gradient(160deg,rgba(14,21,32,.8),rgba(6,10,17,.74))}
+.js .step .card h2{font-size:1.85rem}
+.js .step .card .ghost{font-size:5rem}
+.js .step .card .metric{padding:.3rem 0 0}
+.js .step .card .metric strong{font-size:1.9rem}
+.js .step .card .metric span{font-size:.78rem;line-height:1.3}
+.js .step .card:not(.open)>p,.js .step .card:not(.open)>.pc,.js .step .card:not(.open)>.facts{display:none}
+.more{display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;margin-top:.15rem;padding:.55rem .1rem .1rem;border:0;border-top:1px solid rgba(143,163,184,.2);background:none;color:var(--sodium);font-family:var(--f-mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.more::after{content:"+";font-size:1rem;line-height:1}
+.card.open .more::after{content:"–"}
+.more:focus-visible{outline:2px solid var(--sodium);outline-offset:2px}
+.facts{font-size:.84rem}
+.pc{font-size:.82rem;gap:.6rem}
+}
+/* analysis boards */
+.analysis{position:relative;z-index:3;background:var(--paper);color:var(--paper-ink);overflow:hidden}
+.analysis::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 0 47%,rgba(185,148,107,.15) 47% 63%,transparent 63%);pointer-events:none}
+.an-in{position:relative;max-width:1180px;margin:0 auto;padding-block:6rem 4rem;display:flex;flex-direction:column;gap:5rem}
+.an-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem;border-bottom:2px solid var(--paper-ink);padding-bottom:1rem}
+.an-head h2{font-family:var(--f-display);font-weight:900;text-transform:uppercase;font-size:clamp(3.6rem,12vw,8.5rem);line-height:.8;margin:0}
+.an-head p{max-width:26rem;margin:0;color:var(--muted)}
+.lbl{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--clay-ink)}
+.blk{display:flex;flex-direction:column;gap:1.4rem}
+.blk h3{font-family:var(--f-display);font-weight:800;text-transform:uppercase;font-size:clamp(2.1rem,4.4vw,3.1rem);line-height:.92;margin:0;text-wrap:balance}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem}
+.two>*{min-width:0}
+@media (max-width:820px){.two{grid-template-columns:1fr;gap:2rem}}
+.note{font-size:.84rem;color:var(--muted);margin:0;max-width:65ch}
+/* banana map */
+.bmap{position:relative;border:1px solid var(--paper-ink);background:#e7e2d7;overflow:hidden}
+.bmap svg{display:block;width:100%;height:auto}
+.bmap .land{fill:#cfc6b5;stroke:#b3a993;stroke-width:.6}
+.bmap .r-bg{fill:none;stroke:rgba(18,24,32,.18);stroke-width:2.4;stroke-dasharray:4 6}
+.bmap .r{fill:none;stroke:var(--paper-ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.bmap .pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.35rem;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.04em;white-space:nowrap;color:var(--paper-ink);transition:opacity .4s}
+.bmap .pin i{width:9px;height:9px;border-radius:50%;background:var(--paper);border:2px solid var(--paper-ink);flex:none}
+.bmap .pin.l{flex-direction:row-reverse}
+.bmap .pin.off{opacity:.25}
+.bmap .hudkm{position:absolute;left:12px;bottom:12px;background:var(--paper-ink);color:var(--paper);padding:.5rem .8rem;display:flex;flex-direction:column;gap:.1rem}
+.bmap .hudkm small{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+.bmap .hudkm b{font-family:var(--f-display);font-size:2rem;line-height:1;font-variant-numeric:tabular-nums}
+.bmap .hudkm em{font-style:normal;font-family:var(--f-mono);font-size:.66rem;color:#ffd58f}
+@media (max-width:640px){.bmap .pin{font-size:.58rem}.bmap .pin.hide-s{display:none}.bmap .hudkm b{font-size:1.5rem}}
+.bstats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.bstats div{border-top:2px solid var(--paper-ink);padding-top:.6rem;min-width:0}
+.bstats b{display:block;font-family:var(--f-display);font-weight:900;font-size:2.2rem;line-height:1}
+.bstats span{font-size:.86rem;color:var(--muted)}
+@media (max-width:640px){.bstats{grid-template-columns:1fr 1fr}}
+/* history timeline */
+.tl-scroll{overflow-x:auto;padding-bottom:.6rem}
+.tl{position:relative;min-width:1400px;height:200px}
+.tl .axis{position:absolute;left:0;right:0;top:99px;height:2px;background:var(--paper-ink)}
+.tl .ev{position:absolute;top:0;width:96px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:.25rem}
+.tl .ev:nth-child(odd){top:108px;flex-direction:column-reverse}
+.tl .ev b{font-family:var(--f-mono);font-size:.82rem;font-variant-numeric:tabular-nums}
+.tl .ev span{font-size:.8rem;line-height:1.25;color:var(--muted)}
+.tl .ev i{width:13px;height:13px;border-radius:50%;background:var(--paper);border:2px solid var(--paper-ink);margin:.15rem 0}
+.tl .ev.fut i{border-style:dashed;border-color:var(--clay-ink)}
+.tl .brk{position:absolute;top:89px;left:7.5%;font-family:var(--f-mono);font-size:.7rem;color:var(--muted);background:var(--paper);padding:0 .4rem}
+@media (max-width:760px){
+.tl-scroll{overflow:visible}
+.tl{min-width:0;height:auto;display:flex;flex-direction:column;gap:1rem;border-left:2px solid var(--paper-ink);padding-left:1.2rem;margin-left:.4rem}
+.tl .axis,.tl .brk{display:none}
+.tl .ev,.tl .ev:nth-child(odd){position:relative;left:auto!important;top:auto;transform:none;width:auto;flex-direction:row;align-items:baseline;text-align:left;gap:.8rem}
+.tl .ev i{position:absolute;left:calc(-1.2rem - 8px);top:.3rem;margin:0}
+.tl .ev b{min-width:6.5rem}
+.tl .ev span{font-size:.9rem}
+}
+/* big numbers */
+.bign{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.bign div{padding:1.4rem 1.2rem 1.2rem 0;border-bottom:1px solid var(--line);min-width:0}
+.bign div+div{padding-left:1.2rem;border-left:1px solid var(--line)}
+.bign strong{display:block;font-family:var(--f-display);font-weight:900;font-size:clamp(2.8rem,6vw,4.8rem);line-height:.9;font-variant-numeric:tabular-nums}
+.bign span{display:block;margin-top:.5rem;font-size:.9rem;color:var(--muted)}
+@media (max-width:820px){.bign{grid-template-columns:1fr 1fr}.bign div:nth-child(3){padding-left:0;border-left:0}}
+/* charts */
+.chart svg{width:100%;height:auto;display:block}
+.chart .t{font-family:var(--f-mono);font-size:13px;fill:var(--muted)}
+.chart .v{font-family:var(--f-display);font-weight:800;font-size:28px;fill:var(--paper-ink)}
+.chart rect.b{transform-box:fill-box;transform-origin:bottom;transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.chart.pre rect.b{transform:scaleY(0)}
+.chart .v{transition:opacity .6s .6s}.chart.pre .v{opacity:0}
+/* compare */
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:.75rem .8rem;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td:first-child{font-weight:700}
+td small{color:var(--muted);font-weight:400}
+.m{display:inline-flex;gap:4px;vertical-align:middle;margin-right:.5rem}
+.m i{width:10px;height:10px;border-radius:2px;background:var(--line)}
+.m i.on{background:var(--paper-ink)}.m.bad i.on{background:var(--bad)}
+@media (max-width:640px){
+table,tbody,tr,td{display:block}thead{display:none}
+tr{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+td{border:0;padding:0;font-size:.85rem}
+td:first-child{grid-column:1/-1;font-size:1.05rem}
+td[data-l]::before{content:attr(data-l);display:block;font-family:var(--f-mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem}
+}
+.future{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
+.future div{border-top:2px solid var(--paper-ink);padding-top:.8rem;min-width:0}
+.future b{display:block;font-family:var(--f-display);font-size:1.7rem;text-transform:uppercase;line-height:1}
+.future span{font-size:.9rem;color:var(--muted)}
+@media (max-width:820px){.future{grid-template-columns:1fr 1fr}}
+.outro{font-family:var(--f-display);font-weight:900;text-transform:uppercase;font-size:clamp(2.8rem,9vw,6.8rem);line-height:.86;margin:0;text-wrap:balance}
+.outro span{color:var(--clay-ink)}
+.src{font-size:.82rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1.2rem;display:flex;flex-direction:column;gap:.35rem}
+.totop{align-self:flex-start;font-family:var(--f-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--paper-ink);border:1.5px solid var(--paper-ink);padding:.6rem 1rem;text-decoration:none}
+.totop:hover,.totop:focus-visible{background:var(--paper-ink);color:var(--paper)}
+@media (prefers-reduced-motion:reduce){
+.scrollcue i,.marq div,.hero h1 .ln>span{animation:none}
+.js .card .rv,.chart rect.b{transition:none}
+}
+</style>
+</head>
+<body style="margin:0">
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="fx" aria-hidden="true"></div>
+<div class="hud" id="hud">
+<span class="brand"><b>Transporturi</b> · proiect geografie</span>
+<span id="chap">Start</span>
+<div class="bar"><i id="prog"></i></div>
+</div>
+<nav class="rail" id="rail" aria-label="Capitole">
+<a href="#c1" data-i="1"><span>01 Istoria</span></a>
+<a href="#c2" data-i="2"><span>02 Rutier</span></a>
+<a href="#c3" data-i="3"><span>03 Feroviar</span></a>
+<a href="#c4" data-i="4"><span>04 Naval</span></a>
+<a href="#c5" data-i="5"><span>05 Aerian</span></a>
+<a href="#c6" data-i="6"><span>06 Conducte</span></a>
+<a href="#c7" data-i="7"><span>07 Ridesharing</span></a>
+<a href="#c8" data-i="8"><span>08 Drumul bananei</span></a>
+<a href="#c9" data-i="9"><span>09 România</span></a>
+<a href="#c10" data-i="10"><span>10 Poluare și viitor</span></a>
+</nav>
+<main class="wrap">
+<header class="hero gut" id="top">
+<div class="eyebrow">Proiect la geografie · Transporturile</div>
+<h1><span class="ln"><span>Cum se</span></span><span class="ln"><span>mișcă</span></span><span class="ln"><span>lumea</span></span></h1>
+<div class="hero-row">
+<p>De la roată la Hyperloop: șase feluri de a muta lumea, cifrele care contează și drumul unei banane până în Câmpulung.</p>
+<div class="hstats">
+<div><strong>5.500</strong><span>ani de roată</span></div>
+<div><strong>80%+</strong><span>comerț pe mare</span></div>
+<div><strong>~14.000</strong><span>km o banană</span></div>
+</div>
+</div>
+<div class="scrollcue"><i></i>Derulează</div>
+</header>
+<div class="marq" aria-hidden="true"><div>
+<span>Rutier</span><span>Feroviar</span><span>Naval</span><span>Aerian</span><span>Conducte</span><span>Ridesharing</span>
+<span>Rutier</span><span>Feroviar</span><span>Naval</span><span>Aerian</span><span>Conducte</span><span>Ridesharing</span>
+</div></div>
+<section class="step gut" id="c1" data-step="1" data-name="01 Istoria">
+<article class="card">
+<div class="ghost" aria-hidden="true">01</div>
+<div class="num rv">01 / ISTORIA</div>
+<h2 class="rv">De la roată la avion</h2>
+<div class="metric rv"><strong>~5.500</strong><span>de ani de când avem roata</span></div>
+<p class="rv">Cineva a pus o roată sub o căruță. De atunci n-am mai stat locului.</p>
+<dl class="facts rv">
+<dt>~3500 î.Hr.</dt><dd>roata, în Mesopotamia</dd>
+<dt>1825</dt><dd>prima cale ferată publică cu abur, în Anglia</dd>
+<dt>1886</dt><dd>automobilul lui Karl Benz</dd>
+<dt>1903</dt><dd>primul zbor cu motor al fraților Wright</dd>
+</dl>
+</article>
+</section>
+<section class="step gut" id="c2" data-step="2" data-name="02 Rutier">
+<article class="card">
+<div class="ghost" aria-hidden="true">02</div>
+<div class="num rv">02 / RUTIER</div>
+<h2 class="rv">Te lasă fix la ușă</h2>
+<div class="metric rv"><strong>ușă → ușă</strong><span>singurul care face asta</span></div>
+<p class="rv">Cel mai folosit tip de transport, pentru oameni și mărfuri, pe distanțe scurte și medii.</p>
+<div class="pc rv"><div class="plus"><b>Plus</b><span>flexibil, rețea foarte deasă, rapid pe distanțe mici</span></div><div class="minus"><b>Minus</b><span>poluează mult, cele mai multe accidente, ambuteiaje</span></div></div>
+<dl class="facts rv"><dt>Autobahn</dt><dd>în Germania, unele porțiuni n-au limită generală de viteză</dd></dl>
+</article>
+</section>
+<section class="step gut" id="c3" data-step="3" data-name="03 Feroviar">
+<article class="card">
+<div class="ghost" aria-hidden="true">03</div>
+<div class="num rv">03 / FEROVIAR</div>
+<h2 class="rv">Mult, greu, departe</h2>
+<div class="metric rv"><strong>9.289 km</strong><span>Transsiberianul, cea mai lungă cale ferată</span></div>
+<p class="rv">Bun pentru mărfuri grele (cărbune, minereuri, cereale) și pentru călători pe distanțe lungi. Nu stă în trafic.</p>
+<div class="pc rv"><div class="plus"><b>Plus</b><span>capacitate mare, poluează puțin, sigur</span></div><div class="minus"><b>Minus</b><span>traseu fix, construcție scumpă</span></div></div>
+<dl class="facts rv"><dt>1964</dt><dd>Shinkansen, primul tren de mare viteză (Japonia)</dd></dl>
+</article>
+</section>
+<section class="step gut" id="c4" data-step="4" data-name="04 Naval">
+<article class="card">
+<div class="ghost" aria-hidden="true">04</div>
+<div class="num rv">04 / NAVAL</div>
+<h2 class="rv">Încet, dar cară tot</h2>
+<div class="metric rv"><strong>80%+</strong><span>din comerțul mondial (ca volum) merge pe mare</span></div>
+<p class="rv">Cel mai ieftin mod de a muta cantități uriașe. Lumea pe care o cumperi a venit, în mare parte, cu vaporul.</p>
+<dl class="facts rv"><dt>2021</dt><dd>Ever Given blochează Canalul Suez; 367 de nave la coadă pe 29 martie</dd><dt>1869 · 1914</dt><dd>se deschid canalele Suez și Panama</dd></dl>
+</article>
+</section>
+<section class="step gut" id="c5" data-step="5" data-name="05 Aerian">
+<article class="card">
+<div class="ghost" aria-hidden="true">05</div>
+<div class="num rv">05 / AERIAN</div>
+<h2 class="rv">Grăbit și scump</h2>
+<div class="metric rv"><strong>~900 km/h</strong><span>viteza de croazieră a unui avion de linie</span></div>
+<p class="rv">Duce călători și mărfuri ușoare, scumpe sau care se strică repede: flori, medicamente, electronice.</p>
+<div class="pc rv"><div class="plus"><b>Plus</b><span>cel mai rapid, trece peste oceane și munți</span></div><div class="minus"><b>Minus</b><span>cel mai scump, consum mare de combustibil</span></div></div>
+</article>
+</section>
+<section class="step gut" id="c6" data-step="6" data-name="06 Conducte">
+<article class="card">
+<div class="ghost" aria-hidden="true">06</div>
+<div class="num rv">06 / CONDUCTE</div>
+<h2 class="rv">Introvertul grupului</h2>
+<div class="metric rv"><strong>24/7</strong><span>fără șofer, fără pauză, fără claxon</span></div>
+<p class="rv">Petrol prin oleoducte, gaze prin gazoducte, apă. Totul curge continuu, ascuns sub pământ sau pe stâlpi.</p>
+<div class="pc rv"><div class="plus"><b>Plus</b><span>continuu, ieftin în exploatare, nu depinde de vreme</span></div><div class="minus"><b>Minus</b><span>doar lichide și gaze, construcție scumpă, risc de scurgeri</span></div></div>
+</article>
+</section>
+<section class="step gut" id="c7" data-step="7" data-name="07 Ridesharing">
+<article class="card">
+<div class="ghost" aria-hidden="true">07</div>
+<div class="num rv">07 / RIDESHARING</div>
+<h2 class="rv">Aceeași mașină, mai mulți oameni</h2>
+<div class="metric rv"><strong>1 → 4</strong><span>o mașină, patru oameni, costul împărțit</span></div>
+<p class="rv">Împarți drumul sau mașina cu alții printr-o aplicație: Uber, Bolt, BlaBlaCar.</p>
+<div class="pc rv"><div class="plus"><b>Plus</b><span>mai ieftin pe persoană, mai puține mașini pe drum</span></div><div class="minus"><b>Minus</b><span>depinzi de aplicație, prețuri mari la orele de vârf</span></div></div>
+</article>
+</section>
+<section class="step gut" data-step="8" data-name="Analiză" aria-hidden="true" style="min-height:85vh"></section>
+<section class="analysis gut" id="analiza">
+<div class="an-in">
+<div class="an-head">
+<h2>Analiză</h2>
+<p>Cifrele din spatele drumurilor: o banană urmărită pe hartă, România în grafice și cât ne costă, în emisii, să ne mișcăm.</p>
+</div>
+<div class="blk" id="c8">
+<div class="lbl">08 / Drumul bananei</div>
+<h3>~14.000 km până la raft</h3>
+<div class="bmap" id="bmap">
+<svg viewBox="0 0 1000 646" aria-label="Harta drumului bananei din Ecuador până în Câmpulung, prin Canalul Panama, Atlantic, Gibraltar, Mediterana, Istanbul și Constanța" role="img">
+<path class="land" d="M-5,429 24,440 37,436 46,440 54,447 60,452 65,452 79,457 83,457 84,456 86,456 87,459 86,458 85,459 99,472 97,473 99,474 98,479 99,480 103,483 104,481 104,479 106,482 113,486 112,489 114,490 118,493 118,491 126,493 127,496 130,496 131,495 132,499 138,497 135,493 135,491 140,489 141,487 144,487 150,491 149,493 150,497 155,503 156,508 155,510 156,517 155,521 158,522 152,530 149,531 147,533 147,537 145,537 146,539 137,544 138,546 134,555 131,556 133,562 131,564 135,567 138,564 140,567 136,572 130,577 128,582 132,588 129,591 140,599 164,643 163,645 166,651 421,651 421,645 423,640 425,640 430,633 434,625 447,611 450,600 447,587 444,584 438,584 433,582 424,574 414,569 404,569 390,565 382,567 383,564 380,560 360,553 355,557 354,550 342,549 340,547 345,542 345,537 341,536 336,520 333,520 332,517 325,511 318,509 310,507 305,508 304,509 296,508 289,502 287,502 286,498 282,493 275,489 271,489 270,484 265,480 259,480 257,477 263,475 246,475 246,477 242,479 237,478 233,475 219,476 219,473 215,469 210,469 207,464 205,467 206,470 197,473 198,478 200,481 198,486 195,486 193,480 196,476 196,473 193,470 198,469 199,465 195,462 183,471 178,470 177,472 173,472 169,475 168,483 165,484 160,489 156,489 148,484 141,482 131,488 128,488 126,486 123,487 123,485 114,477 112,472 113,463 114,463 114,454 116,449 115,447 116,444 114,442 104,437 100,438 97,437 90,439 83,438 82,439 76,438 80,433 82,420 81,420 81,419 84,421 87,412 85,411 87,406 91,402 91,398 89,397 79,397 67,401 64,413 59,416 38,422 36,419 28,417 19,403 15,390 16,376 20,364 18,361 18,352 20,349 23,345 30,342 37,336 42,334 47,334 52,335 58,334 63,339 68,339 70,337 73,338 74,337 73,336 72,331 75,329 94,329 98,331 103,335 110,331 112,332 118,339 120,343 118,348 126,364 129,366 130,369 133,370 135,369 137,364 138,356 134,347 134,344 129,332 128,326 129,320 136,312 143,306 144,303 148,300 151,300 156,295 163,292 167,286 166,275 164,274 163,266 159,263 163,264 162,259 163,255 164,262 167,266 166,272 172,262 172,258 170,257 169,252 173,255 173,257 178,250 180,244 178,243 180,241 179,242 184,242 193,239 191,237 181,239 187,236 207,232 208,230 206,228 206,231 203,231 201,226 202,219 206,213 220,207 228,202 227,199 245,198 233,206 234,214 239,215 247,208 253,204 269,198 277,192 273,188 272,181 265,192 254,193 245,188 241,170 247,163 241,158 231,159 216,167 205,181 199,183 217,159 226,155 232,147 249,146 264,149 276,147 284,138 296,134 306,126 305,113 302,109 297,107 294,97 290,93 279,90 273,83 263,76 266,69 244,24 240,30 233,45 223,52 218,45 212,43 210,25 210,14 197,12 195,7 182,-5 178,-5 175,-3 165,-5 151,-5 153,18 156,30 148,45 157,55 161,66 162,74 158,83 150,91 139,97 144,103 148,121 144,133 139,136 128,126 123,113 121,101 122,91 103,89 96,84 87,81 82,75 76,70 63,64 53,67 47,45 37,43 37,27 40,16 50,-5 -5,-5 -5,429ZM971,651 970,648 969,624 968,620 965,619 960,608 962,596 957,594 957,590 960,581 963,579 966,571 967,567 970,566 972,563 976,560 987,547 1005,534 1005,475 994,476 989,471 984,467 988,466 988,463 987,461 983,458 974,448 960,438 955,423 948,418 946,409 945,402 946,401 944,393 935,385 934,380 936,379 925,362 913,334 913,333 918,344 924,350 925,349 930,336 928,347 932,347 944,366 948,376 955,381 959,389 960,399 964,406 967,407 972,412 974,418 978,424 981,426 982,429 984,431 985,438 984,439 985,442 983,443 988,453 988,457 990,461 1000,461 1005,456 1005,-5 836,-5 838,4 837,18 843,23 847,31 859,28 871,23 883,21 890,28 883,36 876,36 868,34 859,36 851,40 851,47 856,52 858,50 856,68 850,68 845,58 838,63 835,71 835,80 836,90 827,94 825,100 819,99 818,97 811,95 792,104 787,107 784,104 776,99 772,102 765,105 765,100 758,98 756,87 761,78 763,80 765,75 761,73 760,69 762,65 763,59 757,62 755,66 749,67 745,74 746,86 748,93 749,100 750,104 746,110 744,108 739,108 737,111 732,110 722,115 716,132 713,135 701,139 699,148 683,156 676,152 678,164 667,161 658,163 659,171 669,175 674,180 681,191 680,210 677,216 660,216 635,213 625,220 628,224 627,230 629,241 627,250 624,253 624,259 626,262 629,263 629,268 628,275 632,274 635,275 638,273 645,274 649,282 653,283 660,277 675,277 680,270 685,268 686,263 690,259 688,254 690,246 695,241 695,238 704,236 711,230 711,219 721,216 735,219 741,213 744,212 748,208 751,207 760,211 762,220 773,232 779,236 784,237 787,240 791,242 793,246 796,247 801,257 799,259 798,266 801,265 804,258 807,257 808,253 803,249 806,243 812,245 816,249 817,246 810,239 799,233 801,232 799,229 794,230 786,222 783,214 776,209 774,204 775,197 780,193 786,195 784,196 784,199 786,203 788,198 792,200 793,203 796,207 794,208 800,215 820,227 823,230 824,232 823,241 823,245 827,248 829,253 835,262 839,275 845,279 849,279 847,271 851,270 849,266 855,268 855,263 848,257 851,255 847,250 846,245 847,243 851,248 854,248 858,246 853,241 862,239 869,240 871,246 880,238 888,238 890,236 884,233 881,224 883,217 887,213 889,201 891,202 894,200 894,198 902,185 908,184 909,187 919,190 921,192 915,195 913,197 921,200 919,205 923,207 933,201 940,199 942,196 935,197 931,194 931,188 937,184 943,184 948,181 959,178 960,180 949,184 953,188 948,197 943,198 949,204 956,208 968,219 972,220 976,223 977,229 976,233 968,238 962,237 954,239 944,235 932,229 921,229 913,232 904,238 891,236 888,243 878,244 870,252 875,256 871,263 876,268 880,277 888,277 894,281 899,280 901,277 908,277 914,281 924,281 929,276 935,278 939,277 936,280 939,284 937,287 938,294 931,309 928,319 923,324 912,322 910,324 908,320 903,319 897,320 889,325 872,319 863,319 862,317 850,314 848,310 838,309 833,310 829,314 826,318 828,324 821,330 814,326 798,321 795,314 786,310 780,309 777,309 769,306 766,305 765,301 761,301 760,296 764,292 765,285 763,283 763,279 766,275 766,273 760,276 760,272 755,271 748,274 743,275 740,273 733,273 726,276 723,275 700,277 693,280 689,283 681,285 675,289 665,288 658,288 654,284 649,284 642,298 630,306 626,311 622,322 624,332 609,346 603,347 599,350 595,358 590,361 588,366 586,374 579,380 577,386 577,388 573,394 572,401 576,404 577,407 577,411 578,422 577,429 576,432 576,436 574,440 571,445 568,446 572,449 574,454 573,457 575,464 579,469 582,469 587,473 589,478 593,480 598,487 600,495 604,499 611,502 628,515 635,519 638,519 649,514 658,513 670,514 676,516 697,508 708,506 719,506 724,510 730,519 736,520 748,516 748,518 750,519 751,522 755,523 757,528 754,541 755,542 750,557 755,564 772,584 775,591 774,592 777,597 781,608 778,612 784,623 784,632 776,643 773,651 971,651ZM215,-5 233,1 232,-5 215,-5ZM350,9 357,16 371,17 381,28 390,27 397,1 396,-5 346,-5 350,9ZM724,0 726,33 729,48 738,54 747,51 761,36 766,44 771,62 777,77 779,88 787,88 791,78 799,79 803,68 806,46 813,43 819,27 813,20 808,10 811,-5 728,-5 724,0ZM119,-5 111,-5 112,-3 117,-2 119,-5ZM137,4 140,5 143,-2 141,-5 138,-5 136,-1 137,4ZM111,392 114,392 119,388 126,389 123,390 125,392 134,393 143,397 147,396 148,400 151,403 155,403 158,405 153,409 173,409 177,408 178,406 173,403 168,403 168,401 162,399 149,389 143,390 140,388 134,385 122,384 115,386 109,389 107,392 104,394 110,394 111,392ZM643,125 648,114 647,106 651,98 643,91 637,91 623,106 626,118 621,130 631,131 643,125ZM260,159 263,159 263,157 256,153 247,150 245,151 251,156 260,159ZM281,175 302,174 308,177 303,182 308,182 316,173 317,174 316,183 321,185 324,184 327,175 324,163 319,165 321,157 314,154 311,157 305,154 307,150 302,148 298,151 308,132 304,132 298,135 294,142 287,159 281,165 284,168 280,172 281,175ZM246,183 247,187 256,191 259,190 262,186 256,187 251,185 248,180 246,183ZM145,357 145,360 153,359 153,357 145,357ZM157,364 159,359 153,355 156,359 156,363 157,364ZM151,376 153,380 155,380 155,376 152,369 150,369 149,374 151,376ZM177,418 176,420 180,422 183,421 191,421 195,422 195,424 197,426 200,421 202,420 203,421 207,420 213,420 216,421 218,418 215,415 212,415 212,413 208,413 207,411 201,409 196,409 195,410 185,409 183,411 188,412 188,415 191,418 188,419 177,418ZM227,419 226,420 226,423 236,423 237,421 236,420 227,419ZM163,421 153,419 150,419 149,421 157,425 164,423 163,421ZM262,479 269,479 270,474 264,474 264,477 262,479ZM777,85 775,79 765,83 766,88 773,95 777,85ZM650,148 653,150 658,146 665,147 669,142 672,144 684,141 693,141 700,135 697,130 700,126 701,119 693,117 687,99 682,97 675,82 668,81 674,70 676,59 669,59 662,61 669,47 661,48 655,47 650,58 647,71 651,77 651,89 655,83 657,87 655,92 656,95 665,97 669,105 668,112 658,111 657,118 661,124 653,128 655,132 666,134 660,136 650,148ZM753,235 756,228 754,220 750,223 749,227 750,233 753,235ZM746,239 748,244 748,255 750,257 753,254 756,255 757,243 753,236 750,239 746,239ZM797,263 784,265 776,264 775,269 794,277 795,273 794,270 797,263ZM914,293 917,294 924,291 923,289 928,285 922,288 917,288 916,290 912,290 914,293ZM870,291 871,288 867,289 867,288 857,288 853,285 852,289 860,290 860,292 870,291Z"/>
+<path class="r-bg" d="M138.2,571.3 138.8,564.0 135.9,567.5 129.7,555.7 135.2,528.1 140.7,500.5 141.2,487.4 138.5,483.9 143.4,472.5 172.4,447.1 219.3,425.5 223.4,418.3 275.9,378.3 413.8,315.7 551.7,285.8 624.1,282.8 651.0,282.8 689.7,274.7 758.6,266.9 774.5,272.1 827.6,285.8 849.7,280.7 863.4,266.9 868.3,248.3 871.7,245.6 882.8,240.6 889.7,237.9 891.0,235.6 895.2,227.3 887.2,208.6 880.0,207.2 869.7,206.1 861.2,201.9 862.3,197.9"/>
+<path class="r" id="rpath" d="M138.2,571.3 138.8,564.0 135.9,567.5 129.7,555.7 135.2,528.1 140.7,500.5 141.2,487.4 138.5,483.9 143.4,472.5 172.4,447.1 219.3,425.5 223.4,418.3 275.9,378.3 413.8,315.7 551.7,285.8 624.1,282.8 651.0,282.8 689.7,274.7 758.6,266.9 774.5,272.1 827.6,285.8 849.7,280.7 863.4,266.9 868.3,248.3 871.7,245.6 882.8,240.6 889.7,237.9 891.0,235.6 895.2,227.3 887.2,208.6 880.0,207.2 869.7,206.1 861.2,201.9 862.3,197.9"/>
+<g id="bnn" transform="translate(-50,-50)">
+<circle r="15" fill="#121820"/>
+<path d="M-9,-2 C-6,8 6,8 10,-5 C7,1 -3,3 -9,-2Z" fill="#ffc83a" stroke="#6b4a10" stroke-width="1"/>
+</g>
+</svg>
+<div class="pin" data-k="0.0073" style="left:13.88%;top:87.25%"><i></i>Guayaquil</div><div class="pin" data-k="0.0949" style="left:14.00%;top:75.15%"><i></i>Canalul Panama</div><div class="pin" data-k="0.6697" style="left:65.10%;top:43.75%"><i></i>Gibraltar</div><div class="pin hide-s" data-k="0.9362" style="left:88.97%;top:36.80%"><i></i>Istanbul</div><div class="pin" data-k="0.9686" style="left:88.72%;top:32.27%"><i></i>Constanța</div><div class="pin l" data-k="1.0000" style="left:86.23%;top:30.62%"><i></i>Câmpulung</div>
+<div class="hudkm"><small>kilometri</small><b id="bkm">0</b><em id="bmode">vapor</em></div>
+</div>
+<div class="bstats">
+<div><b>13°C</b><span>în container, ca să rămână verde</span></div>
+<div><b>~10 zile</b><span>doar traversarea Atlanticului</span></div>
+<div><b>~3 săpt.</b><span>de la plantație la raft</span></div>
+<div><b>2 + 1</b><span>oceane și un canal</span></div>
+</div>
+<p class="note">Un traseu tipic, nu drumul exact al unei anumite banane. Distanța e calculată pe traseul din hartă. La final, banana stă câteva zile într-o cameră de coacere, unde se face galbenă.</p>
+</div>
+<div class="blk" id="c1b">
+<div class="lbl">01 / Axa timpului</div>
+<h3>5.500 de ani de transport</h3>
+<div class="tl-scroll"><div class="tl" id="tl"><div class="axis"></div><div class="brk">// salt de ~5.300 de ani</div></div></div>
+<p class="note">Din 1800 încoace, distanțele de pe axă sunt la scară. Roata stă separat, altfel n-ar încăpea pe ecran.</p>
+</div>
+<div class="blk" id="c9">
+<div class="lbl">09 / România</div>
+<h3>Autostrăzi mai multe, port mai liniștit</h3>
+<div class="two">
+<div class="chart pre-able"><p class="note" style="margin-bottom:.6rem">Autostrăzi + drumuri expres, km</p><svg id="ch1" viewBox="0 0 520 300" role="img" aria-label="Kilometri de autostradă: aproximativ 1.270 în 2024, 1.418 la final de 2025, 1.477 în august 2026"></svg></div>
+<div class="chart pre-able"><p class="note" style="margin-bottom:.6rem">Portul Constanța, trafic de mărfuri, milioane de tone</p><svg id="ch2" viewBox="0 0 520 300" role="img" aria-label="Trafic Port Constanța: 92,6 milioane tone în 2023, 77,5 în 2024, 67 în 2025"></svg></div>
+</div>
+<p class="note">Recordul din 2023 al portului a venit mai ales din cerealele ucrainene care au tranzitat Constanța.</p>
+</div>
+<div class="blk">
+<div class="lbl">Comparație</div>
+<h3>Cine câștigă la ce</h3>
+<table id="cmp">
+<thead><tr><th>Tip</th><th>Viteză</th><th>Cost</th><th>Capacitate</th><th>Poluare</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<div class="blk" id="c10">
+<div class="lbl">10 / Poluare și viitor</div>
+<h3>Prețul mișcării</h3>
+<div class="bign">
+<div><strong data-to="31" data-pre="~" data-suf="%">~31%</strong><span>din gazele cu efect de seră ale UE vin din transport (2023)</span></div>
+<div><strong data-to="72.9" data-suf="%" data-dec="1">72,9%</strong><span>din emisiile transportului din UE vin de pe șosele</span></div>
+<div><strong data-to="367">367</strong><span>nave blocate la Suez de Ever Given (29 martie 2021)</span></div>
+<div><strong data-to="2035">2035</strong><span>anul din care UE vinde doar mașini noi fără emisii</span></div>
+</div>
+<div class="future">
+<div><b>Electric</b><span>Mașini și autobuze fără țeavă de eșapament.</span></div>
+<div><b>Maglev</b><span>Trenuri care plutesc magnetic, peste 400 km/h (Shanghai).</span></div>
+<div><b>Drone</b><span>Livrări de colete mici și medicamente, deja testate.</span></div>
+<div><b>Hyperloop</b><span>Capsule prin tuburi cu presiune mică. Deocamdată doar teste.</span></div>
+</div>
+</div>
+<p class="outro">A trecut un ocean ca să ajungă la tine. <span>Respect, banană.</span></p>
+<a class="totop" href="#top">↑ Înapoi la început</a>
+<div class="src">
+<div class="lbl">Surse</div>
+<span>UNCTAD, Review of Maritime Transport (ponderea transportului maritim)</span>
+<span>Supply Chain Dive, cronologia blocajului Ever Given (2021)</span>
+<span>Agenția Europeană de Mediu, emisiile de gaze cu efect de seră din transport (2023)</span>
+<span>Newsweek România, Economedia, CNAIR (kilometri de autostradă)</span>
+<span>Ziarul Financiar, date CN APM Constanța (traficul portului)</span>
+</div>
+</div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+document.documentElement.classList.add('js');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(v,dec=0)=>v.toLocaleString('ro-RO',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+/* ---------- analysis widgets ---------- */
+(function(){
+const ev=[["~3500 î.Hr.","roata",null],["1825","tren public cu abur",1825],["1869","Canalul Suez",1869],["1886","automobilul (Benz)",1886],["1903","avionul (frații Wright)",1903],["1914","Canalul Panama",1914],["1964","Shinkansen",1964],["1979","metroul din București",1979],["1984","Canalul Dunăre–Marea Neagră",1984],["2035","UE: doar mașini noi fără emisii",2035,1]];
+const tl=document.getElementById('tl');
+ev.forEach(([y,t,yr,fut])=>{const d=document.createElement('div');d.className='ev'+(fut?' fut':'');
+d.style.left=(yr===null?4:16+(yr-1800)/(2040-1800)*82)+'%';d.innerHTML='<b>'+y+'</b><i></i><span>'+t+'</span>';tl.appendChild(d)});
+function bars(id,data,max,f,ticks){
+const s=document.getElementById(id),W=520,B=262,T=40,L=50,bw=96,gap=(W-L-3*bw)/4;let g='';
+ticks.forEach(v=>{const y=B-(v/max)*(B-T);g+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#d8d2c6" stroke-width="1"/><text class="t" x="${L-8}" y="${y+4}" text-anchor="end">${fmt(v)}</text>`});
+data.forEach(([lab,v],i)=>{const x=L+gap+i*(bw+gap),h=(v/max)*(B-T),last=i===data.length-1;
+g+=`<rect class="b" style="transition-delay:${i*.12}s" x="${x}" y="${B-h}" width="${bw}" height="${h}" fill="${last?'#121820':'#b9946b'}"/><text class="v" x="${x+bw/2}" y="${B-h-10}" text-anchor="middle">${f(v)}</text><text class="t" x="${x+bw/2}" y="${B+24}" text-anchor="middle">${lab}</text>`});
+g+=`<line x1="${L}" x2="${W}" y1="${B}" y2="${B}" stroke="#121820" stroke-width="2"/>`;s.innerHTML=g}
+bars('ch1',[["2024",1270],["final 2025",1418],["aug. 2026",1477]],1600,v=>'~'+fmt(v),[0,400,800,1200,1600]);
+bars('ch2',[["2023",92.6],["2024",77.5],["2025",67]],100,v=>fmt(v,v%1?1:0),[0,25,50,75,100]);
+const rows=[["Rutier",3,3,1,5,"te lasă la ușă"],["Feroviar",4,2,4,2,"bun pentru marfă grea"],["Naval",1,1,5,3,"cel mai ieftin la volum mare"],["Aerian",5,5,1,5,"cel mai rapid"],["Conducte",2,2,4,1,"doar lichide și gaze"]];
+const w=['','foarte mică','mică','medie','mare','foarte mare'];
+const m=(n,bad)=>`<span class="m${bad?' bad':''}" aria-hidden="true">${[1,2,3,4,5].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}</span>`;
+const tb=document.querySelector('#cmp tbody');
+rows.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${r[0]} <small>· ${r[5]}</small></td><td data-l="Viteză">${m(r[1])}${w[r[1]]}</td><td data-l="Cost">${m(r[2],1)}${w[r[2]]}</td><td data-l="Capacitate">${m(r[3])}${w[r[3]]}</td><td data-l="Poluare">${m(r[4],1)}${w[r[4]]}</td>`;tb.appendChild(tr)});
+// animate-on-view (resting state is the final state; animation only starts for things still below the fold)
+if(!reduce && 'IntersectionObserver' in window){
+const charts=[...document.querySelectorAll('.chart')].filter(c=>c.getBoundingClientRect().top>innerHeight);
+charts.forEach(c=>c.classList.add('pre'));
+const nums=[...document.querySelectorAll('[data-to]')].filter(n=>n.getBoundingClientRect().top>innerHeight);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;io.unobserve(el);
+if(el.classList.contains('chart')){el.classList.remove('pre');return}
+const to=+el.dataset.to,dec=+(el.dataset.dec||0),pre=el.dataset.pre||'',suf=el.dataset.suf||'',big=to>=1000&&to<1900;
+const t0=performance.now(),D=1400;
+(function tick(now){const k=Math.min(1,(now-t0)/D),e2=1-Math.pow(1-k,3);const v=to*e2;
+el.textContent=pre+(to===2035?Math.round(1900+(135)*e2):fmt(v,dec))+suf;if(k<1)requestAnimationFrame(tick)})(t0);
+}),{threshold:.35});
+charts.forEach(c=>io.observe(c));nums.forEach(n=>io.observe(n));
+}
+// phone: compact cards with a Details toggle
+document.querySelectorAll('.step .card').forEach(c=>{const bt=document.createElement('button');bt.type='button';bt.className='more';bt.textContent='Detalii';bt.setAttribute('aria-expanded','false');
+bt.addEventListener('click',()=>{const o=c.classList.toggle('open');bt.setAttribute('aria-expanded',o);bt.textContent=o?'Ascunde':'Detalii'});c.appendChild(bt)});
+// card reveal
+const cio='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)),{threshold:.15}):null;
+document.querySelectorAll('.card').forEach(c=>{if(cio)cio.observe(c);else c.classList.add('in')});
+})();
+/* ---------- banana map, scroll-driven ---------- */
+(function(){
+const box=document.getElementById('bmap'),path=document.getElementById('rpath'),b=document.getElementById('bnn');
+const km=document.getElementById('bkm'),mode=document.getElementById('bmode');const pins=[...box.querySelectorAll('.pin')];
+const L=path.getTotalLength(),KT=[[0.0, 0], [0.0073, 118], [0.0119, 191], [0.0253, 405], [0.0535, 858], [0.0817, 1312], [0.0949, 1521], [0.0993, 1592], [0.1117, 1788], [0.1504, 2395], [0.2022, 3194], [0.2105, 3322], [0.2767, 4312], [0.4286, 6463], [0.5701, 8350], [0.6427, 9298], [0.6697, 9649], [0.7094, 10161], [0.7789, 11050], [0.7957, 11263], [0.8507, 11975], [0.8734, 12271], [0.8929, 12522], [0.9122, 12763], [0.9166, 12817], [0.9288, 12966], [0.9362, 13056], [0.9389, 13089], [0.9482, 13201], [0.9686, 13439], [0.9759, 13524], [0.9863, 13644], [0.9958, 13752], [1.0, 13800]];
+const kmAt=k=>{for(let i=1;i<KT.length;i++)if(KT[i][0]>=k){const a=KT[i-1],b=KT[i];return a[1]+(b[1]-a[1])*((k-a[0])/Math.max(b[0]-a[0],1e-6))}return KT[KT.length-1][1]};
+path.style.strokeDasharray=L;
+function upd(){
+const r=box.getBoundingClientRect(),vh=innerHeight;
+let k=(vh*.85-r.top)/(r.height+vh*.35);k=Math.max(0,Math.min(1,k));
+if(reduce) k=1;
+path.style.strokeDashoffset=L*(1-k);
+const p=path.getPointAtLength(L*k);b.setAttribute('transform',`translate(${p.x},${p.y})`);
+km.textContent=fmt(Math.round(kmAt(k)));
+mode.textContent=(k<0.0073||k>0.9686)?'camion':'vapor';
+pins.forEach(pn=>pn.classList.toggle('off',+pn.dataset.k>k+.001));
+}
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
+})();
+/* ---------- HUD, rail ---------- */
+const steps=[...document.querySelectorAll('[data-step]')];
+const railLinks=[...document.querySelectorAll('.rail a')];
+const hud=document.getElementById('hud'),rail=document.getElementById('rail'),chap=document.getElementById('chap'),progEl=document.getElementById('prog');
+const anaSecs=[['c8',8,'08 Banana'],['c1b',8,'08 Banana'],['c9',9,'09 România'],['c10',10,'10 Viitor']];
+function hudUpdate(){
+const max=document.documentElement.scrollHeight-innerHeight;progEl.style.transform=`scaleX(${max>0?scrollY/max:0})`;
+const an=document.getElementById('analiza'),onPaper=an.getBoundingClientRect().top<70;
+hud.classList.toggle('paper',onPaper);rail.classList.toggle('paper',an.getBoundingClientRect().top<innerHeight*.5);
+let cur=0,name='Start';
+steps.forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.5){cur=+s.dataset.step;name=s.dataset.name}});
+if(an.getBoundingClientRect().top<innerHeight*.5){anaSecs.forEach(([id,i,n])=>{const el=document.getElementById(id);if(el.getBoundingClientRect().top<innerHeight*.6){cur=i;name=n}});if(cur<8){cur=8;name='08 Banana'}}
+if(cur===8&&!onPaper)name='Analiză';
+chap.textContent=name;railLinks.forEach(a=>a.classList.toggle('on',+a.dataset.i===cur));
+steps.forEach(s=>{const c=s.querySelector('.card');if(!c)return;const r=s.getBoundingClientRect();const on=r.top<innerHeight*.55&&r.bottom>innerHeight*.45;c.classList.toggle('act',on);if(!on&&c.classList.contains('open')){c.classList.remove('open');const bt=c.querySelector('.more');if(bt){bt.textContent='Detalii';bt.setAttribute('aria-expanded','false')}}});
+}
+addEventListener('scroll',hudUpdate,{passive:true});addEventListener('resize',hudUpdate);hudUpdate();
+/* ---------- 3D world ---------- */
+(function(){
+if(!window.THREE) return;
+const canvas=document.getElementById('scene');
+const mobile=innerWidth<761;
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance'})}catch(e){return}
+renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:1.75));
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x060a11);
+scene.fog=new THREE.FogExp2(0x0b1424,0.0058);
+const cam=new THREE.PerspectiveCamera(48,1,0.5,3000);
+scene.add(new THREE.HemisphereLight(0x6a8cc0,0x1a120a,0.75));
+const moonL=new THREE.DirectionalLight(0xa8c2ee,0.7);moonL.position.set(-120,200,80);scene.add(moonL);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:.05,flatShading:true},o));
+const E=(c,i=2)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i});
+const box=(w,h,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);
+const gc=document.createElement('canvas');gc.width=gc.height=64;const gx=gc.getContext('2d');
+const gr=gx.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');
+gx.fillStyle=gr;gx.fillRect(0,0,64,64);const glowTex=new THREE.CanvasTexture(gc);
+const glow=(color,size,op=.8)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.set(size,size,1);return s};
+function winTex(seed){const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,64,128);
+let r=seed;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+for(let yy=4;yy<124;yy+=8)for(let xx=4;xx<60;xx+=8){if(rnd()<.42){const w=rnd();x.fillStyle=w<.75?'#ffc36b':(w<.9?'#ffe2a8':'#9fd0ff');x.fillRect(xx,yy,5,5)}}
+const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;return t}
+const winTexs=[winTex(3),winTex(11),winTex(29),winTex(57)];
+// ground + sea
+const land1=box(500,2,560,M(0x141c26));land1.position.set(0,-1,-160);scene.add(land1);
+const land2=box(500,2,420,M(0x141c26));land2.position.set(0,-1,-990);scene.add(land2);
+const seaG=new THREE.PlaneGeometry(700,360,mobile?40:64,mobile?24:36);seaG.rotateX(-Math.PI/2);
+const sea=new THREE.Mesh(seaG,new THREE.MeshStandardMaterial({color:0x0b2944,roughness:.25,metalness:.45,flatShading:true}));
+sea.position.set(0,-1.2,-600);scene.add(sea);
+const seaPos=seaG.attributes.position;const seaBase=Float32Array.from(seaPos.array);
+// mountains ring (Carpathian silhouettes) + moon
+const mtnMat=M(0x1a2433),snow=M(0xbfcbe0,{emissive:0x223044,emissiveIntensity:.3});
+for(let i=0;i<38;i++){const side=i%2?1:-1,z=60-i*32,h=40+((i*37)%50);
+const mt=new THREE.Mesh(new THREE.ConeGeometry(30+((i*13)%25),h,5),mtnMat);mt.position.set(side*(150+((i*29)%80)),h/2-2,z);mt.rotation.y=i;scene.add(mt);
+const cap=new THREE.Mesh(new THREE.ConeGeometry((30+((i*13)%25))*.32,h*.32,5),snow);cap.position.set(mt.position.x,h-h*.16-2,z);cap.rotation.y=i;scene.add(cap)}
+const moon=glow(0xdfe8ff,90,.9);moon.position.set(-260,260,-700);moon.material.fog=false;scene.add(moon);
+const moonCore=new THREE.Mesh(new THREE.SphereGeometry(14,24,16),new THREE.MeshBasicMaterial({color:0xf2f5ff,fog:false}));moonCore.position.copy(moon.position);scene.add(moonCore);
+// forests (instanced)
+const treeG=new THREE.ConeGeometry(1.6,5,6);treeG.translate(0,2.5,0);
+const nT=mobile?260:520,trees=new THREE.InstancedMesh(treeG,M(0x16301f),nT);const dm=new THREE.Object3D();let ti=0,seed=7;
+const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+while(ti<nT){const z=40-rnd()*460,x=(rnd()<.5?-1:1)*(14+rnd()*90);if(Math.abs(x-22)<6&&z<-40)continue;if(x>-44&&x<-14&&z<-395)continue;
+const s=.7+rnd()*1.1;dm.position.set(x,0,z);dm.scale.set(s,s*(.8+rnd()*.6),s);dm.rotation.y=rnd()*6;dm.updateMatrix();trees.setMatrixAt(ti++,dm.matrix)}
+scene.add(trees);
+// history: dirt track + big wheel + campfire
+const dirt=box(8,.1,46,M(0x4a3622));dirt.position.set(0,.02,22);scene.add(dirt);
+const wheel=new THREE.Group();
+wheel.add(new THREE.Mesh(new THREE.TorusGeometry(3,.35,8,24),M(0x6b4a2b)));
+for(let i=0;i<8;i++){const sp=box(.25,5.8,.25,M(0x7a5634));sp.rotation.z=i*Math.PI/8;wheel.add(sp)}
+wheel.add(new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,.9,10).rotateX(Math.PI/2),M(0x3a2814)));
+wheel.position.set(0,3.35,8);scene.add(wheel);
+const fire=glow(0xffa040,9,.85);fire.position.set(-6,1.2,12);scene.add(fire);
+const fireCore=new THREE.Mesh(new THREE.ConeGeometry(.6,1.6,6),E(0xff8a2a,3));fireCore.position.set(-6,.8,12);scene.add(fireCore);
+const firePL=new THREE.PointLight(0xff9a3c,2.4,40,2);firePL.position.set(-6,2,12);scene.add(firePL);
+// embers
+const emG=new THREE.BufferGeometry(),emN=60,emA=new Float32Array(emN*3);for(let i=0;i<emN;i++){emA[i*3]=-6+(Math.random()-.5);emA[i*3+1]=Math.random()*8;emA[i*3+2]=12+(Math.random()-.5)}
+emG.setAttribute('position',new THREE.BufferAttribute(emA,3));
+const embers=new THREE.Points(emG,new THREE.PointsMaterial({color:0xffb050,size:.18,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(embers);
+// road
+const road=box(12,.12,420,M(0x1f242b,{roughness:.55,metalness:.2}));road.position.set(0,.06,-210);scene.add(road);
+for(let z=-4;z>-420;z-=8){const d=box(.3,.02,3.5,E(0xdde3ea,.7));d.position.set(0,.14,z);scene.add(d)}
+for(let z=-10;z>-420;z-=24){[-7.5,7.5].forEach(x=>{
+const p=box(.25,7,.25,M(0x39414c));p.position.set(x,3.5,z);scene.add(p);
+const arm=box(Math.abs(x)*.25,.2,.2,M(0x39414c));arm.position.set(x*.88,7,z);scene.add(arm);
+const h=box(.8,.25,.5,E(0xffc36b,4));h.position.set(x*.76,6.85,z);scene.add(h);
+const g=glow(0xffb547,5,.55);g.position.set(x*.76,6.6,z);scene.add(g)})}
+[-60,-120,-180].forEach(z=>{const pl=new THREE.PointLight(0xffb547,2.6,60,2);pl.position.set(0,7,z);scene.add(pl)});
+const carCols=[0xc23b2b,0x2b5fc2,0xe0e0e0,0x23262b,0xd9a21b,0x3c8c5a];
+function makeCar(col,pin){const g=new THREE.Group();
+const b=box(2,1,4,M(col,{roughness:.35,metalness:.5}));b.position.y=.7;g.add(b);
+const t=box(1.7,.7,2,M(0x10151c,{roughness:.15,metalness:.7}));t.position.set(0,1.5,.2);g.add(t);
+[-.6,.6].forEach(x=>{const hl=box(.4,.25,.1,E(0xfff3d6,5));hl.position.set(x,.75,-2.02);g.add(hl);
+const tlm=box(.4,.25,.1,E(0xff2a1a,4));tlm.position.set(x,.75,2.02);g.add(tlm)});
+const beam=glow(0xfff0c8,5,.45);beam.position.set(0,.8,-3.4);g.add(beam);
+const tail=glow(0xff3020,2.6,.5);tail.position.set(0,.8,2.6);g.add(tail);
+if(pin){const pg=new THREE.Group();const head=new THREE.Mesh(new THREE.SphereGeometry(.7,12,8),E(0xffb547,3));head.position.y=4.2;pg.add(head);
+const cone=new THREE.Mesh(new THREE.ConeGeometry(.7,1.6,12).rotateX(Math.PI),E(0xffb547,3));cone.position.y=3.2;pg.add(cone);
+const ring=new THREE.Mesh(new THREE.RingGeometry(1.4,1.7,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffb547,transparent:true,opacity:.7,side:THREE.DoubleSide}));ring.position.y=.15;pg.add(ring);pg.userData.ring=ring;
+g.add(pg);g.userData.pin=pg}
+return g}
+const movers=[];
+for(let i=0;i<14;i++){const dir=i%2?1:-1;const c=makeCar(carCols[i%carCols.length]);c.position.set(dir>0?3:-3,0,-10-i*28);if(dir>0)c.rotation.y=Math.PI;
+Object.assign(c.userData,{dir,speed:12+(i%4)*3,zmin:-410,zmax:0});scene.add(c);movers.push(c)}
+// railway + train
+const RX=22;
+const bed=box(6,.3,420,M(0x2d2a26));bed.position.set(RX,.15,-260);scene.add(bed);
+[-.9,.9].forEach(dx=>{const r=box(.18,.2,420,M(0xa0aab8,{metalness:.9,roughness:.25}));r.position.set(RX+dx,.42,-260);scene.add(r)});
+const slG=new THREE.BoxGeometry(3,.15,.5),sl=new THREE.InstancedMesh(slG,M(0x3b2e22),190);for(let i=0;i<190;i++){dm.position.set(RX,.32,-50-i*2.2);dm.scale.set(1,1,1);dm.rotation.set(0,0,0);dm.updateMatrix();sl.setMatrixAt(i,dm.matrix)}scene.add(sl);
+for(let z=-60;z>-470;z-=30){const cat=box(.2,8,.2,M(0x4a525c));cat.position.set(RX+3.6,4,z);scene.add(cat);const ca=box(3.6,.15,.15,M(0x4a525c));ca.position.set(RX+1.8,7.8,z);scene.add(ca)}
+const wire=box(.06,.06,420,E(0x8fa3b8,.4));wire.position.set(RX,7.3,-260);scene.add(wire);
+const train=new THREE.Group();const tMat=M(0xdfe5ec,{roughness:.3,metalness:.55});
+const loco=box(3,3.4,10,tMat);loco.position.set(0,2.3,0);train.add(loco);
+const nose=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,3,4,1).rotateX(Math.PI/2).rotateZ(Math.PI/4),tMat);nose.scale.set(1,1.1,1);nose.position.set(0,2,-6.2);train.add(nose);
+const stripe=box(3.05,.35,10,E(0xffb547,2.5));stripe.position.set(0,1.4,0);train.add(stripe);
+const hlT=glow(0xfff3d6,5,.55);hlT.position.set(0,2,-8);train.add(hlT);
+for(let i=1;i<=6;i++){const w=box(3,3.2,11,tMat);w.position.set(0,2.2,i*11.6);train.add(w);
+const st=box(3.05,.25,11,E(0xffb547,2));st.position.set(0,1.3,i*11.6);train.add(st);
+[-1.53,1.53].forEach(x=>{const wn=box(.05,1,9.5,new THREE.MeshStandardMaterial({color:0x111111,emissive:0xffd08a,emissiveIntensity:2.2}));wn.position.set(x,2.7,i*11.6);train.add(wn)})}
+train.position.set(RX,0,-150);scene.add(train);
+const trainPL=new THREE.PointLight(0xffd08a,2.2,40,2);trainPL.position.set(0,5,30);train.add(trainPL);
+// port
+const contCols=[0xb4472f,0x2f6fb4,0xd9a21b,0x3f8a5c,0x8a8f96,0xc96a2b];
+for(let i=0;i<70;i++){const c=box(2.4,2.4,6,M(contCols[i%6],{roughness:.6}));c.position.set(-40+(i%10)*2.6,1.2+Math.floor(i/30)*2.4,-405-Math.floor((i%30)/10)*6.4);scene.add(c)}
+const blinkers=[];
+for(let k=0;k<3;k++){const g=new THREE.Group();
+[-3,3].forEach(x=>{const leg=box(.6,22,.6,M(0xd9a21b));leg.position.set(x,11,0);g.add(leg)});
+const top=box(7,1.2,1.2,M(0xd9a21b));top.position.set(0,22,0);g.add(top);
+const boom=box(1,1,30,M(0xd9a21b));boom.position.set(0,22.5,-12);g.add(boom);
+const red=glow(0xff3020,3,1);red.position.set(0,23.6,-26);g.add(red);blinkers.push(red);
+const fl=new THREE.SpotLight(0xffe2b0,3,60,.5,.6,1.5);fl.position.set(0,21,0);fl.target.position.set(0,0,-10);g.add(fl);g.add(fl.target);
+g.position.set(-25+k*16,0,-420);scene.add(g)}
+// ship
+const ship=new THREE.Group();
+const hull=box(12,5,70,M(0x1d2530,{roughness:.5}));hull.position.y=1.5;ship.add(hull);
+const hullRed=box(12.1,1.2,70.1,M(0x8a2a20));hullRed.position.y=-.4;ship.add(hullRed);
+const bridge=box(10,9,7,M(0xe6e9ee));bridge.position.set(0,8,30);ship.add(bridge);
+const bw=box(10.1,1,7.1,new THREE.MeshStandardMaterial({color:0x111,emissive:0xffd08a,emissiveIntensity:3}));bw.position.set(0,10.5,30);ship.add(bw);
+for(let i=0;i<60;i++){const c=box(2.3,2.3,5.6,M(contCols[(i*7)%6],{roughness:.6}));c.position.set(-3.6+(i%4)*2.4,5.2+Math.floor(i/20)*2.35,-26+Math.floor((i%20)/4)*10.5);ship.add(c)}
+const mast=glow(0xffffff,2.4,.7);mast.position.set(0,14,30);ship.add(mast);
+const wake=new THREE.Mesh(new THREE.PlaneGeometry(14,60).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xcfe4ff,transparent:true,opacity:.12,depthWrite:false}));wake.position.set(0,.2,66);ship.add(wake);
+ship.position.set(-10,0,-560);ship.rotation.y=Math.PI/2;scene.add(ship);
+const shipPL=new THREE.PointLight(0xffd08a,3,90,2);shipPL.position.set(0,16,20);ship.add(shipPL);
+// plane + clouds
+const plane=new THREE.Group();const pMat=M(0xeef2f6,{roughness:.25,metalness:.55});
+plane.add(new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,20,12).rotateZ(Math.PI/2),pMat));
+const noseP=new THREE.Mesh(new THREE.ConeGeometry(1.2,3,12).rotateZ(-Math.PI/2),pMat);noseP.position.x=11.5;plane.add(noseP);
+const wing=box(4,.3,26,M(0xcfd6de));wing.position.set(.5,-.3,0);plane.add(wing);
+const tail=box(2.5,4,.3,M(0xcfd6de));tail.position.set(-9,2.2,0);plane.add(tail);
+const stab=box(2,.25,8,M(0xcfd6de));stab.position.set(-9,.6,0);plane.add(stab);
+const winRow=box(14,.35,2.45,new THREE.MeshStandardMaterial({color:0x111,emissive:0xffe0a8,emissiveIntensity:2}));winRow.position.set(1,.4,0);plane.add(winRow);
+const lR=glow(0xff2a1a,3.5,1);lR.position.set(.5,-.3,-13);plane.add(lR);
+const lG=glow(0x2aff7a,3.5,1);lG.position.set(.5,-.3,13);plane.add(lG);
+const strobe=glow(0xffffff,6,1);strobe.position.set(-9,4.3,0);plane.add(strobe);
+plane.position.set(-40,72,-700);scene.add(plane);
+const trail=new THREE.Mesh(new THREE.BoxGeometry(1,.35,.35),new THREE.MeshBasicMaterial({color:0xdfe6ef,transparent:true,opacity:.22,depthWrite:false}));scene.add(trail);
+const cloudMat=M(0x2a3a50,{transparent:true,opacity:.42});
+for(let i=0;i<24;i++){const c=new THREE.Mesh(new THREE.IcosahedronGeometry(4+((i*37)%7),1),cloudMat);c.position.set(-90+((i*53)%180),44+((i*17)%10),-640-((i*29)%120));c.scale.set(1.8,.5,1.1);scene.add(c)}
+// pipeline
+const PX=-10;
+const pipe=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,240,16).rotateX(Math.PI/2),M(0x8a9099,{metalness:.8,roughness:.3,flatShading:false}));pipe.position.set(PX,3,-900);scene.add(pipe);
+for(let z=-785;z>-1020;z-=12){const s=box(.5,2,.5,M(0x4a525c));s.position.set(PX,1,z);scene.add(s);const s2=box(3,.4,.6,M(0x4a525c));s2.position.set(PX,1.9,z);scene.add(s2)}
+const flow=[];for(let i=0;i<22;i++){const f=new THREE.Mesh(new THREE.SphereGeometry(.45,8,6),E(0xffb547,5));f.position.set(PX,4.25,-780-i*11);scene.add(f);flow.push(f)}
+const pumpG=new THREE.Group();const pump=box(8,6,8,M(0x2f3640));pump.position.y=3;pumpG.add(pump);
+const pumpL=box(8.1,.5,8.1,E(0xffb547,2.2));pumpL.position.y=5.6;pumpG.add(pumpL);pumpG.position.set(PX-9,0,-840);scene.add(pumpG);
+for(let i=0;i<18;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(10+((i*13)%9),10,6),M(0x2a2419));d.scale.y=.22;d.position.set((i%2?1:-1)*(25+((i*31)%60)),0,-790-((i*41)%210));scene.add(d)}
+// city
+for(let gx2=-5;gx2<=5;gx2++)for(let gz=0;gz<8;gz++){if(gx2===0)continue;
+const h=8+((gx2*7+gz*13+50)%9)*5+(Math.abs(gx2)<3?14:0);
+const tex=winTexs[(gx2+gz+10)%4].clone();tex.needsUpdate=true;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1,Math.max(1,Math.round(h/20)));
+const mat=new THREE.MeshStandardMaterial({color:0x1b2330,roughness:.7,metalness:.2,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:1.6});
+const b=box(9,h,9,mat);b.position.set(gx2*14,h/2,-1060-gz*14);scene.add(b);
+if(h>40){const r=glow(0xff3020,2.4,.9);r.position.set(gx2*14,h+1,-1060-gz*14);scene.add(r);blinkers.push(r)}}
+const cityRoad=box(12,.12,140,M(0x1f242b,{roughness:.5,metalness:.2}));cityRoad.position.set(0,.06,-1110);scene.add(cityRoad);
+for(let i=0;i<10;i++){const dir=i%2?1:-1;const c=makeCar(carCols[(i+2)%carCols.length],i%3===0);c.position.set(dir>0?3:-3,0,-1045-i*13);if(dir>0)c.rotation.y=Math.PI;
+Object.assign(c.userData,{dir,speed:9+(i%3)*2,zmin:-1180,zmax:-1040});scene.add(c);movers.push(c)}
+const cityPL=new THREE.PointLight(0xffb547,3,140,2);cityPL.position.set(0,30,-1090);scene.add(cityPL);
+// stars
+const sg=new THREE.BufferGeometry();const sp=[];for(let i=0;i<(mobile?1100:2000);i++){const th=Math.random()*Math.PI*2,ph=Math.random()*Math.PI*.45;const r=1500;sp.push(Math.cos(th)*Math.sin(ph)*r,Math.cos(ph)*r*.6+80,Math.sin(th)*Math.sin(ph)*r-600)}
+sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xcfd9ea,size:1.6,sizeAttenuation:false,transparent:true,opacity:.85,fog:false})));
+// camera path: hero, then an (enter, exit) dolly per chapter, then overview
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const K=[
+[V(28,10,48),V(0,3,0)],
+[V(13,5,21),V(0,3.4,8)],[V(-8,3.2,15),V(0,3.4,6)],
+[V(-9,4.2,-38),V(1,1.5,-100)],[V(6,2.2,-118),V(-2,1,-175)],
+[V(36,6,-212),V(RX,2,-262)],[V(27,2.8,-300),V(RX,2.2,-240)],
+[V(-52,18,-470),V(-10,3,-560)],[V(34,9,-535),V(-10,4,-562)],
+[V(-34,80,-650),V(5,72,-705)],[V(42,77,-722),V(0,72,-700)],
+[V(10,8,-800),V(PX,2.5,-860)],[V(-1,4.5,-898),V(PX,3,-965)],
+[V(-36,42,-990),V(0,6,-1080)],[V(9,11,-1036),V(0,8,-1100)],
+[V(170,360,-380),V(0,0,-620)]
+];
+const posC=new THREE.CatmullRomCurve3(K.map(k=>k[0]),false,'centripetal');
+const tgtC=new THREE.CatmullRomCurve3(K.map(k=>k[1]),false,'centripetal');
+// scroll -> key index. hero section maps 0..1, each chapter maps 2 keys, filler maps the last key.
+let target=0,smooth=0;
+function measure(){
+const mid=scrollY+innerHeight*.5,hero=document.getElementById('top');
+if(mid<hero.offsetTop+hero.offsetHeight){target=Math.max(0,(mid-innerHeight*.5)/hero.offsetHeight);return}
+let v=1;
+for(let i=0;i<steps.length;i++){const el=steps[i],top=el.offsetTop,h=el.offsetHeight;
+if(mid>=top){const f=Math.min(1,(mid-top)/h);v=i<7?(f<.72?1+i*2+f/.72:2+i*2+(f-.72)/.28):15}}
+target=Math.min(15,v);
+}
+addEventListener('scroll',measure,{passive:true});
+// post-processing (bloom) if the add-ons loaded
+let composer=null,bloom=null;
+if(THREE.EffectComposer&&THREE.UnrealBloomPass){
+composer=new THREE.EffectComposer(renderer);
+composer.addPass(new THREE.RenderPass(scene,cam));
+bloom=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),mobile?.85:1.05,.55,.62);
+composer.addPass(bloom);
+}
+let lastW=0,lastH=0;
+function resize(){const w=innerWidth,h=innerHeight;
+if(w===lastW&&Math.abs(h-lastH)<160&&lastH)return; // ignore mobile URL-bar jitter
+lastW=w;lastH=h;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<761?64:46;
+if(w<761)cam.setViewOffset(w,h,0,h*.12,w,h);else cam.clearViewOffset();
+cam.updateProjectionMatrix();
+if(composer){composer.setSize(w,h);composer.setPixelRatio(Math.min(devicePixelRatio,mobile?1:1.5));bloom.resolution.set(w*(mobile?.5:.75),h*(mobile?.5:.75))}}
+addEventListener('resize',()=>{resize();measure()});resize();measure();smooth=target;
+const tp=new THREE.Vector3(),tt=new THREE.Vector3(),trk=new THREE.Vector3();
+const clock=new THREE.Clock();let time=0,visible=true;
+document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible)clock.getDelta()});
+const an=document.getElementById('analiza');
+function frame(){
+requestAnimationFrame(frame);
+if(!visible)return;
+if(an.getBoundingClientRect().top<=0)return; // world fully covered by the paper section
+const dt=Math.min(clock.getDelta(),.05);time+=reduce?dt*.2:dt;
+smooth+=(target-smooth)*(reduce?1:Math.min(1,dt*2.6));
+const u=Math.max(0,Math.min(1,smooth/15));
+posC.getPoint(u,tp);tgtC.getPoint(u,tt);
+tp.x+=Math.sin(time*.3)*.5;tp.y+=Math.sin(time*.42)*.3;
+// tracking shots: lean the aim toward the moving vehicle of the current chapter
+const near=c=>Math.max(0,1-Math.abs(smooth-c)/1.4);
+trk.set(RX,2.2,train.position.z-4);tt.lerp(trk,near(5.5)*.55);
+ship.getWorldPosition(trk);trk.y+=4;tt.lerp(trk,near(7.5)*.6);
+trk.copy(plane.position);tt.lerp(trk,near(9.5)*.85);
+cam.position.copy(tp);cam.lookAt(tt);
+wheel.rotation.z=-time*.6;
+firePL.intensity=2.2+Math.sin(time*13)*.35+Math.sin(time*7)*.35;
+const ea=emG.attributes.position.array;for(let i=0;i<emN;i++){ea[i*3+1]+=dt*(1.2+(i%5)*.3);ea[i*3]+=Math.sin(time*2+i)*dt*.3;if(ea[i*3+1]>9){ea[i*3+1]=.5;ea[i*3]=-6+(Math.random()-.5)}}emG.attributes.position.needsUpdate=true;
+movers.forEach(c=>{const d=c.userData;c.position.z+=d.dir*d.speed*dt;if(c.position.z>d.zmax)c.position.z=d.zmin;if(c.position.z<d.zmin)c.position.z=d.zmax;
+if(d.pin){d.pin.position.y=Math.sin(time*2+c.position.z)*.4;const r=d.pin.userData.ring,s=1+((time*.8+c.position.z*.1)%1)*1.5;r.scale.set(s,s,s);r.material.opacity=.8*(1-(s-1)/1.5)}});
+train.position.z=-150-((time*14)%190);
+ship.position.x=-10+Math.sin(time*.12)*14;
+plane.position.x=-45+((time*8)%110);
+const tl2=Math.max(1,plane.position.x+70);trail.scale.set(tl2,1,1);trail.position.set(plane.position.x-tl2/2-10,plane.position.y,plane.position.z);
+strobe.material.opacity=(time*1.3%1)<.12?1:0;
+blinkers.forEach((b,k)=>b.material.opacity=((time+k*.37)%1.4)<.7?1:.12);
+flow.forEach((g,k)=>{g.position.z=-780-((k*11+time*18)%240)});
+if(Math.abs(cam.position.z+600)<260){const a=seaPos.array;for(let k=0;k<a.length;k+=3){const x=seaBase[k],z=seaBase[k+2];a[k+1]=Math.sin(x*.05+time*.9)*.6+Math.cos(z*.07+time*.7)*.5}
+seaPos.needsUpdate=true;seaG.computeVertexNormals()}
+if(composer)composer.render();else renderer.render(scene,cam);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
