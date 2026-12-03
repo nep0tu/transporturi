@@ -1147,62 +1147,10 @@ BUILD.ride=function(){
       holo.inner.children.forEach(()=>{});lid.rotation.y=t*6;atm.forEach(a=>a.update(t,dt))}};
 };
 
-/* ---------- 12 Drumul bananei ---------- */
-BUILD.banana=function(){
-  seed=121;const G=new THREE.Group();
-  const H=(x,z)=>{let h=(fbm(x*.02,z*.02,4)-.5)*3;h+=Math.max(0,Math.hypot(x,z)-80)*.3*fbm(x*.01,z*.01,2)*2;return h};
-  G.add(terrain(560,mobile?120:200,H,(x,y,z,c)=>{const n=fbm(x*.07,z*.07,3);c.setRGB(.24+n*.1,.3+n*.1,.15+n*.05)}));
-  const plants=[];for(let r=0;r<(mobile?8:12);r++)for(let k=0;k<(mobile?10:14);k++){const x=-36+k*5.4+R(-1,1),z=-14-r*5.4+R(-1,1);if(Math.abs(z+12)<2.5)continue;plants.push(bananaPlant(G,x,H(x,z),z,R(.9,1.3),rnd()<.5))}
-  for(let i=0;i<30;i++){const x=R(-60,60),z=R(8,40);bananaPlant(G,x,H(x,z),z,R(.9,1.3),rnd()<.4)}
-  grass(G,H,3000,0x3f7a2a,70,(x,z)=>Math.hypot(x,z-2)<2.5||Math.abs(z+7.5)<2);
-  // cableway with hanging bunches
-  const CZ=-7.5;G.add(mesh(cyl(.03,.03,200,6).rotateZ(Math.PI/2),M(0x8a8a8a,{metalness:.8}),0,3.2,CZ,false));
-  for(let x=-90;x<=90;x+=10){const p=new THREE.Group();p.add(mesh(bx(.15,3.4,.15),M(0x6a6a6a,{metalness:.6}),0,1.7,0));p.add(mesh(bx(.15,.15,1.2),M(0x6a6a6a,{metalness:.6}),0,3.3,0));p.position.set(x,H(x,CZ),CZ);G.add(p)}
-  const hanging=[];for(let i=0;i<10;i++){const b=new THREE.Group();b.add(mesh(cyl(.012,.012,1,4),M(0x444),0,2.7,0));const bag=mesh(cyl(.28,.15,1,10),M(0x2f6fd0,{roughness:.4,transparent:true,opacity:.92}),0,1.9,0);b.add(bag);G.add(b);hanging.push(b)}
-  const puller=person({H:1.7,skin:0x9a6a48,top:0xe6e0d0,pants:0x3a4a5a,hair:0x1a1410,shoes:0x2a2a2a,flatCap:0xd8c8a0});G.add(puller);
-  // workers carrying bunches
-  const workers=[];for(let i=0;i<3;i++){const w=person({H:R(1.65,1.78),skin:0x9a6a48,top:[0xf2f2ee,0x3a6a9a,0xd8c8a0][i],pants:0x2a3a4a,hair:0x1a1410,shoes:0x2a2a2a,capHat:i===1?0xc23b2b:null});
-    const bn=mesh(cyl(.28,.16,.9,10),M(0x6a9a30,{roughness:.6}),0,.55,0);bn.rotation.z=Math.PI/2;w.userData.chest.add(bn);bn.position.set(.15,.5,0);w.userData.armL.rotation.x=-2.6;
-    w.position.set(-20+i*14,0,-10);G.add(w);workers.push(w)}
-  // packing shed + truck + distant port with ship
-  const shed=new THREE.Group();shed.add(mesh(bx(12,.3,8),M(0x7a7a72),0,4.2,0));[[-5.6,-3.6],[5.6,-3.6],[-5.6,3.6],[5.6,3.6]].forEach(([x,z])=>shed.add(mesh(bx(.25,4.2,.25),M(0x6a6a6a),x,2.1,z)));
-  for(let i=0;i<6;i++)shed.add(mesh(bx(.9,.5,.6),M(0xc9a96a),-3+i*1.2,.9,0));shed.position.set(24,H(24,2),2);G.add(shed);
-  const truck=new THREE.Group();truck.add(mesh(bx(2.2,2.2,2.3),M(0xe6e6e0),3,1.6,0));truck.add(mesh(bx(7,2.6,2.4),M(0xd8d8d2),-1.8,1.9,0));const lg=canvasTex(256,96,(g)=>{g.fillStyle='#d8d8d2';g.fillRect(0,0,256,96);g.fillStyle='#ffc83a';g.font='bold 40px Arial';g.fillText('BANANE 13°C',8,62)});
-  truck.add(mesh(new THREE.PlaneGeometry(5,1.6),new THREE.MeshStandardMaterial({map:lg}),-1.8,2,1.21,false));[2.6,-.4,-3.6].forEach(x=>[-1.1,1.1].forEach(z=>{const w=mesh(cyl(.5,.5,.3,14),M(0x111),x,.5,z);w.rotation.x=Math.PI/2;truck.add(w)}));G.add(truck);
-  const ship=new THREE.Group();ship.add(mesh(bx(60,7,10),M(0x2a3a5a),0,1,0));for(let i=0;i<8;i++)ship.add(mesh(bx(5.6,3+((i*3)%3),9),M([0xb4472f,0x2f6fb4,0xd9a21b,0x3f8a5c][i%4]),-24+i*6.2,6.5,0));ship.add(mesh(bx(6,9,9),M(0xe6e6e0),26,8,0));ship.position.set(60,-1,-140);ship.rotation.y=-.3;G.add(ship);
-  const seaM=mesh(new THREE.PlaneGeometry(600,200).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0x2f5a6a,specular:0xffffff,shininess:60}),0,-1.4,-190,false);G.add(seaM);
-  const crew=placeCrew(G,H,0,3);
-  // hologram: globe with the banana's route
-  const globe=new THREE.Group();globe.add(mesh(sph(2.2,28,20),M(0x333)));const ring=mesh(new THREE.TorusGeometry(2.6,.03,6,64),M(0x333));ring.rotation.x=Math.PI/2;globe.add(ring);
-  const ll=(lat,lon)=>{const a=lat*Math.PI/180,b=lon*Math.PI/180;return V3(Math.cos(a)*Math.sin(b),Math.sin(a),Math.cos(a)*Math.cos(b)).multiplyScalar(2.22)};
-  const route=[[-2.2,-79.9],[9,-79.6],[18,-67],[32,-40],[36,-5.6],[37,10],[36,23],[41,29],[44.2,28.6],[45.3,25]].map(p=>ll(p[0],p[1]));
-  const rc=new THREE.CatmullRomCurve3(route);const tube=mesh(new THREE.TubeGeometry(rc,80,.05,6,false),M(0x333));globe.add(tube);
-  [route[0],route[route.length-1]].forEach(p=>globe.add(mesh(sph(.1,10,8),M(0x333),p.x,p.y,p.z)));
-  globe.position.y=3;globe.rotation.y=1.2;
-  const holo=makeHolo(globe,2.4,.6);holo.obj.position.set(-6,H(-6,-3)+.05,-3);G.add(holo.obj);
-  const routeDot=glow(0xffd23a,.9,1);holo.obj.add(routeDot);const rcW=new THREE.CatmullRomCurve3(route.map(p=>p.clone().applyAxisAngle(V3(0,1,0),1.2).add(V3(0,3,0))));
-  const atm=[mist(G,{n:14,color:0xd8e6d0,op:.26,y:[.5,4],area:80,size:[30,60],center:[0,0,-35],speed:.4}),dust(G,{n:400,color:0xfff6c8,size:.06,area:22,h:6,center:[0,0,-8],vel:[.1,.03,0],op:.6}),birds(G,{n:6,center:[0,20,-40],r:20})];
-  const Lc=180;
-  return {G,crew,holo,
-    env:{top:0x6f9ac0,hor:0xdfe8d8,bot:0x9fb08a,fog:0xc9d8c4,fogD:.0095,sunDir:[.3,.7,-.4],sunCol:0xfff6e0,sunI:2.4,hemiS:0xf0f8ec,hemiG:0x3a4a2a,hemiI:.8,bloom:.45},
-    view:{from:[-25,30,40],pos:[6,3.8,11],target:[0,1.8,-8]},focus:V3(0,1.8,-9),
-    hotspots:[
-      {at:()=>V3(-14,4,CZ),k:'1 · Pe jos și pe cablu',t:'Pe plantație',b:'',p:'Ciorchinii se taie verzi, se pun în pungi albastre (ca să nu se lovească și să-i ferească de insecte) și merg agățați pe un cablu până la hală.'},
-      {at:()=>truck.position.clone().add(V3(0,3.8,0)),k:'2 · Rutier',t:'Camionul frigorific',b:'13°C',p:'De la plantație la portul Guayaquil, bananele merg cu camionul, la temperatură controlată, ca să rămână verzi.'},
-      {at:()=>V3(60,14,-140),k:'3 · Naval',t:'Nava frigorifică',b:'~3 săpt.',p:'Prin Canalul Panama, Oceanul Atlantic, Gibraltar, Mediterana și Bosfor, până în Portul Constanța.'},
-      {at:()=>V3(24,6,2),k:'4 · Feroviar și TIR',t:'Până la raft',b:'',p:'Din Constanța, cu trenul sau cu TIR-ul până la depozit. Acolo stă câteva zile într-o cameră de coacere și se face galbenă. Apoi ajunge în magazinul din Câmpulung.'},
-      {cls:'kids',at:()=>crew.position.clone().add(V3(0,2.3,0)),k:'Final',t:'Gabi, Tudor și Ianis',b:'',p:'După toată călătoria în timp, Ianis cumpără o banană de la magazin. Tudor: „Respect, banană. Ai mers mai mult decât noi toți la un loc.”'},
-      {cls:'holo',at:()=>holo.obj.position.clone().add(V3(0,6,0)),k:'Traseul',t:'Ecuador → Câmpulung',b:'~14.000 km',p:'Pe glob: drumul bananei, de la plantație până în România. Un singur fruct folosește aproape toate tipurile de transport din proiectul nostru.'}],
-    update(t,dt){hanging.forEach((b,i)=>{const x=((t*2+i*8)%Lc)-90;b.position.set(x,0+H(x,CZ)*0,CZ);b.rotation.z=Math.sin(t*2+i)*.05});const px=((t*2+2)%Lc)-90;puller.position.set(px+3,H(px+3,CZ+.6),CZ+.6);puller.rotation.y=Math.PI/2;walk(puller,t,.4);
-      workers.forEach((w,i)=>{const x=-20+i*14+Math.sin(t*.3+i)*6;w.position.set(x,H(x,-10.5),-10.5);w.rotation.y=Math.cos(t*.3+i)>0?Math.PI/2:-Math.PI/2;walk(w,t+i,.45);w.userData.armL.rotation.x=-2.6});
-      const tx=((t*5)%140)-70;truck.position.set(tx,H(tx,10),10);
-      plants.forEach((p,i)=>{p.rotation.z=Math.sin(t*.8+i)*.015});
-      const k=(t*.06)%1;routeDot.position.copy(rcW.getPointAt(k));holo.inner.rotation.y=Math.sin(t*.2)*.15;atm.forEach(a=>a.update(t,dt))}};
-};
-
 /* =================== era manager =================== */
 let fly=null,cur=null,curIdx=-1,clock=new THREE.Clock(),time=0,intro=null,holoOn=true,photo=null,beamLine=null;
 const hsBox=$('hs');let hsEls=[];
+function visDeep(o){while(o){if(!o.visible)return false;o=o.parent}return true}
 function disposeTree(o){o.traverse(m=>{if(m.geometry)m.geometry.dispose()})}
 function fillCard(e,i){$('cK').textContent=String(i+1).padStart(2,'0')+' · '+e.k;$('cHook').textContent=e.hook;$('cBig').textContent=e.big;$('cBigL').textContent=e.bigL;
   $('cFacts').innerHTML='';e.facts.forEach(f=>{const li=document.createElement('li');li.textContent=f;$('cFacts').appendChild(li)});
@@ -1211,7 +1159,7 @@ function fillCard(e,i){$('cK').textContent=String(i+1).padStart(2,'0')+' · '+e.
 function enterEra(i){
   const e=ERAS[i];curIdx=i;$('fade').classList.add('on');
   setTimeout(()=>{
-    if(cur){scene.remove(cur.G);disposeTree(cur.G)}
+    if(cur){if(cur.dispose)cur.dispose();scene.remove(cur.G);disposeTree(cur.G)}
     cur=BUILD[e.id]();scene.add(cur.G);setEnv(cur.env);sun.target.position.copy(cur.focus);
     $('eraK').textContent=String(i+1).padStart(2,'0')+' · '+e.k;$('eraT').textContent=e.t;fillCard(e,i);
     // photo shown from Gabi's phone
@@ -1220,7 +1168,7 @@ function enterEra(i){
     const hs=cur.hotspots.slice();hs.push({cls:'holo',at:()=>photo.position.clone().add(V3(0,photo.scale.y*.6+.2,0)),k:'Poză reală',t:'Din arhivă',b:'',p:e.cap+'. Gabi o arată pe telefon oamenilor din epocă. Sursa: '+e.cred+'.',photo:1});cur.hotspots=hs;
     hsBox.innerHTML='';hsEls=cur.hotspots.map(h=>{const b=document.createElement('button');b.className='hs'+(h.cls?' '+h.cls:'');b.innerHTML='<i>+</i><span>'+h.t+'</span>';b.setAttribute('aria-label',h.t);b.onclick=()=>{flyTo(h);openPanel(h)};hsBox.appendChild(b);return b});
     setHolo(holoOn);closePanel();
-    if(innerWidth>760)$('card').classList.add('on');else $('card').classList.remove('on');
+    if(innerWidth>760&&!cur.noCard)$('card').classList.add('on');else $('card').classList.remove('on');
     fly=null;track=null;const v=cur.view;controls.autoRotate=false;$('tourBtn').classList.remove('on');
     const to=V3(...v.pos),tg=V3(...v.target);if(innerWidth<761){to.sub(tg).multiplyScalar(1.45).add(tg);to.y+=1}
     cam.position.set(...v.from);controls.target.copy(tg);intro={t:0,from:V3(...v.from),to,tg};controls.enabled=false;
@@ -1249,7 +1197,7 @@ function flyToPoint(p,dist,src){if(!cur)return;track=null;intro=null;controls.au
   const dir=cam.position.clone().sub(controls.target);dir.normalize();if(dir.y<.18){dir.y=.18;dir.normalize()}
   const rel=dir.multiplyScalar(dist);fly={t:0,fc:cam.position.clone(),ft:controls.target.clone(),tt:p.clone(),tc:p.clone().add(rel),rel,src,off:src?p.clone().sub(src()):null}}
 function flyTo(h){const p=h.at().clone();const big=p.y>10;p.y-=big?6:1.4;flyToPoint(p,h.d||(big?26:(h.cls==='holo'?12:10)),h.at);trackName=h.t}
-function resetView(){if(!cur||!cur.view)return;track=null;const v=cur.view,tg=V3(...v.target),to=V3(...v.pos);if(innerWidth<761){to.sub(tg).multiplyScalar(1.45).add(tg);to.y+=1}
+function resetView(){if(!cur||!cur.view)return;track=null;if(cur.onReset){cur.onReset();return}const v=cur.view,tg=V3(...v.target),to=V3(...v.pos);if(innerWidth<761){to.sub(tg).multiplyScalar(1.45).add(tg);to.y+=1}
   fly={t:0,fc:cam.position.clone(),ft:controls.target.clone(),tt:tg,tc:to}}
 $('viewBtn').onclick=resetView;
 let track=null,trackName='';const tChip=document.createElement('button');tChip.className='btn';tChip.hidden=true;tChip.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));z-index:30';tChip.onclick=()=>{track=null};document.body.appendChild(tChip);
@@ -1257,7 +1205,7 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let downAt=null;
 canvas.addEventListener('pointerdown',e=>{downAt={x:e.clientX,y:e.clientY,t:performance.now()};fly=null});
 canvas.addEventListener('pointerup',e=>{if(!downAt||!cur||!$('ui').classList.contains('on'))return;const d=Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y),dt=performance.now()-downAt.t;downAt=null;
   if(d>7||dt>350)return;const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
-  const hits=ray.intersectObject(cur.G,true).filter(h=>(h.object.isMesh||h.object.isInstancedMesh)&&h.object.visible&&!(h.object.material&&h.object.material.blending===THREE.AdditiveBlending)&&h.distance<400);
+  const hits=ray.intersectObject(cur.G,true).filter(h=>(h.object.isMesh||h.object.isInstancedMesh)&&visDeep(h.object)&&!(h.object.material&&h.object.material.blending===THREE.AdditiveBlending)&&h.distance<400);
   if(!hits.length){track=null;return}let o=hits[0].object,top=o;while(top.parent&&top.parent!==cur.G)top=top.parent;
   const box=new THREE.Box3().setFromObject(top),sz=box.getSize(V3()).length();
   if(top.isMesh&&sz>60){flyToPoint(hits[0].point,Math.max(6,cam.position.distanceTo(controls.target)*.5));return}
@@ -1296,13 +1244,378 @@ function frame(){
     if(cur.holo&&cur.holo.obj.visible){const h=cur.holo,fl=.75+Math.sin(time*23)*.06+(Math.random()<.02?-.3:0),B=h.inner.userData.base;h.inner.userData.mats[0].opacity=B[0]*fl;h.inner.userData.mats[1].opacity=B[1]*fl;
       const sc=h.base.userData.scan;const kk=(time*.5)%1;sc.position.y=kk*3.5;sc.material.opacity=.6*(1-kk)}
     const ph=C.gabi.userData.phone;ph.children[0].material.emissiveIntensity=1.4+Math.sin(time*6)*.3;
-    if(photo){cur.crew.localToWorld(v3.set(-2.4,2.75,.6));photo.position.lerp(v3,.2);photo.lookAt(cam.position);photo.visible=!!photo.userData.ok&&!photo.userData.hide;
+    if(photo){cur.crew.localToWorld(v3.set(-2.4,2.75,.6));photo.position.lerp(v3,.2);photo.lookAt(cam.position);photo.visible=!!photo.userData.ok&&!photo.userData.hide&&(!cur.photoVis||cur.photoVis());
       photo.userData.scan.material.map.offset.y=-time*.3;ph.getWorldPosition(pw);beamLine.geometry.setFromPoints([pw,photo.position]);beamLine.visible=photo.visible}
     const w=innerWidth,h=innerHeight,on=$('ui').classList.contains('on');cur.hotspots.forEach((s,k)=>{const el=hsEls[k];if(!el)return;const p=s.at();p.project(cam);
-      const vis=on&&p.z<1&&p.x>-1.05&&p.x<1.05&&p.y>-1.05&&p.y<1.05&&!(s.photo&&!(photo&&photo.visible));el.style.opacity=vis?1:0;el.style.pointerEvents=vis?'auto':'none';
+      const vis=on&&p.z<1&&p.x>-1.05&&p.x<1.05&&p.y>-1.05&&p.y<1.05&&!(s.photo&&!(photo&&photo.visible))&&(!s.vis||s.vis());el.style.opacity=vis?1:0;el.style.pointerEvents=vis?'auto':'none';
       el.style.transform=`translate(${(p.x*.5+.5)*w-14}px,${(-p.y*.5+.5)*h-14}px)`})}
   sky.position.copy(cam.position);
   if(composer)composer.render();else renderer.render(scene,cam);
 }
 requestAnimationFrame(frame);
+
+
+/* =================== 12 · Drumul bananei — călătoria la persoana I =================== */
+BUILD.banana=function(){
+  seed=121;const G=new THREE.Group();const Z={};
+  const zone=n=>{const g=new THREE.Group();g.visible=false;G.add(g);Z[n]=g;return g};
+  /* ---------- banana geometry ---------- */
+  const BG=(()=>{const c=new THREE.CatmullRomCurve3([V3(0,0,0),V3(.045,.08,0),V3(.065,.17,0),V3(.04,.27,0)]);const tub=12,rad=7;
+    const g=new THREE.TubeGeometry(c,tub,.034,rad,false);const p=g.attributes.position,tmp=V3();
+    for(let i=0;i<=tub;i++){const P=c.getPointAt(i/tub),k=i/tub,s=.3+.8*Math.sin(Math.PI*k);for(let j=0;j<=rad;j++){const id=i*(rad+1)+j;tmp.fromBufferAttribute(p,id).sub(P).multiplyScalar(s).add(P);p.setXYZ(id,tmp.x,tmp.y,tmp.z)}}
+    g.computeVertexNormals();return g})();
+  const GREEN=new THREE.Color(0x5c9a2e),YELLOW=new THREE.Color(0xf3d33c);
+  const heroMat=new THREE.MeshStandardMaterial({color:GREEN.clone(),roughness:.5});
+  const greenMat=M(0x5c9a2e,{roughness:.6}),yellowMat=M(0xf0cf3a,{roughness:.5}),stem=M(0x6f7f3a);
+  function hand(mat,n=6){const h=new THREE.Group();h.add(mesh(cyl(.035,.045,.1,8),stem,0,-.03,0));
+    for(let k=0;k<n;k++){const a=(k-(n-1)/2);const b=new THREE.Mesh(BG,mat);b.castShadow=true;b.position.set(0,0,a*.055);b.rotation.set(a*.12,0,-.3);h.add(b)}return h}
+  function bunch(mat,bag,flower){const g=new THREE.Group();g.add(mesh(cyl(.04,.05,1.15,8),stem,0,-.5,0));const hands=[];
+    for(let i=0;i<7;i++){const h=hand(mat,5+(i%2));const a=i*1.9;h.position.set(Math.cos(a)*.08,-.14-i*.12,Math.sin(a)*.08);h.rotation.y=-a;g.add(h);hands.push(h)}
+    if(flower){const f=mesh(new THREE.ConeGeometry(.07,.26,8),M(0x6a2a4a),0,-1.2,0);f.rotation.x=Math.PI;g.add(f)}
+    let b=null;if(bag){b=mesh(cyl(.27,.22,1.05,14),new THREE.MeshStandardMaterial({color:0x2f6fd0,transparent:true,opacity:.6,roughness:.3,side:THREE.DoubleSide,depthWrite:false}),0,-.55,0,false);g.add(b)}
+    g.scale.setScalar(1.25);g.userData={hands,bag:b};return g}
+  const card=M(0xc9a96a,{roughness:.95});
+  const boxTex=canvasTex(256,128,(g)=>{g.fillStyle='#c9a96a';g.fillRect(0,0,256,128);g.fillStyle='#1f4fa0';g.font='bold 30px Arial';g.fillText('BANANAS',58,58);g.font='bold 20px Arial';g.fillStyle='#2a6a2a';g.fillText('PRODUCT OF ECUADOR',26,96)});
+  const boxSide=new THREE.MeshStandardMaterial({map:boxTex,roughness:.95});
+  function closedBox(){const b=mesh(bx(.55,.26,.42),[card,card,card,card,boxSide,boxSide]);return b}
+  function openBox(){const g=new THREE.Group();g.add(mesh(bx(.55,.02,.42),card,0,.01,0));
+    g.add(mesh(bx(.55,.26,.02),boxSide,0,.13,.2));g.add(mesh(bx(.55,.26,.02),boxSide,0,.13,-.2));g.add(mesh(bx(.02,.26,.42),card,.27,.13,0));g.add(mesh(bx(.02,.26,.42),card,-.27,.13,0));
+    const lids=[];[-1,1].forEach(s=>{const p=new THREE.Group();p.position.set(0,.26,s*.21);const l=mesh(bx(.55,.015,.21),card,0,0,-s*.105);p.add(l);p.rotation.x=s*2.3;g.add(p);lids.push({p,s})});
+    g.userData.lids=lids;return g}
+  function setLids(b,k){b.userData.lids.forEach(({p,s})=>p.rotation.x=s*2.3*(1-k))}
+  function worker(top,hat){return person({H:R(1.66,1.78),skin:0x9a6a48,top,pants:0x2f3d4c,hair:0x1a1410,shoes:0x2a2a2a,capHat:hat||null})}
+  const face=(p,x,z)=>{p.rotation.y=Math.atan2(x-p.position.x,z-p.position.z)};
+  const L=(a,b,k)=>a+(b-a)*k,cl=k=>Math.max(0,Math.min(1,k)),seg=(k,a,b)=>cl((k-a)/(b-a)),sm=k=>k*k*(3-2*k);
+  const wp=o=>o.getWorldPosition(V3());
+
+  /* ================= Z1 plantation ================= */
+  const z1=zone('plant');
+  const H1=(x,z)=>(fbm(x*.02+3,z*.02,4)-.5)*2.2+Math.max(0,Math.hypot(x,z)-70)*.25;
+  z1.add(terrain(420,mobile?100:160,H1,(x,y,z,c)=>{const n=fbm(x*.07,z*.07,3);c.setRGB(.22+n*.1,.29+n*.1,.14+n*.05);if(Math.abs(z+3.5)<1.4&&x>-4)c.setRGB(.32,.27,.2)}));
+  grass(z1,H1,2400,0x3f7a2a,50,(x,z)=>Math.hypot(x,z)<3||Math.abs(z+3.5)<1.6);
+  for(let r=0;r<(mobile?5:8);r++)for(let k=0;k<(mobile?9:13);k++){const x=-30+k*5+R(-1,1);[-9-r*5,5+r*5].forEach(z0=>{const z=z0+R(-1,1);bananaPlant(z1,x,H1(x,z),z,R(1,1.35),rnd()<.6)})}
+  for(let i=0;i<12;i++){const x=R(-40,60),z=R(-45,-25);bananaPlant(z1,x,H1(x,z),z,R(1,1.4),rnd()<.5)}
+  // hero plant with bendable top
+  const plant=new THREE.Group();plant.position.set(0,H1(0,0)-.05,0);z1.add(plant);
+  plant.add(mesh(cyl(.2,.27,1.7,10),stem,0,.85,0));const ptop=new THREE.Group();ptop.position.y=1.7;plant.add(ptop);
+  ptop.add(mesh(cyl(.16,.2,1.7,10),stem,0,.85,0));
+  for(let k=0;k<8;k++){const f=new THREE.Group();const lf=mesh(bx(.8,.03,2.7),M(k%2?0x3f7a2a:0x4c8a30,{roughness:.9,side:THREE.DoubleSide}),0,0,1.25);lf.rotation.x=.35;f.add(lf);f.position.y=1.7;f.rotation.set(-.3,k*.8,0);ptop.add(f)}
+  const ped=mesh(cyl(.035,.035,.7,6),stem,.25,1.45,0);ped.rotation.z=-1.1;ptop.add(ped);
+  const anchor=new THREE.Object3D();anchor.position.set(.55,1.3,0);ptop.add(anchor);
+  const bunch1=bunch(heroMat,true,true);z1.add(bunch1);
+  const cutter=worker(0xe8e4d8,0xc23b2b);z1.add(cutter);
+  const mach=new THREE.Group();mach.add(mesh(bx(.035,.14,.035),M(0x2a1a10),0,-.05,0));const blade=mesh(bx(.012,.55,.07),M(0xc0c4c8,{metalness:.85,roughness:.25}),0,-.4,0);mach.add(blade);cutter.userData.handR.add(mach);
+  const carrier=worker(0x3a6a9a,0xf2f2ee);z1.add(carrier);
+  carrier.userData.chest.add(mesh(bx(.18,.05,.26),M(0xd8d2c0),.16,.42,0));
+  // cable line to packhouse
+  const CY=2.75,CZ=-3.5;z1.add(mesh(cyl(.025,.025,64,6).rotateZ(Math.PI/2),M(0x8a8a8a,{metalness:.8}),26,CY,CZ,false));
+  for(let x=-4;x<=58;x+=6){const p=new THREE.Group();p.add(mesh(bx(.12,CY+.2,.12),M(0x6a6a6a,{metalness:.6}),0,(CY+.2)/2,0));p.add(mesh(bx(.12,.12,1.1),M(0x6a6a6a,{metalness:.6}),0,CY+.1,0));p.position.set(x,H1(x,CZ),CZ);z1.add(p)}
+  const others=[];for(let i=0;i<4;i++){const b=bunch(greenMat,true,false);b.scale.setScalar(1.15);const hk=mesh(cyl(.015,.015,.3,4),M(0x444),0,.15,0);b.add(hk);z1.add(b);others.push(b)}
+  const shed=new THREE.Group();shed.add(mesh(bx(14,.3,10),M(0x8a8a82),0,4.6,0));[[-6.5,-4.5],[6.5,-4.5],[-6.5,4.5],[6.5,4.5]].forEach(([x,z])=>shed.add(mesh(bx(.25,4.6,.25),M(0x6a6a6a),x,2.3,z)));shed.position.set(64,H1(64,-3),-3);z1.add(shed);
+  const z1atm=[mist(z1,{n:12,color:0xd8e6d0,op:.3,y:[.5,4],area:70,size:[30,60],center:[0,0,-30],speed:.4}),dust(z1,{n:400,color:0xfff6c8,size:.05,area:14,h:5,center:[0,0,-2],vel:[.1,.03,0],op:.6}),birds(z1,{n:6,center:[0,20,-30],r:18})];
+
+  /* ================= Z2 packhouse ================= */
+  const z2=zone('pack');
+  z2.add(mesh(new THREE.PlaneGeometry(400,400).rotateX(-Math.PI/2),M(0x3f6a2a,{roughness:1}),0,-.02,0,false));
+  for(let i=0;i<40;i++){const a=R(0,6.28),r=R(22,70);bananaPlant(z2,Math.cos(a)*r,0,Math.sin(a)*r,R(1,1.4),rnd()<.5)}
+  z2.add(mesh(bx(30,.1,18),M(0x8a8a86,{roughness:.9}),2,.05,0));
+  z2.add(mesh(bx(30,.3,18),M(0x7a8088,{metalness:.4,roughness:.5}),2,5.4,0));
+  for(let x=-12;x<=16;x+=7)[-8.5,8.5].forEach(z=>z2.add(mesh(bx(.25,5.3,.25),M(0x6a6a6a),x,2.7,z)));
+  z2.add(mesh(cyl(.03,.03,12,6).rotateZ(Math.PI/2),M(0x888,{metalness:.8}),-5,2.8,0,false));
+  // tank
+  const TK=new THREE.Group();const tm=M(0x9aa8b0,{metalness:.5,roughness:.4});TK.add(mesh(bx(9,.08,2.2),tm,0,0,0));TK.add(mesh(bx(9,.95,.08),tm,0,.48,1.1));TK.add(mesh(bx(9,.95,.08),tm,0,.48,-1.1));TK.add(mesh(bx(.08,.95,2.2),tm,4.5,.48,0));TK.add(mesh(bx(.08,.95,2.2),tm,-4.5,.48,0));
+  const water=mesh(new THREE.PlaneGeometry(8.9,2.1,30,8).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x4aa8cc,transparent:true,opacity:.72,roughness:.1,metalness:.2}),0,.84,0,false);TK.add(water);TK.position.set(0,0,0);z2.add(TK);
+  const wpA=water.geometry.attributes.position,wpB=Float32Array.from(wpA.array);
+  const bubbles=dust(z2,{n:180,color:0xffffff,size:.05,area:4,h:.7,center:[0,.2,0],vel:[0,.35,0],op:.8});
+  // tables, boxes
+  const table=new THREE.Group();table.add(mesh(bx(3.4,.08,1.4),M(0xb0b8c0,{metalness:.6,roughness:.3}),0,.95,0));[[-1.6,-.6],[1.6,-.6],[-1.6,.6],[1.6,.6]].forEach(([x,z])=>table.add(mesh(bx(.06,.95,.06),M(0x888),x,.47,z)));table.position.set(6.6,0,1.9);z2.add(table);
+  const tray=mesh(bx(.7,.04,.5),M(0x2a6ad0),5.8,1.01,1.9);z2.add(tray);
+  for(let i=0;i<24;i++){const b=closedBox();b.position.set(10+(i%3)*.6,.18+Math.floor(i/6)*.27,-2+Math.floor((i%6)/3)*.45);z2.add(b)}
+  const w1=worker(0xe8e4d8,0x2a6ad0),w2=worker(0x2a6ad0),w3=worker(0xd8c8a0,0xf2f2ee);
+  w1.position.set(-3.6,.1,1.1);face(w1,-3,0);w2.position.set(4.9,.1,1.5);face(w2,4.5,0);w3.position.set(6.6,.1,3.1);face(w3,6.6,1.9);z2.add(w1,w2,w3);
+  const knife=mesh(bx(.02,.3,.05),M(0xc0c4c8,{metalness:.8}),0,-.2,0);w1.userData.handR.add(knife);
+  let bunch2=null,hands2=[];const hand4=hand(heroMat,6);z2.add(hand4);
+  const sticker=mesh(bx(.07,.04,.012),M(0x2a6ad0,{roughness:.4}),.07,.15,.012);hand4.children[3].add(sticker);sticker.rotation.z=.3;
+  const box4=openBox();box4.position.set(7.4,1,1.9);z2.add(box4);
+  const z2atm=[mist(z2,{n:6,color:0xe0ece0,op:.25,y:[1,4],area:60,size:[30,50],center:[0,0,-30],speed:.3})];
+
+  /* ================= Z3 yard + road ================= */
+  const z3=zone('road');
+  const H3=(x,z)=>{const d=Math.abs(z);return d<6?0:(fbm(x*.02,z*.02,3)-.4)*3*Math.min(1,(d-6)/10)};
+  z3.add(terrain(760,mobile?90:150,H3,(x,y,z,c)=>{const n=fbm(x*.05,z*.05,3);c.setRGB(.27+n*.1,.36+n*.1,.18+n*.05);if(Math.abs(z)<4)c.setRGB(.42,.4,.36)}));
+  z3.add(mesh(bx(420,.04,6),M(0x2a2c30,{roughness:.9}),150,.03,0,false));
+  for(let x=-60;x<=360;x+=10)z3.add(mesh(bx(4,.02,.18),E(0xe8e4d8,.3),x,.06,0,false));
+  for(let x=-40;x<=340;x+=16){palm(z3,x+R(-3,3),0,R(9,14),R(.9,1.3));if(rnd()<.6)palm(z3,x+R(-3,3),0,-R(9,14),R(.9,1.2))}
+  for(let i=0;i<70;i++){const x=R(-40,340),z=(rnd()<.5?1:-1)*R(16,40);bananaPlant(z3,x,H3(x,z),z,R(1,1.4),rnd()<.5)}
+  // yard: pallet + truck with reefer container
+  const pallet=new THREE.Group();pallet.add(mesh(bx(1.2,.14,1),M(0x9a7a50),0,.07,0));
+  for(let l=0;l<4;l++)for(let i=0;i<4;i++){const b=closedBox();b.position.set(-.28+(i%2)*.56,.27+l*.27,-.22+Math.floor(i/2)*.44);pallet.add(b)}
+  const box3=closedBox();pallet.add(box3);box3.position.set(-.28,.27+4*.27,-.22);
+  z3.add(pallet);
+  const contTex=canvasTex(512,128,(g)=>{g.fillStyle='#e8e8e4';g.fillRect(0,0,512,128);g.strokeStyle='#c8c8c4';for(let x=0;x<512;x+=12){g.beginPath();g.moveTo(x,0);g.lineTo(x,128);g.stroke()}g.fillStyle='#1f4fa0';g.font='bold 44px Arial';g.fillText('REEFER  ·  13°C',90,80)});
+  function container(col){const g=new THREE.Group();const cm=col?M(col,{roughness:.7}):M(0xe8e8e4,{roughness:.7});const side=col?cm:new THREE.MeshStandardMaterial({map:contTex,roughness:.7});
+    g.add(mesh(bx(12,2.6,2.44),[cm,cm,cm,cm,side,side],0,1.3,0));if(!col){g.add(mesh(bx(.3,2.2,2),M(0x9aa0a8,{metalness:.5}),6.15,1.2,0))}return g}
+  function truck(){const t=new THREE.Group();t.add(mesh(bx(2.3,2.5,2.4),M(0xc23b2b,{roughness:.4,metalness:.3}),7.6,1.9,0));t.add(mesh(bx(.1,1,2.1),M(0x101418,{metalness:.8,roughness:.1}),8.76,2.5,0));
+    t.add(mesh(bx(16,.35,2),M(0x2a2a2a),0,.85,0));[7.6,4.6,-3.5,-5,-6.5].forEach(x=>[-1.05,1.05].forEach(z=>{const w=wheel(.5,.35,M(0x141414),0);w.position.set(x,.5,z);t.add(w)}));
+    [-.7,.7].forEach(z=>t.add(mesh(bx(.06,.2,.35),E(0xfff3d6,3),8.79,1.2,z,false)));return t}
+  const truck3=truck();const cont3=container();cont3.position.set(-1.2,1.02,0);truck3.add(cont3);
+  const doors=[];[-1,1].forEach(s=>{const p=new THREE.Group();p.position.set(-6,0,s*1.22);const d=mesh(bx(.06,2.5,1.2),M(0xdcdcd8),0,1.3,-s*.6);p.add(d);p.rotation.y=s*1.6;cont3.add(p);doors.push({p,s})});
+  truck3.position.set(0,0,-1.6);z3.add(truck3);
+  const fork=worker(0xf2a020,0xf2f2ee);fork.position.set(-14,0,4);z3.add(fork);
+  const z3atm=[mist(z3,{n:14,color:0xe6ece0,op:.25,y:[.5,5],area:200,size:[40,70],center:[150,0,-40],speed:.4}),birds(z3,{n:6,center:[60,20,-30],r:25})];
+  const roadDust=smoke(z3,{n:30,color:0xb8a890,op:.25,life:2.5,size:[.4,3],rise:.4,spread:.6,drift:[-2,0,0]});
+
+  /* ================= Z4 port (Guayaquil / Constanța) ================= */
+  const z4=zone('port');
+  const sea4=mesh(new THREE.PlaneGeometry(800,800,50,50).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0x2f5a6a,specular:0xffffff,shininess:60}),0,-1.2,0,false);z4.add(sea4);
+  const s4A=sea4.geometry.attributes.position,s4B=Float32Array.from(s4A.array);
+  z4.add(mesh(bx(220,2.4,40),M(0x8a8a86,{roughness:.9}),0,-1,22));
+  z4.add(mesh(bx(220,.05,.4),M(0xf2d23a),0,.22,3,false));
+  function ship(){const s=new THREE.Group();s.add(mesh(bx(96,7,17),M(0x2a3a5a,{roughness:.6}),0,-.3,0));s.add(mesh(bx(96,1.2,17.2),M(0xb43a2a),0,-3.4,0));
+    const bow=mesh(new THREE.CylinderGeometry(8.5,8.5,7,3,1,false,0,Math.PI),M(0x2a3a5a),-48,-.3,0);bow.rotation.y=Math.PI/2;bow.scale.set(1,1,.7);s.add(bow);
+    s.add(mesh(bx(8,12,15),M(0xe8e8e4),40,9,0));s.add(mesh(bx(9,1,16),M(0xd8d8d4),40,15.5,0));s.add(mesh(cyl(1,1.2,5,10),M(0x2a2a2a),44,17,0));
+    const cols=[0xb4472f,0x2f6fb4,0xd9a21b,0x3f8a5c,0x7a3a8a,0xe8e8e4];const cg=bx(11.8,2.55,2.4);
+    for(let x=-36;x<=30;x+=12.2)for(let z=-6;z<=6;z+=2.45)for(let l=0;l<3;l++){if(Math.abs(x+0)<1&&Math.abs(z-0)<1.3&&l===2)continue;const c=mesh(cg,M(cols[(Math.abs(x*7+z*3+l*5)|0)%6],{roughness:.7}),x,4.5+l*2.6,z);s.add(c)}
+    return s}
+  const ship4=ship();ship4.position.set(1.2,0,-14);z4.add(ship4);
+  // STS crane
+  const crane=new THREE.Group();const cm=M(0x2a5aa0,{metalness:.4,roughness:.5});
+  [[-7,4],[7,4],[-7,16],[7,16]].forEach(([x,z])=>crane.add(mesh(bx(1,26,1),cm,x,13,z)));
+  crane.add(mesh(bx(16,1.4,1.4),cm,0,26,4));crane.add(mesh(bx(16,1.4,1.4),cm,0,26,16));
+  [-6,6].forEach(x=>crane.add(mesh(bx(1,1.4,62),cm,x,27,-8)));crane.add(mesh(bx(10,6,8),M(0xe8e8e4),0,30,20));
+  const trolley=new THREE.Group();trolley.add(mesh(bx(13,1.2,3),M(0x3a3a3a),0,26,0));crane.add(trolley);
+  const spreader=new THREE.Group();spreader.add(mesh(bx(12.2,.5,2.6),M(0xe8b020),0,0,0));trolley.add(spreader);
+  const ropes=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([V3(-5,26,0),V3(-5,0,0),V3(5,26,0),V3(5,0,0)]),new THREE.LineBasicMaterial({color:0x222222}));trolley.add(ropes);
+  z4.add(crane);
+  const truck4=truck();truck4.position.set(0,0,8);z4.add(truck4);const cont4=container();z4.add(cont4);
+  const signC=document.createElement('canvas');signC.width=512;signC.height=128;const signT=new THREE.CanvasTexture(signC);
+  function sign(txt,sub){const g=signC.getContext('2d');g.fillStyle='#0e2a4a';g.fillRect(0,0,512,128);g.fillStyle='#ffffff';g.font='bold 54px Arial';g.fillText(txt,24,66);g.fillStyle='#f2d23a';g.font='bold 26px Arial';g.fillText(sub,26,108);signT.needsUpdate=true}
+  const board=new THREE.Group();board.add(mesh(new THREE.PlaneGeometry(14,3.5),new THREE.MeshBasicMaterial({map:signT}),0,0,0,false));[-6,6].forEach(x=>board.add(mesh(bx(.3,7,.3),M(0x555),x,-3.5,-.2)));board.position.set(-22,7,18);board.rotation.y=.35;z4.add(board);
+  for(let i=0;i<30;i++){const c=container([0xb4472f,0x2f6fb4,0xd9a21b,0x3f8a5c,0xe8e8e4][i%5]);c.position.set(-60+(i%6)*13,(Math.floor(i/12))*2.6,26+Math.floor((i%12)/6)*3);z4.add(c)}
+  const z4atm=[mist(z4,{n:10,color:0xdcdcd8,op:.25,y:[1,8],area:200,size:[50,80],center:[0,0,-80],speed:.6}),birds(z4,{n:8,center:[0,22,-5],r:25,col:0xf2f2f2})];
+
+  /* ================= Z5 ocean ================= */
+  const z5=zone('ocean');
+  const sea5=mesh(new THREE.PlaneGeometry(1600,1600,mobile?60:100,mobile?60:100).rotateX(-Math.PI/2),new THREE.MeshPhongMaterial({color:0x1f4a66,specular:0xffffff,shininess:80}),0,-1.2,0,false);z5.add(sea5);
+  const s5A=sea5.geometry.attributes.position,s5B=Float32Array.from(s5A.array);
+  const ship5=ship();z5.add(ship5);const cont5=container();cont5.position.set(.6,4.5+2*2.6-1.3,-1.1);ship5.add(cont5);
+  const wake=dust(z5,{n:500,color:0xffffff,size:.7,area:14,h:.4,center:[60,-1,0],vel:[14,0,0],add:false,op:.55});
+  const clouds=mist(z5,{n:16,color:0xffffff,op:.5,y:[40,90],area:500,size:[120,220],center:[0,0,-100],speed:-6});
+  const gulls=birds(z5,{n:5,center:[0,30,0],r:30,col:0xf2f2f2});
+
+  /* ================= Z6 ripening room ================= */
+  const z6=zone('ripen');
+  const room6=mesh(bx(18,5,14),M(0x8a949c,{roughness:.6,metalness:.3,side:THREE.BackSide}),0,2.5,0,false);room6.receiveShadow=true;z6.add(room6);
+  for(let x=-6;x<=6;x+=4)z6.add(mesh(bx(2.4,.06,.5),E(0xd8f0ff,2.2),x,4.95,0,false));
+  const pl6=[];[-4,4].forEach(x=>{const p=new THREE.PointLight(0xcfe8ff,1.6,20,2);p.position.set(x,4.3,0);z6.add(p);pl6.push(p)});
+  for(let i=0;i<8;i++){const s=new THREE.Group();s.add(mesh(bx(1.2,.14,1),M(0x9a7a50),0,.07,0));for(let l=0;l<5;l++)for(let q=0;q<4;q++){const b=closedBox();b.position.set(-.28+(q%2)*.56,.27+l*.27,-.22+Math.floor(q/2)*.44);s.add(b)}
+    s.add(mesh(bx(1.25,1.5,1.05),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.15,roughness:.1}),0,.92,0,false));s.position.set(-7+(i%4)*2.2,0,i<4?-5:5);z6.add(s)}
+  const stand6=mesh(bx(1.3,.9,1.1),M(0x9a7a50),0,.45,0);z6.add(stand6);
+  const box6=openBox();box6.position.set(0,.9,0);z6.add(box6);setLids(box6,0);
+  const hand6=hand(heroMat,6);hand6.position.set(0,1.0,0);hand6.rotation.set(0,0,-1.25);z6.add(hand6);
+  const hand6b=hand(greenMat,5);hand6b.position.set(.12,1.0,.1);hand6b.rotation.set(0,.4,-1.25);z6.add(hand6b);
+  const thermo=canvasTex(256,128,(g)=>{g.fillStyle='#0b1218';g.fillRect(0,0,256,128);g.fillStyle='#5ff0a0';g.font='bold 44px monospace';g.fillText('17.5°C',32,62);g.font='22px monospace';g.fillStyle='#9fd8ff';g.fillText('ETILENĂ: ON',40,104)});
+  z6.add(mesh(new THREE.PlaneGeometry(1.6,.8),new THREE.MeshBasicMaterial({map:thermo}),0,2.6,-6.95,false));
+  const gas=mist(z6,{n:10,color:0xc8f0d0,op:.35,y:[.5,3.5],area:6,size:[5,9],center:[0,0,0],speed:.15});
+  const gasDots=dust(z6,{n:200,color:0xd8ffe0,size:.04,area:7,h:4,center:[0,0,0],vel:[.05,.05,0],op:.7});
+
+  /* ================= Z7 store in Câmpulung ================= */
+  const z7=zone('store');
+  const tiles=canvasTex(128,128,(g)=>{g.fillStyle='#dcd6cc';g.fillRect(0,0,128,128);g.strokeStyle='#bdb6aa';g.lineWidth=3;g.strokeRect(0,0,64,64);g.strokeRect(64,64,64,64);g.strokeRect(64,0,64,64);g.strokeRect(0,64,64,64)});tiles.wrapS=tiles.wrapT=THREE.RepeatWrapping;tiles.repeat.set(16,10);
+  z7.add(mesh(new THREE.PlaneGeometry(32,20).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:tiles,roughness:.5}),0,.01,0,false));
+  const room7=mesh(bx(32,6,20),M(0xcfc8bc,{side:THREE.BackSide}),0,3,0,false);room7.castShadow=false;z7.add(room7);
+  for(let x=-12;x<=12;x+=6)for(let z=-6;z<=6;z+=6)z7.add(mesh(bx(3,.05,.8),E(0xffffff,1.1),x,5.95,z,false));
+  [[-8,4],[8,4]].forEach(([x,z])=>{const p=new THREE.PointLight(0xfff6ea,.7,30,2);p.position.set(x,5,z);z7.add(p)});
+  const prodCols=[0xc23b2b,0x2b5fc2,0xe0b020,0x3c8c5a,0xe8e8e4,0x8a3ab0];
+  for(let s=0;s<3;s++){const sh=new THREE.Group();sh.add(mesh(bx(9,2.4,.8),M(0xd8d8d8,{metalness:.3}),0,1.2,0));for(let l=0;l<4;l++){sh.add(mesh(bx(9,.05,.8),M(0xbfbfbf),0,.3+l*.55,.05));
+    for(let i=0;i<14;i++)sh.add(mesh(bx(.45,.38,.4),M(prodCols[(i+l+s)%6],{roughness:.6}),-4.1+i*.63,.52+l*.55,.12,false))}sh.position.set(-10+s*10,0,-8.5);z7.add(sh)}
+  // fruit display
+  const disp=new THREE.Group();disp.add(mesh(bx(3.6,.8,1.6),M(0x8a6a44),0,.4,0));const tray7=mesh(bx(3.6,.12,1.6),M(0x6a4a2a),0,.9,0);tray7.rotation.x=-.25;disp.add(tray7);
+  for(let i=0;i<9;i++){const h=hand(yellowMat,5);h.position.set(-1.4+(i%5)*.6,.98,-.35+Math.floor(i/5)*.45);h.rotation.set(-.25,R(-.3,.3),-1.25);disp.add(h)}
+  const apples=[0xc23b2b,0xe0802a];apples.forEach((c,j)=>{const cr=new THREE.Group();cr.add(mesh(bx(1.4,.8,1.2),M(0x8a6a44),0,.4,0));for(let i=0;i<14;i++)cr.add(mesh(sph(.09,10,8),M(c,{roughness:.4}),-.5+(i%5)*.25,.88,-.4+Math.floor(i/5)*.3));cr.position.set(j?3.2:-3.2,0,0);disp.add(cr)});
+  const priceT=canvasTex(256,128,(g)=>{g.fillStyle='#ffffff';g.fillRect(0,0,256,128);g.fillStyle='#c23b2b';g.fillRect(0,0,256,30);g.fillStyle='#fff';g.font='bold 20px Arial';g.fillText('BANANE ECUADOR',38,22);g.fillStyle='#111';g.font='bold 40px Arial';g.fillText('Cat. I',70,90)});
+  disp.add(mesh(new THREE.PlaneGeometry(.7,.35),new THREE.MeshBasicMaterial({map:priceT}),0,.62,.81,false));
+  disp.position.set(0,0,0);z7.add(disp);
+  const hand7=hand(heroMat,6);z7.add(hand7);
+  const crew=makeCrew();crew.position.set(.2,.01,3.4);crew.rotation.y=Math.PI;z7.add(crew);
+  const ianis=crew.userData.ianis,ianis0=ianis.position.clone(),ianisR0=ianis.rotation.y;
+  const globe=new THREE.Group();globe.add(mesh(sph(1,28,20),M(0x333)));const ll=(lat,lon)=>{const a=lat*Math.PI/180,b=lon*Math.PI/180;return V3(Math.cos(a)*Math.sin(b),Math.sin(a),Math.cos(a)*Math.cos(b)).multiplyScalar(1.02)};
+  const route=[[-2.2,-79.9],[9,-79.6],[18,-67],[32,-40],[36,-5.6],[37,10],[36,23],[41,29],[44.2,28.6],[45.3,25]].map(p=>ll(p[0],p[1]));
+  globe.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(route),80,.025,6,false),M(0x333)));globe.position.y=2.3;globe.rotation.y=1.2;
+  const holo=makeHolo(globe,1.2,.6);holo.obj.position.set(-3,0,3.6);z7.add(holo.obj);
+  const z7atm=[dust(z7,{n:200,color:0xffffff,size:.03,area:10,h:5,center:[0,0,0],vel:[.05,.02,0],op:.5})];
+
+  /* ================= marker over the hero when it is hidden ================= */
+  const mk=canvasTex(256,64,(g)=>{g.fillStyle='rgba(242,210,58,.95)';g.beginPath();g.roundRect?g.roundRect(2,2,252,60,28):g.rect(2,2,252,60);g.fill();g.fillStyle='#1a1408';g.font='bold 30px Arial';g.fillText('TU · BANANA',36,43)});
+  const marker=new THREE.Sprite(new THREE.SpriteMaterial({map:mk,transparent:true,depthTest:false}));marker.scale.set(2.4,.6,1);marker.renderOrder=10;G.add(marker);
+
+  /* ================= environments ================= */
+  const ENV={
+    plant:{top:0x6f9ac0,hor:0xdfe8d8,bot:0x9fb08a,fog:0xc9d8c4,fogD:.012,sunDir:[.3,.7,-.4],sunCol:0xfff6e0,sunI:2.4,hemiS:0xf0f8ec,hemiG:0x3a4a2a,hemiI:.8,bloom:.35},
+    pack:{top:0x7aa4c8,hor:0xe4ecdc,bot:0x9fb08a,fog:0xd0dccc,fogD:.01,sunDir:[.4,.75,.3],sunCol:0xfff6e0,sunI:2.2,hemiS:0xf4f8f0,hemiG:0x4a5040,hemiI:.9,bloom:.3},
+    road:{top:0x6a9ac8,hor:0xe6ecd8,bot:0xa0b088,fog:0xd2dcc8,fogD:.0055,sunDir:[.4,.7,.3],sunCol:0xfff4dc,sunI:2.3,hemiS:0xf4f8ec,hemiG:0x4a5038,hemiI:.8,bloom:.3},
+    gye:{top:0x7aa0c0,hor:0xeadcc0,bot:0x9a9a8a,fog:0xd8d2c0,fogD:.005,sunDir:[.5,.55,.5],sunCol:0xfff0d8,sunI:2.3,hemiS:0xfff4e4,hemiG:0x4a4a40,hemiI:.75,bloom:.3},
+    ocean:{top:0x4a7ab8,hor:0xe8d0a8,bot:0x2a4a6a,fog:0xc8c4b8,fogD:.0028,sunDir:[-.6,.3,-.5],sunCol:0xffd8a8,sunI:2.2,hemiS:0xf4ecdc,hemiG:0x2a3a4a,hemiI:.75,bloom:.45},
+    cta:{top:0x6a7a8c,hor:0xc8ccd0,bot:0x7a8088,fog:0xb8bec4,fogD:.007,sunDir:[-.4,.45,.5],sunCol:0xe8ecf0,sunI:1.6,hemiS:0xdde4ec,hemiG:0x4a4e54,hemiI:.9,bloom:.25},
+    ripen:{top:0x0c1014,hor:0x1a2026,bot:0x0c1014,fog:0x161c22,fogD:.02,sunDir:[0,1,0],sunCol:0x8aa0b0,sunI:.2,hemiS:0xa0b8c8,hemiG:0x202428,hemiI:.6,bloom:.6,bloomT:.85},
+    store:{top:0xe8e4dc,hor:0xf2eee6,bot:0xd8d2c8,fog:0xd8d2c8,fogD:.01,sunDir:[.3,1,.5],sunCol:0xfff6ea,sunI:.8,hemiS:0xfffaf2,hemiG:0x6a645a,hemiI:.62,bloom:.15,bloomT:.99}};
+  const NIGHT={top:new THREE.Color(0x060a18),hor:new THREE.Color(0x1a2438),fog:new THREE.Color(0x101828)};
+  const DAY={top:new THREE.Color(ENV.ocean.top),hor:new THREE.Color(ENV.ocean.hor),fog:new THREE.Color(ENV.ocean.fog)};
+
+  /* ================= stages ================= */
+  const anchorQ=new THREE.Quaternion(),tmpQ=new THREE.Quaternion(),shoulderQ=new THREE.Quaternion();
+  const carryPos=()=>carrier.localToWorld(V3(.22,1.58,0));
+  function carryQ(){const e=new THREE.Euler(0,carrier.rotation.y,Math.PI/2);return shoulderQ.setFromEuler(e)}
+  function onShoulder(){bunch1.quaternion.copy(carryQ());const d=V3(1,0,0).applyQuaternion(carryQ()).multiplyScalar(-.7);bunch1.position.copy(carryPos()).add(V3(0,.75*1.25,0).applyQuaternion(carryQ()).multiplyScalar(0)).add(d.multiplyScalar(0));
+    // place the middle of the bunch on the shoulder
+    const mid=V3(0,-.62,0).applyQuaternion(bunch1.quaternion).multiplyScalar(1.25);bunch1.position.copy(carryPos()).sub(mid)}
+  function onAnchor(){anchor.getWorldPosition(bunch1.position);bunch1.quaternion.identity()}
+  const bmid=()=>bunch1.localToWorld(V3(0,-.6,0));
+  const hook=x=>V3(x,CY-.15,CZ);
+  const STAGES=[
+    {z:'plant',env:'plant',dur:7,t:'Pe plantă',p:'Ești o banană într-un ciorchine, în Ecuador. Bananierul nu e copac: e cea mai mare plantă ierboasă din lume, iar „trunchiul” lui e făcut din frunze strânse. Ciorchinele crește câteva luni într-o pungă albastră care îl apără de insecte și de zgârieturi.',
+      enter(){ptop.rotation.z=0;onAnchor();bunch1.userData.bag.visible=true;carrier.position.set(1.1,H1(1.1,.6),.6);face(carrier,.5,0);cutter.position.set(-7,H1(-7,4),4)},
+      up(k,t){onAnchor();const c=sm(seg(k,0,.75));cutter.position.set(L(-7,-.95,c),0,L(4,.55,c));cutter.position.y=H1(cutter.position.x,cutter.position.z);face(cutter,0,0);walk(cutter,t,c<1?.5:0);cutter.userData.armR.rotation.x=c<1?cutter.userData.armR.rotation.x:-.6},
+      hp:()=>bmid(),shot:(h,k)=>{const a=.9+k*1.3;return[h.clone().add(V3(Math.cos(a)*3.2,.4,Math.sin(a)*3.2)),h]},look:()=>cutter.localToWorld(V3(0,1.6,0))},
+    {z:'plant',env:'plant',dur:8,t:'Tăierea',p:'Doi muncitori lucrează în echipă: unul taie tulpina cu maceta, iar planta se apleacă încet. Celălalt prinde ciorchinele pe umăr, pe o pernuță moale. Un ciorchine are 30–50 kg. Bananele se culeg verzi: dacă s-ar coace pe plantă, ar ajunge stricate în Europa.',
+      enter(){cutter.position.set(-.95,H1(-.95,.55),.55);face(cutter,0,0);carrier.position.set(1.1,H1(1.1,.6),.6);face(carrier,.5,0)},
+      up(k,t){const U=cutter.userData;const chop=(k<.32||(k>.48&&k<.6))?-2.6+Math.abs(Math.sin(t*9))*1.9:-.5;U.armR.rotation.x=chop;
+        ptop.rotation.z=-.85*sm(seg(k,.3,.55));
+        const g=sm(seg(k,.6,.78));if(g<=0)onAnchor();else{onAnchor();const p0=bunch1.position.clone();anchorQ.identity();onShoulder();const p1=bunch1.position.clone();bunch1.position.lerpVectors(p0,p1,g);tmpQ.copy(anchorQ).slerp(carryQ(),g);bunch1.quaternion.copy(tmpQ)}
+        carrier.userData.armL.rotation.x=-2.4*seg(k,.55,.7);carrier.userData.armR.rotation.x=-1.2*seg(k,.55,.7)},
+      hp:()=>bmid(),shot:(h,k)=>[h.clone().add(V3(2.8,.3,3.4)),h.clone().add(V3(-.3,-.2,0))],look:()=>k=>carrier.localToWorld(V3(0,1.6,0))},
+    {z:'plant',env:'plant',dur:11,t:'Pe cablu',p:'Ciorchinii nu merg cu camionul prin plantație: sunt agățați de un cablu și trași până la hala de ambalare, unul după altul, ca un tren. Așa nu se lovesc. Pe plantațiile mari, cablurile au kilometri întregi.',
+      enter(){ptop.rotation.z=-.85;carrier.position.set(1.1,H1(1.1,.6),.6)},
+      up(k,t){const w=sm(seg(k,0,.3));const cx=L(1.1,2.4,w),cz=L(.6,-2.7,w);carrier.position.set(cx,H1(cx,cz),cz);face(carrier,w<1?2.4:2.4,w<1?-2.7:-4);walk(carrier,t,w>0&&w<1?.45:0);
+        carrier.userData.armL.rotation.x=k<.38?-2.4:-.3;
+        if(k<.3){onShoulder()}else if(k<.4){const g=sm(seg(k,.3,.4));onShoulder();const p0=bunch1.position.clone(),q0=bunch1.quaternion.clone();bunch1.position.lerpVectors(p0,hook(2.4),g);bunch1.quaternion.copy(q0).slerp(new THREE.Quaternion(),g)}
+        else{const g=seg(k,.4,1);const x=2.4+g*g*44;bunch1.position.copy(hook(x));bunch1.rotation.set(0,0,Math.sin(t*2.2)*.06)}
+        others.forEach((b,i)=>{const x=(k<.4?2.4:bunch1.position.x)+4+i*4.2;b.position.set(x,CY-.15,CZ);b.rotation.z=Math.sin(t*2.2+i)*.05})},
+      hp:()=>bmid(),shot:(h,k)=>k<.4?[h.clone().add(V3(2.6,.9,4)),h]:[h.clone().add(V3(-3.4,.3,-3.6)),h.clone().add(V3(1.5,-.2,0))],look:h=>h.clone().add(V3(12,-.6,0))},
+    {z:'pack',env:'pack',dur:10,t:'Baia',p:'În hală, ciorchinele e tăiat în „mâini”: grupuri de 5–8 banane. Mâinile cad într-un bazin cu apă rece, unde se scurge seva lipicioasă (latexul), care altfel ar păta coaja. Tu plutești în bazin.',
+      enter(){if(bunch2){z2.remove(bunch2)}hands2.forEach(o=>z2.remove(o.h));bunch2=bunch(heroMat,false,false);z2.add(bunch2);hands2=bunch2.userData.hands.map((h,i)=>({h,cut:false,t0:0,from:null,to:V3(-3.2+i*.45,.86,R(-.6,.6)),rz:R(1.1,1.5),ry:R(-.6,.6)}));hand4.visible=false;box4.visible=true;setLids(box4,0)},
+      up(k,t){const x=L(-8,-3,sm(seg(k,0,.2)));if(bunch2.parent)bunch2.position.set(x,CY-.12+.1,0);w1.userData.armR.rotation.x=k>.25&&k<.62?-2.4+Math.abs(Math.sin(t*8))*1.6:-.4;
+        hands2.forEach((o,i)=>{const tc=.28+i*.045;if(k>=tc&&!o.cut){o.cut=true;z2.attach(o.h);o.from=o.h.position.clone();o.q0=o.h.quaternion.clone()}
+          if(o.cut){const f=sm(seg(k,tc,tc+.07));const drift=seg(k,.65,1)*(3.2+i*.2);const p=o.to.clone();p.x+=drift;p.y+=Math.sin(t*2+i)*.02;o.h.position.lerpVectors(o.from,p,f);o.h.position.y+=Math.sin(f*Math.PI)*.15;
+            o.h.quaternion.copy(o.q0).slerp(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,o.ry,o.rz)),f)}});
+        const a=wpA.array;for(let i=0;i<a.length;i+=3)a[i+1]=wpB[i+1]+Math.sin(wpB[i]*3+t*3)*.015+Math.cos(wpB[i+2]*4+t*2)*.01;wpA.needsUpdate=true},
+      hp:()=>{const o=hands2[3];return o&&o.cut?wp(o.h):(bunch2?bunch2.localToWorld(V3(0,-.6,0)):V3())},shot:(h,k)=>[h.clone().add(V3(-1.2,1.5,2.8)),h],look:h=>h.clone().add(V3(4,-.3,0))},
+    {z:'pack',env:'pack',dur:10,t:'Abțibildul și cutia',p:'Primești abțibildul cu marca, apoi ești pus cu grijă într-o cutie de carton, căptușită cu plastic. O cutie are cam 18 kg, adică vreo 100 de banane. Cutia se închide și pleacă pe bandă.',
+      enter(){if(bunch2){z2.remove(bunch2);bunch2=null}hands2.forEach(o=>z2.remove(o.h));hands2=[];hand4.visible=true;sticker.scale.setScalar(.001);box4.visible=true;setLids(box4,0);box4.position.set(7.4,1,1.9)},
+      up(k,t){const p0=V3(4,.9,.3),p1=V3(5.8,1.1,1.9),p2=V3(7.4,1.16,1.9);let p;
+        if(k<.25){const g=sm(seg(k,0,.25));p=p0.clone().lerp(p1,g);p.y+=Math.sin(g*Math.PI)*.6}else if(k<.45)p=p1.clone();else{const g=sm(seg(k,.45,.65));p=p1.clone().lerp(p2,g);p.y+=Math.sin(g*Math.PI)*.4}
+        hand4.position.copy(p);hand4.rotation.set(0,0,-1.25);w2.userData.armR.rotation.x=k<.25?-1.4:-.3;w2.userData.armL.rotation.x=k<.25?-1.4:-.3;
+        sticker.scale.setScalar(.001+sm(seg(k,.3,.38)));w3.userData.armR.rotation.x=k>.26&&k<.42?-1.3:(k>.45&&k<.65?-1.1:-.3);
+        setLids(box4,sm(seg(k,.7,.85)));const g=sm(seg(k,.88,1));box4.position.set(7.4+g*1.6,1,1.9);if(k>.65)hand4.position.x=box4.position.x},
+      hp:()=>wp(hand4),shot:(h,k)=>[h.clone().add(V3(.4,1.3,2.2)),h],look:h=>h.clone().add(V3(1.5,.3,2))},
+    {z:'road',env:'road',dur:9,t:'Paletul și containerul',p:'Cutiile se stivuiesc pe paleți, iar paleții intră într-un container frigorific. Un container duce peste 1.000 de cutii, la 13–14°C. Mai rece de atât, coaja se înnegrește; mai cald, banana începe să se coacă prea devreme.',
+      enter(){truck3.position.set(0,0,-1.6);doors.forEach(({p,s})=>p.rotation.y=s*1.6);pallet.position.set(-12,0,3.2);box3.position.set(-.28,1.8,-.22)},
+      up(k,t){box3.position.y=L(1.8,.27+4*.27,sm(seg(k,0,.15)));
+        const l=sm(seg(k,.2,.35));const s=sm(seg(k,.38,.78));pallet.position.set(L(-12,-10.8,l)+s*4.2,L(0,1.37,l),L(3.2,-1.6,l));fork.position.set(pallet.position.x-1.2,0,pallet.position.z+1.4);face(fork,pallet.position.x,pallet.position.z);walk(fork,t,k>.2&&k<.78?.4:0);
+        doors.forEach(({p,s:sg})=>p.rotation.y=sg*1.6*(1-sm(seg(k,.82,.95))))},
+      hp:()=>wp(box3),shot:(h,k)=>k<.8?[h.clone().add(V3(-2.6,1.4,3.4)),h]:[V3(-14,3,6),V3(-6,1.6,-1.6)],look:h=>h.clone().add(V3(4,-.2,-3))},
+    {z:'road',env:'road',dur:10,t:'Drumul spre port',povY:1.7,p:'Camionul duce containerul până în portul Guayaquil, cel mai mare port al Ecuadorului. Containerul are propriul aparat de răcire, așa că bananele stau la rece tot drumul.',
+      enter(){doors.forEach(({p})=>p.rotation.y=0);pallet.position.set(-10.8+4.2,1.37,-1.6)},
+      up(k,t,dt){const x=sm(seg(k,0,1))*300;truck3.position.set(x,0,-1.6);spinWheels(truck3,x/.5);pallet.position.set(x-6.6,1.37,-1.6);roadDust.emit(V3(x-9,.4,-1.6),dt,k<.95?1:0);roadDust.update(t,dt)},
+      hp:()=>truck3.localToWorld(V3(-1.2,2.4,0)),shot:(h,k)=>{const a=k*2.4;return[h.clone().add(V3(Math.cos(a+2.3)*16,5+Math.sin(k*3)*2,Math.sin(a+2.3)*16)),h]},look:h=>h.clone().add(V3(30,-2,0))},
+    {z:'port',env:'gye',dur:11,t:'Macaraua',povY:1.7,p:'O macara uriașă de port ridică containerul, cam 25 de tone cu tot cu banane, și îl așază pe navă. Ecuadorul e cel mai mare exportator de banane din lume: milioane de tone pe an pleacă pe drumul ăsta.',port:'gye',
+      enter(){sign('GUAYAQUIL','ECUADOR · PORTUL DE PLECARE')},
+      up(k,t){craneMove(k,false)},
+      hp:()=>wp(cont4).add(V3(0,1.3,0)),shot:(h,k)=>[h.clone().add(V3(24,7,20)),h],look:h=>h.clone().add(V3(0,-8,-12))},
+    {z:'ocean',env:'ocean',dur:14,t:'Pe ocean',povY:1.7,p:'Nava trece prin Canalul Panama, traversează Atlanticul, intră în Mediterana prin Strâmtoarea Gibraltar, apoi prin Bosfor în Marea Neagră. De obicei containerul schimbă nava într-un port mare de pe drum. Sunt cam 3–4 săptămâni, în care bananele „dorm” la rece.',route:true,
+      enter(){},
+      up(k,t,dt){const a=s5A.array;for(let i=0;i<a.length;i+=3)a[i+1]=Math.sin(s5B[i]*.03+t*1.1)*.8+Math.cos(s5B[i+2]*.04+t*.8)*.6;s5A.needsUpdate=true;
+        ship5.rotation.x=Math.sin(t*.7)*.015;ship5.rotation.z=Math.sin(t*.5)*.01;ship5.position.y=Math.sin(t*.9)*.2;wake.update(t,dt);clouds.update(t,dt);gulls.update(t,dt);
+        const f=.5-.5*Math.cos(k*2*Math.PI),n=Math.pow(f,1.3);const U=skyMat.uniforms;U.top.value.copy(DAY.top).lerp(NIGHT.top,n);U.hor.value.copy(DAY.hor).lerp(NIGHT.hor,n);U.stars.value=n*1.2;scene.fog.color.copy(DAY.fog).lerp(NIGHT.fog,n);
+        sun.intensity=ENV.ocean.sunI*.62*(1-n*.85);hemi.intensity=ENV.ocean.hemiI*.85*(1-n*.6);routeK=k},
+      hp:()=>wp(cont5).add(V3(0,1.3,0)),shot:(h,k)=>{const a=k*2.6+.6;return[V3(Math.cos(a)*75,22,Math.sin(a)*75),V3(0,4,0)]},look:h=>h.clone().add(V3(-60,-6,0))},
+    {z:'port',env:'cta',dur:10,t:'Constanța',povY:1.7,p:'Ai ajuns în Portul Constanța, cel mai mare port de la Marea Neagră. Macaraua coboară containerul de pe navă direct pe un camion românesc.',
+      enter(){sign('CONSTANȚA','ROMÂNIA · PORTUL DE SOSIRE')},
+      up(k,t){craneMove(k,true)},
+      hp:()=>wp(cont4).add(V3(0,1.3,0)),shot:(h,k)=>[h.clone().add(V3(24,8,20)),h],look:h=>h.clone().add(V3(0,-8,14))},
+    {z:'ripen',env:'ripen',dur:12,t:'Camera de coacere',p:'În depozit, bananele intră într-o cameră de coacere. Primesc etilenă, un gaz pe care fructele îl produc oricum singure, ca să se coacă toate odată. În 4–8 zile, verdele devine galben.',ripen:true,
+      enter(){heroMat.color.copy(GREEN)},
+      up(k,t,dt){const g=sm(seg(k,.1,.9));heroMat.color.copy(GREEN).lerp(YELLOW,g);hand6b.children.forEach(c=>{if(c.material===greenMat){}});gas.update(t,dt);gasDots.update(t,dt);pl6.forEach((p,i)=>p.intensity=1.6+(Math.random()<.01?-.8:0));dayN=1+Math.floor(g*5)},
+      hp:()=>wp(hand6).add(V3(0,.05,0)),shot:(h,k)=>{const a=.6+k*1.4;return[h.clone().add(V3(Math.cos(a)*2.4,1.5,Math.sin(a)*2.4)),h]},look:h=>h.clone().add(V3(-5,1.2,-5))},
+    {z:'store',env:'store',dur:13,t:'Pe raft, în Câmpulung',p:'Cu TIR-ul până la magazinul din Câmpulung. De la plantă la raft: aproape o lună și cam 14.000 km, cu cablul, camionul, nava, iar camionul. Ianis te cumpără... și te mănâncă în 30 de secunde.',
+      enter(){heroMat.color.copy(YELLOW);ianis.position.copy(ianis0);ianis.rotation.y=ianisR0},
+      up(k,t){const U=ianis.userData;const w=sm(seg(k,.15,.45));ianis.position.set(ianis0.x,ianis0.y,ianis0.z+w*2.15);walk(ianis,t,w>0&&w<1?.5:0);
+        U.armR.rotation.x=k<.45?U.armR.rotation.x:(k<.62?-1.2*sm(seg(k,.45,.55)):-1.9);
+        const back=sm(seg(k,.65,.8));ianis.rotation.y=ianisR0+back*Math.PI;
+        const onDisp=V3(.15,1.08,.45);if(k<.56){hand7.position.copy(onDisp);hand7.rotation.set(-.25,0,-1.25)}else{const hp=U.handR.getWorldPosition(V3()).add(V3(0,.05,0));const g=sm(seg(k,.56,.62));hand7.position.lerpVectors(onDisp,hp,g);hand7.rotation.set(0,ianis.rotation.y,-1.25+g*1.25)}},
+      hp:()=>wp(hand7),shot:(h,k)=>k<.62?[h.clone().add(V3(2.4,.9,1.1)),h]:[V3(.2,2.2,7.4),V3(.2,1.4,2.8)],look:()=>ianis.userData.head.getWorldPosition(V3())}];
+  let routeK=0,dayN=1;
+  function craneMove(k,rev){let kk=rev?1-k:k;const truckTop=V3(0,1.02,8),deck=V3(1.8,4.5+2*2.6-1.3,-15.1);
+    // trolley z and spreader height in crane space (cont4 world placement)
+    const lift=18;let z,y;
+    if(kk<.18){z=truckTop.z;y=L(lift,truckTop.y+2.6,sm(seg(kk,0,.18)))}else if(kk<.38){z=truckTop.z;y=L(truckTop.y,lift,sm(seg(kk,.18,.38)))}
+    else if(kk<.66){z=L(truckTop.z,deck.z,sm(seg(kk,.38,.66)));y=lift}else if(kk<.86){z=deck.z;y=L(lift,deck.y,sm(seg(kk,.66,.86)))}else{z=deck.z;y=L(deck.y+2.6,lift,sm(seg(kk,.86,1)))}
+    const tx=kk<.38?0:(kk>=.66?deck.x:L(0,deck.x,sm(seg(kk,.38,.66))));trolley.position.set(tx,0,z);const att=(kk>=.18&&kk<.86)||(rev?kk>=.86:kk<.18);
+    const cy=(kk<.18)?truckTop.y:(kk>=.86?deck.y:y);const cz=(kk<.38)?truckTop.z:(kk>=.66?deck.z:z);
+    cont4.position.set(tx,cy,cz);
+    const sy=(kk<.18||kk>=.86)?y:cy+2.6+.25;spreader.position.set(0,sy,0);
+    const rp=ropes.geometry.attributes.position;rp.setY(1,sy+.2);rp.setY(3,sy+.2);rp.setY(0,26);rp.setY(2,26);rp.needsUpdate=true;
+    const a=s4A.array,tt=performance.now()/1000;for(let i=0;i<a.length;i+=3)a[i+1]=Math.sin(s4B[i]*.05+tt)*.3+Math.cos(s4B[i+2]*.06+tt*.8)*.25;s4A.needsUpdate=true}
+
+  /* ================= controller + UI ================= */
+  let idx=0,sk=0,playing=true,mode='auto',busy=false,lastHp=null,snap=true,dead=false;
+  const css=document.createElement('style');css.textContent=`
+#bStage{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));width:min(620px,calc(100vw - 32px));background:rgba(8,12,18,.86);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 14px 10px;color:#eef2f6;z-index:25;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:14px/1.45 Inter,system-ui,sans-serif;pointer-events:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+#bStage .bh{display:flex;align-items:baseline;gap:10px}#bStage .bn{font:700 12px/1 'Space Grotesk',monospace;color:#f2d23a;letter-spacing:.08em}#bStage .bt{font:700 18px/1.2 'Space Grotesk',Inter,sans-serif;flex:1;min-width:0}
+#bStage .bm{background:none;border:0;color:#9fb0c0;font-size:16px;cursor:pointer;padding:2px 6px}
+#bStage p{margin:6px 0 8px;color:#d6dee6}#bStage.min p,#bStage.min .br{display:none}
+#bStage .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin:2px 0 8px}#bStage .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5c9a2e,#f2d23a)}
+#bStage .dots{display:flex;gap:4px;margin-bottom:8px}#bStage .dots button{flex:1;height:6px;border:0;border-radius:3px;background:rgba(255,255,255,.18);cursor:pointer;padding:0}#bStage .dots button.done{background:#7fb04a}#bStage .dots button.on{background:#f2d23a}
+#bStage .ctl{display:flex;gap:6px;flex-wrap:wrap}#bStage .ctl button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#eef2f6;border-radius:999px;padding:6px 12px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+#bStage .ctl button.on{border-color:#f2d23a;color:#f2d23a;background:rgba(242,210,58,.1)}
+#bStage .br{display:flex;justify-content:space-between;font:600 10px/1 'Space Grotesk',monospace;color:#9fb0c0;margin:0 0 8px;position:relative;padding-top:12px}
+#bStage .br:before{content:"";position:absolute;left:4px;right:4px;top:4px;height:2px;background:rgba(255,255,255,.18)}#bStage .br b{position:absolute;top:0;width:10px;height:10px;border-radius:50%;background:#f2d23a;box-shadow:0 0 10px #f2d23a;transform:translateX(-50%)}
+@media (max-width:760px){#bStage{bottom:calc(112px + env(safe-area-inset-bottom,0px));padding:10px 12px 8px;font-size:13px}#bStage .bt{font-size:16px}#bStage p{max-height:16vh;overflow:auto}#bStage .ctl button{padding:6px 10px;font-size:12px}}`;
+  document.head.appendChild(css);
+  const P=document.createElement('div');P.id='bStage';P.innerHTML=`<div class="bh"><span class="bn" id="bsN"></span><span class="bt" id="bsT"></span><button class="bm" id="bsMin" aria-label="Restrânge">▾</button></div><div class="bar"><i id="bsBar"></i></div><p id="bsP"></p><div class="br" id="bsR" hidden><span>Guayaquil</span><span>Panama</span><span>Atlantic</span><span>Gibraltar</span><span>Bosfor</span><span>Constanța</span><b id="bsRd"></b></div><div class="dots" id="bsD"></div><div class="ctl"><button id="bsPrev" aria-label="Pasul anterior">⏮</button><button id="bsPlay">⏸ Pauză</button><button id="bsNext" aria-label="Pasul următor">⏭</button><button id="bsCam" class="on">🎥 Urmărește banana</button><button id="bsPov">👁 Ochii bananei</button></div>`;
+  $('ui').appendChild(P);const q=id=>P.querySelector('#'+id);
+  STAGES.forEach((s,i)=>{const b=document.createElement('button');b.title=s.t;b.setAttribute('aria-label',(i+1)+'. '+s.t);b.onclick=()=>goTo(i);q('bsD').appendChild(b)});
+  function syncUI(){const s=STAGES[idx];q('bsN').textContent=String(idx+1).padStart(2,'0')+' / '+STAGES.length;q('bsT').textContent=s.t;q('bsP').textContent=s.p;q('bsR').hidden=!s.route;
+    q('bsD').querySelectorAll('button').forEach((b,i)=>{b.className=i<idx?'done':(i===idx?'on':'')});q('bsPlay').textContent=playing?'⏸ Pauză':'▶ Pornește';
+    q('bsCam').classList.toggle('on',mode==='auto');q('bsPov').classList.toggle('on',mode==='pov')}
+  q('bsMin').onclick=()=>{P.classList.toggle('min');q('bsMin').textContent=P.classList.contains('min')?'▴':'▾'};
+  q('bsPrev').onclick=()=>goTo(Math.max(0,idx-1));q('bsNext').onclick=()=>goTo(Math.min(STAGES.length-1,idx+1));
+  q('bsPlay').onclick=()=>{if(!playing&&idx===STAGES.length-1&&sk>=1)goTo(0);playing=!playing;syncUI()};
+  q('bsCam').onclick=()=>{mode='auto';snap=false;track=null;fly=null;syncUI()};q('bsPov').onclick=()=>{mode=mode==='pov'?'auto':'pov';track=null;fly=null;syncUI()};
+  const onPD=()=>{if(mode!=='free'){mode='free';syncUI()}};canvas.addEventListener('pointerdown',onPD);canvas.addEventListener('wheel',onPD,{passive:true});
+  function apply(i){const s=STAGES[i];idx=i;sk=0;Object.keys(Z).forEach(n=>Z[n].visible=n===s.z);setEnv(ENV[s.env]);heroMat.color.copy(i>=11?YELLOW:GREEN);
+    for(let j=0;j<=i;j++){}s.enter&&s.enter();s.up(0,clockT,0);snap=true;lastHp=null;syncUI()}
+  function goTo(i){if(busy||dead)return;const s=STAGES[i];if(s.z!==STAGES[idx].z||s.env!==STAGES[idx].env){busy=true;$('fade').classList.add('on');setTimeout(()=>{if(dead)return;apply(i);busy=false;setTimeout(()=>$('fade').classList.remove('on'),60)},480)}else apply(i)}
+  let clockT=0;
+  // initial: stage 0
+  Object.keys(Z).forEach(n=>Z[n].visible=n==='plant');STAGES[0].enter();STAGES[0].up(0,0,0);syncUI();
+  const sd=V3();const focus=V3();
+  const hs=[
+    {cls:'kids',vis:()=>idx===11,at:()=>crew.position.clone().add(V3(0,2.3,0)),k:'Final',t:'Gabi, Tudor și Ianis',b:'',p:'După toată călătoria în timp, Ianis cumpără o banană. Tudor: „Respect, banană. Ai mers mai mult decât noi toți la un loc.”'},
+    {cls:'holo',vis:()=>idx===11,at:()=>holo.obj.position.clone().add(V3(0,3.6,0)),k:'Traseul',t:'Ecuador → Câmpulung',b:'~14.000 km',p:'Pe glob: drumul bananei, de la plantație până în România. Un singur fruct folosește aproape toate tipurile de transport din proiectul nostru.'},
+    {vis:()=>idx<=2,at:()=>bunch1.localToWorld(V3(0,.15,0)),k:'Punga albastră',t:'De ce e albastră?',b:'',p:'Punga din plastic albastru ține ciorchinele la căldură, îl apără de insecte, de păsări și de frunzele care l-ar zgâria. Uneori e tratată cu un insecticid ușor, de aceea muncitorii poartă mănuși.'},
+    {vis:()=>idx===8,at:()=>wp(cont5).add(V3(0,4,0)),k:'Container frigorific',t:'Containerul tău',b:'13–14°C',p:'Containerul are aparat de răcire propriu și senzori. Pe navă e legat la curent tot drumul. Uneori se scade și oxigenul din aer, ca bananele să „doarmă” mai adânc.'}];
+  return {G,crew,holo,noCard:true,
+    env:ENV.plant,view:{from:[14,8,14],pos:[2.6,2.4,3.2],target:[.6,2.2,0]},focus,
+    photoVis:()=>idx===11,hotspots:hs,
+    _dbg:{go:i=>apply(i),set:v=>{sk=v},pause:()=>{playing=false},mode:m=>{mode=m}},
+    onReset(){mode='auto';snap=false;track=null;fly=null;syncUI()},
+    dispose(){dead=true;P.remove();css.remove();canvas.removeEventListener('pointerdown',onPD);canvas.removeEventListener('wheel',onPD);heroMat.dispose()},
+    update(t,dt){clockT=t;const s=STAGES[idx];const on=$('ui').classList.contains('on');
+      if(playing&&!busy&&on){sk+=dt/s.dur;if(sk>=1){if(idx<STAGES.length-1){sk=1;goTo(idx+1)}else{sk=1;playing=false;syncUI()}}}
+      s.up(Math.min(1,sk),t,dt);q('bsBar').style.width=(Math.min(1,sk)*100).toFixed(1)+'%';
+      if(s.route)q('bsRd').style.left=(4+routeK*92)+'%';if(s.ripen)q('bsT').textContent=s.t+' · ziua '+dayN;
+      // ambient
+      if(s.z==='plant')z1atm.forEach(a=>a.update(t,dt));else if(s.z==='pack'){z2atm.forEach(a=>a.update(t,dt));bubbles.update(t,dt)}else if(s.z==='road')z3atm.forEach(a=>a.update(t,dt));else if(s.z==='port'){z4atm.forEach(a=>a.update(t,dt))}else if(s.z==='store')z7atm.forEach(a=>a.update(t,dt));
+      const hp=s.hp();focus.copy(hp);
+      const hidden=idx>=5&&idx<=9&&!(idx===5&&sk<.8);marker.visible=hidden;marker.position.copy(hp).add(V3(0,idx===8?5:2.4,0));marker.scale.set(idx===8?7:2.4,idx===8?1.75:.6,1);
+      sd.set(...ENV[s.env].sunDir).normalize();sun.target.position.copy(hp);sun.position.copy(hp).add(sd.multiplyScalar(90));
+      if(on&&!intro&&!fly&&!track&&!busy){const a=snap?1:1-Math.exp(-dt*2.6);
+        if(mode==='auto'){const [cp,tg]=s.shot(hp,Math.min(1,sk));cam.position.lerp(cp,a);controls.target.lerp(tg,a)}
+        else if(mode==='pov'){const cp=hp.clone().add(V3(0,s.povY||.28,0));const lk=s.look(hp);const tg=(typeof lk==='function')?lk():lk;cam.position.lerp(cp,snap?1:Math.min(1,a*2));controls.target.lerp(tg,a)}
+        else if(lastHp){const d=hp.clone().sub(lastHp);if(d.length()<15){cam.position.add(d);controls.target.add(d)}}
+        snap=false}
+      lastHp=hp.clone()}};
+};
+
 </script>
