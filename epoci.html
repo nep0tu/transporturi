@@ -131,6 +131,26 @@ button{font:inherit;color:inherit}
   #home{justify-content:flex-start;padding-top:calc(var(--st) + 9vh)}
   #card .hook{font-size:1.5rem}#card .bigrow strong{font-size:2.1rem}
 }
+@media (max-width:760px){
+  #ui .top{padding:calc(var(--st) + 8px) var(--gr) 10px var(--gl);gap:.5rem;align-items:flex-start}
+  #ui .top .btn{min-height:40px;min-width:40px;padding:.45rem .7rem}
+  #back{font-size:.6rem;letter-spacing:.06em}
+  #ui .ttl strong{font-size:1.3rem;line-height:1.02;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  #ui .bot{left:0;right:0;bottom:0;padding:10px var(--gr) calc(var(--sb) + 10px) var(--gl);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:linear-gradient(rgba(5,8,14,0),rgba(5,8,14,.88) 45%)}
+  #ui .bot .btn{min-height:46px;padding:.4rem .25rem;font-size:.6rem;letter-spacing:.05em;line-height:1.15;white-space:normal;text-align:center;display:flex;align-items:center;justify-content:center}
+  #card,#panel{bottom:calc(var(--sb) + 76px)}
+  #card{max-height:58svh}
+  .hs i{width:34px;height:34px;font-size:1.1rem}
+  #home{padding-top:calc(var(--st) + 4vh);gap:1rem}
+  #home h1{font-size:3.2rem}
+  #home p{font-size:.92rem}
+  .track{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;padding:.25rem var(--gr) calc(var(--sb) + 1.5rem) var(--gl)}
+  .rail{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:auto;padding-top:0}
+  .rail::before{display:none}
+  .tcard{width:auto;min-height:104px;padding:.75rem}
+  .tcard b{font-size:1.35rem}
+  .hint{display:none}
+}
 @media (prefers-reduced-motion:reduce){.hs i::after{animation:none}}
 </style>
 
@@ -1166,7 +1186,7 @@ function enterEra(i){
     photo=photoPanel(e.id);cur.G.add(photo);
     beamLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(),V3()]),new THREE.LineBasicMaterial({color:0x4ff3ff,transparent:true,opacity:.6,blending:THREE.AdditiveBlending}));cur.G.add(beamLine);
     const hs=cur.hotspots.slice();hs.push({cls:'holo',at:()=>photo.position.clone().add(V3(0,photo.scale.y*.6+.2,0)),k:'Poză reală',t:'Din arhivă',b:'',p:e.cap+'. Gabi o arată pe telefon oamenilor din epocă. Sursa: '+e.cred+'.',photo:1});cur.hotspots=hs;
-    hsBox.innerHTML='';hsEls=cur.hotspots.map(h=>{const b=document.createElement('button');b.className='hs'+(h.cls?' '+h.cls:'');b.innerHTML='<i>+</i><span>'+h.t+'</span>';b.setAttribute('aria-label',h.t);b.onclick=()=>{flyTo(h);openPanel(h)};hsBox.appendChild(b);return b});
+    hsBox.innerHTML='';hsEls=cur.hotspots.map(h=>{const b=document.createElement('button');b.className='hs'+(h.cls?' '+h.cls:'');b.innerHTML='<i>+</i><span>'+h.t+'</span>';b.setAttribute('aria-label',h.t);b.onclick=()=>{if(!cur.lockCam)flyTo(h);openPanel(h)};hsBox.appendChild(b);return b});
     setHolo(holoOn);closePanel();
     if(innerWidth>760&&!cur.noCard)$('card').classList.add('on');else $('card').classList.remove('on');
     fly=null;track=null;const v=cur.view;controls.autoRotate=false;$('tourBtn').classList.remove('on');
@@ -1203,7 +1223,7 @@ $('viewBtn').onclick=resetView;
 let track=null,trackName='';const tChip=document.createElement('button');tChip.className='btn';tChip.hidden=true;tChip.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));z-index:30';tChip.onclick=()=>{track=null};document.body.appendChild(tChip);
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let downAt=null;
 canvas.addEventListener('pointerdown',e=>{downAt={x:e.clientX,y:e.clientY,t:performance.now()};fly=null});
-canvas.addEventListener('pointerup',e=>{if(!downAt||!cur||!$('ui').classList.contains('on'))return;const d=Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y),dt=performance.now()-downAt.t;downAt=null;
+canvas.addEventListener('pointerup',e=>{if(!downAt||!cur||cur.lockCam||!$('ui').classList.contains('on'))return;const d=Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y),dt=performance.now()-downAt.t;downAt=null;
   if(d>7||dt>350)return;const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
   const hits=ray.intersectObject(cur.G,true).filter(h=>(h.object.isMesh||h.object.isInstancedMesh)&&visDeep(h.object)&&!(h.object.material&&h.object.material.blending===THREE.AdditiveBlending)&&h.distance<400);
   if(!hits.length){track=null;return}let o=hits[0].object,top=o;while(top.parent&&top.parent!==cur.G)top=top.parent;
@@ -1211,7 +1231,7 @@ canvas.addEventListener('pointerup',e=>{if(!downAt||!cur||!$('ui').classList.con
   if(top.isMesh&&sz>60){flyToPoint(hits[0].point,Math.max(6,cam.position.distanceTo(controls.target)*.5));return}
   const c=box.getCenter(V3());flyToPoint(c,Math.min(60,Math.max(6,sz*1.4)),()=>top.getWorldPosition(V3()));trackName=top.name||'obiectul'});
 const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
-function moveKeys(dt){if(!cur||!$('ui').classList.contains('on'))return;let f=(keys.w?1:0)-(keys.s?1:0),s=(keys.d?1:0)-(keys.a?1:0),u=(keys.e?1:0)-(keys.q?1:0);if(!f&&!s&&!u)return;
+function moveKeys(dt){if(!cur||cur.lockCam||!$('ui').classList.contains('on'))return;let f=(keys.w?1:0)-(keys.s?1:0),s=(keys.d?1:0)-(keys.a?1:0),u=(keys.e?1:0)-(keys.q?1:0);if(!f&&!s&&!u)return;
   fly=null;track=null;const fw=controls.target.clone().sub(cam.position);fw.y=0;fw.normalize();const rt=V3(-fw.z,0,fw.x);const sp=dt*Math.max(4,cam.position.distanceTo(controls.target)*.8);
   const m=fw.multiplyScalar(f*sp).add(rt.multiplyScalar(s*sp));m.y=u*sp;cam.position.add(m);controls.target.add(m)}
 
@@ -1484,7 +1504,7 @@ BUILD.banana=function(){
         const g=sm(seg(k,.6,.78));if(g<=0)onAnchor();else{onAnchor();const p0=bunch1.position.clone();anchorQ.identity();onShoulder();const p1=bunch1.position.clone();bunch1.position.lerpVectors(p0,p1,g);tmpQ.copy(anchorQ).slerp(carryQ(),g);bunch1.quaternion.copy(tmpQ)}
         carrier.userData.armL.rotation.x=-2.4*seg(k,.55,.7);carrier.userData.armR.rotation.x=-1.2*seg(k,.55,.7)},
       hp:()=>bmid(),shot:(h,k)=>[h.clone().add(V3(2.8,.3,3.4)),h.clone().add(V3(-.3,-.2,0))],look:()=>k=>carrier.localToWorld(V3(0,1.6,0))},
-    {z:'plant',env:'plant',dur:11,t:'Pe cablu',p:'Ciorchinii nu merg cu camionul prin plantație: sunt agățați de un cablu și trași până la hala de ambalare, unul după altul, ca un tren. Așa nu se lovesc. Pe plantațiile mari, cablurile au kilometri întregi.',
+    {z:'plant',env:'plant',dur:11,t:'Pe cablu',stretch:1,p:'Ciorchinii nu merg cu camionul prin plantație: sunt agățați de un cablu și trași până la hala de ambalare, unul după altul, ca un tren. Așa nu se lovesc. Pe plantațiile mari, cablurile au kilometri întregi.',
       enter(){ptop.rotation.z=-.85;carrier.position.set(1.1,H1(1.1,.6),.6)},
       up(k,t){const w=sm(seg(k,0,.3));const cx=L(1.1,2.4,w),cz=L(.6,-2.7,w);carrier.position.set(cx,H1(cx,cz),cz);face(carrier,w<1?2.4:2.4,w<1?-2.7:-4);walk(carrier,t,w>0&&w<1?.45:0);
         carrier.userData.armL.rotation.x=k<.38?-2.4:-.3;
@@ -1492,7 +1512,7 @@ BUILD.banana=function(){
         else{const g=seg(k,.4,1);const x=2.4+g*g*44;bunch1.position.copy(hook(x));bunch1.rotation.set(0,0,Math.sin(t*2.2)*.06)}
         others.forEach((b,i)=>{const x=(k<.4?2.4:bunch1.position.x)+4+i*4.2;b.position.set(x,CY-.15,CZ);b.rotation.z=Math.sin(t*2.2+i)*.05})},
       hp:()=>bmid(),shot:(h,k)=>k<.4?[h.clone().add(V3(2.6,.9,4)),h]:[h.clone().add(V3(-3.4,.3,-3.6)),h.clone().add(V3(1.5,-.2,0))],look:h=>h.clone().add(V3(12,-.6,0))},
-    {z:'pack',env:'pack',dur:10,t:'Baia',p:'În hală, ciorchinele e tăiat în „mâini”: grupuri de 5–8 banane. Mâinile cad într-un bazin cu apă rece, unde se scurge seva lipicioasă (latexul), care altfel ar păta coaja. Tu plutești în bazin.',
+    {z:'pack',env:'pack',dur:10,t:'Baia',stretch:1,p:'În hală, ciorchinele e tăiat în „mâini”: grupuri de 5–8 banane. Mâinile cad într-un bazin cu apă rece, unde se scurge seva lipicioasă (latexul), care altfel ar păta coaja. Tu plutești în bazin.',
       enter(){if(bunch2){z2.remove(bunch2)}hands2.forEach(o=>z2.remove(o.h));bunch2=bunch(heroMat,false,false);z2.add(bunch2);hands2=bunch2.userData.hands.map((h,i)=>({h,cut:false,t0:0,from:null,to:V3(-3.2+i*.45,.86,R(-.6,.6)),rz:R(1.1,1.5),ry:R(-.6,.6)}));hand4.visible=false;box4.visible=true;setLids(box4,0)},
       up(k,t){const x=L(-8,-3,sm(seg(k,0,.2)));if(bunch2.parent)bunch2.position.set(x,CY-.12+.1,0);w1.userData.armR.rotation.x=k>.25&&k<.62?-2.4+Math.abs(Math.sin(t*8))*1.6:-.4;
         hands2.forEach((o,i)=>{const tc=.28+i*.045;if(k>=tc&&!o.cut){o.cut=true;z2.attach(o.h);o.from=o.h.position.clone();o.q0=o.h.quaternion.clone()}
@@ -1514,7 +1534,7 @@ BUILD.banana=function(){
         const l=sm(seg(k,.2,.35));const s=sm(seg(k,.38,.78));pallet.position.set(L(-12,-10.8,l)+s*4.2,L(0,1.37,l),L(3.2,-1.6,l));fork.position.set(pallet.position.x-1.2,0,pallet.position.z+1.4);face(fork,pallet.position.x,pallet.position.z);walk(fork,t,k>.2&&k<.78?.4:0);
         doors.forEach(({p,s:sg})=>p.rotation.y=sg*1.6*(1-sm(seg(k,.82,.95))))},
       hp:()=>wp(box3),shot:(h,k)=>k<.8?[h.clone().add(V3(-2.6,1.4,3.4)),h]:[V3(-14,3,6),V3(-6,1.6,-1.6)],look:h=>h.clone().add(V3(4,-.2,-3))},
-    {z:'road',env:'road',dur:10,t:'Drumul spre port',povY:1.7,p:'Camionul duce containerul până în portul Guayaquil, cel mai mare port al Ecuadorului. Containerul are propriul aparat de răcire, așa că bananele stau la rece tot drumul.',
+    {z:'road',env:'road',dur:10,t:'Drumul spre port',stretch:1,povY:1.7,p:'Camionul duce containerul până în portul Guayaquil, cel mai mare port al Ecuadorului. Containerul are propriul aparat de răcire, așa că bananele stau la rece tot drumul.',
       enter(){doors.forEach(({p})=>p.rotation.y=0);pallet.position.set(-10.8+4.2,1.37,-1.6)},
       up(k,t,dt){const x=sm(seg(k,0,1))*300;truck3.position.set(x,0,-1.6);spinWheels(truck3,x/.5);pallet.position.set(x-6.6,1.37,-1.6);roadDust.emit(V3(x-9,.4,-1.6),dt,k<.95?1:0);roadDust.update(t,dt)},
       hp:()=>truck3.localToWorld(V3(-1.2,2.4,0)),shot:(h,k)=>{const a=k*2.4;return[h.clone().add(V3(Math.cos(a+2.3)*16,5+Math.sin(k*3)*2,Math.sin(a+2.3)*16)),h]},look:h=>h.clone().add(V3(30,-2,0))},
@@ -1522,7 +1542,7 @@ BUILD.banana=function(){
       enter(){sign('GUAYAQUIL','ECUADOR · PORTUL DE PLECARE')},
       up(k,t){craneMove(k,false)},
       hp:()=>wp(cont4).add(V3(0,1.3,0)),shot:(h,k)=>[h.clone().add(V3(24,7,20)),h],look:h=>h.clone().add(V3(0,-8,-12))},
-    {z:'ocean',env:'ocean',dur:14,t:'Pe ocean',povY:1.7,p:'Nava trece prin Canalul Panama, traversează Atlanticul, intră în Mediterana prin Strâmtoarea Gibraltar, apoi prin Bosfor în Marea Neagră. De obicei containerul schimbă nava într-un port mare de pe drum. Sunt cam 3–4 săptămâni, în care bananele „dorm” la rece.',route:true,
+    {z:'ocean',env:'ocean',dur:14,t:'Pe ocean',stretch:1,povY:1.7,p:'Nava trece prin Canalul Panama, traversează Atlanticul, intră în Mediterana prin Strâmtoarea Gibraltar, apoi prin Bosfor în Marea Neagră. De obicei containerul schimbă nava într-un port mare de pe drum. Sunt cam 3–4 săptămâni, în care bananele „dorm” la rece.',route:true,
       enter(){},
       up(k,t,dt){const a=s5A.array;for(let i=0;i<a.length;i+=3)a[i+1]=Math.sin(s5B[i]*.03+t*1.1)*.8+Math.cos(s5B[i+2]*.04+t*.8)*.6;s5A.needsUpdate=true;
         ship5.rotation.x=Math.sin(t*.7)*.015;ship5.rotation.z=Math.sin(t*.5)*.01;ship5.position.y=Math.sin(t*.9)*.2;wake.update(t,dt);clouds.update(t,dt);gulls.update(t,dt);
@@ -1533,7 +1553,7 @@ BUILD.banana=function(){
       enter(){sign('CONSTANȚA','ROMÂNIA · PORTUL DE SOSIRE')},
       up(k,t){craneMove(k,true)},
       hp:()=>wp(cont4).add(V3(0,1.3,0)),shot:(h,k)=>[h.clone().add(V3(24,8,20)),h],look:h=>h.clone().add(V3(0,-8,14))},
-    {z:'ripen',env:'ripen',dur:12,t:'Camera de coacere',p:'În depozit, bananele intră într-o cameră de coacere. Primesc etilenă, un gaz pe care fructele îl produc oricum singure, ca să se coacă toate odată. În 4–8 zile, verdele devine galben.',ripen:true,
+    {z:'ripen',env:'ripen',dur:12,t:'Camera de coacere',stretch:1,p:'În depozit, bananele intră într-o cameră de coacere. Primesc etilenă, un gaz pe care fructele îl produc oricum singure, ca să se coacă toate odată. În 4–8 zile, verdele devine galben.',ripen:true,
       enter(){heroMat.color.copy(GREEN)},
       up(k,t,dt){const g=sm(seg(k,.1,.9));heroMat.color.copy(GREEN).lerp(YELLOW,g);hand6b.children.forEach(c=>{if(c.material===greenMat){}});gas.update(t,dt);gasDots.update(t,dt);pl6.forEach((p,i)=>p.intensity=1.6+(Math.random()<.01?-.8:0));dayN=1+Math.floor(g*5)},
       hp:()=>wp(hand6).add(V3(0,.05,0)),shot:(h,k)=>{const a=.6+k*1.4;return[h.clone().add(V3(Math.cos(a)*2.4,1.5,Math.sin(a)*2.4)),h]},look:h=>h.clone().add(V3(-5,1.2,-5))},
@@ -1545,6 +1565,7 @@ BUILD.banana=function(){
         const onDisp=V3(.15,1.08,.45);if(k<.56){hand7.position.copy(onDisp);hand7.rotation.set(-.25,0,-1.25)}else{const hp=U.handR.getWorldPosition(V3()).add(V3(0,.05,0));const g=sm(seg(k,.56,.62));hand7.position.lerpVectors(onDisp,hp,g);hand7.rotation.set(0,ianis.rotation.y,-1.25+g*1.25)}},
       hp:()=>wp(hand7),shot:(h,k)=>k<.62?[h.clone().add(V3(2.4,.9,1.1)),h]:[V3(.2,2.2,7.4),V3(.2,1.4,2.8)],look:()=>ianis.userData.head.getWorldPosition(V3())}];
   let routeK=0,dayN=1;
+  STAGES.forEach(s=>{const w=s.p.split(/\s+/).length;s.T=Math.max(s.dur+4,Math.round(w/2.3)+4)});
   function craneMove(k,rev){let kk=rev?1-k:k;const truckTop=V3(0,1.02,8),deck=V3(1.8,4.5+2*2.6-1.3,-15.1);
     // trolley z and spreader height in crane space (cont4 world placement)
     const lift=18;let z,y;
@@ -1570,10 +1591,10 @@ BUILD.banana=function(){
 #bStage .ctl button.on{border-color:#f2d23a;color:#f2d23a;background:rgba(242,210,58,.1)}
 #bStage .br{display:flex;justify-content:space-between;font:600 10px/1 'Space Grotesk',monospace;color:#9fb0c0;margin:0 0 8px;position:relative;padding-top:12px}
 #bStage .br:before{content:"";position:absolute;left:4px;right:4px;top:4px;height:2px;background:rgba(255,255,255,.18)}#bStage .br b{position:absolute;top:0;width:10px;height:10px;border-radius:50%;background:#f2d23a;box-shadow:0 0 10px #f2d23a;transform:translateX(-50%)}
-@media (max-width:760px){#bStage{bottom:calc(112px + env(safe-area-inset-bottom,0px));padding:10px 12px 8px;font-size:13px}#bStage .bt{font-size:16px}#bStage p{max-height:16vh;overflow:auto}#bStage .ctl button{padding:6px 10px;font-size:12px}}`;
+@media (max-width:760px){#bStage{bottom:calc(78px + env(safe-area-inset-bottom,0px));padding:10px 12px 10px;font-size:13px;width:calc(100vw - 24px)}#bStage .bt{font-size:16px}#bStage p{max-height:20vh;overflow:auto;-webkit-overflow-scrolling:touch}#bStage .ctl{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#bStage .ctl button{min-height:40px;padding:6px 4px;font-size:12.5px}#bsPrev,#bsPlay,#bsNext{grid-column:span 2}#bsCam,#bsPov{grid-column:span 3}#bStage .dots button{height:8px}#bStage .bm{min-width:36px;min-height:32px}}`;
   document.head.appendChild(css);
-  const P=document.createElement('div');P.id='bStage';P.innerHTML=`<div class="bh"><span class="bn" id="bsN"></span><span class="bt" id="bsT"></span><button class="bm" id="bsMin" aria-label="Restrânge">▾</button></div><div class="bar"><i id="bsBar"></i></div><p id="bsP"></p><div class="br" id="bsR" hidden><span>Guayaquil</span><span>Panama</span><span>Atlantic</span><span>Gibraltar</span><span>Bosfor</span><span>Constanța</span><b id="bsRd"></b></div><div class="dots" id="bsD"></div><div class="ctl"><button id="bsPrev" aria-label="Pasul anterior">⏮</button><button id="bsPlay">⏸ Pauză</button><button id="bsNext" aria-label="Pasul următor">⏭</button><button id="bsCam" class="on">🎥 Urmărește banana</button><button id="bsPov">👁 Ochii bananei</button></div>`;
-  $('ui').appendChild(P);const q=id=>P.querySelector('#'+id);
+  const P=document.createElement('div');P.id='bStage';P.innerHTML=`<div class="bh"><span class="bn" id="bsN"></span><span class="bt" id="bsT"></span><button class="bm" id="bsMin" aria-label="Restrânge">▾</button></div><div class="bar"><i id="bsBar"></i></div><p id="bsP"></p><div class="br" id="bsR" hidden><span>Guayaquil</span><span>Panama</span><span>Atlantic</span><span>Gibraltar</span><span>Bosfor</span><span>Constanța</span><b id="bsRd"></b></div><div class="dots" id="bsD"></div><div class="ctl"><button id="bsPrev" aria-label="Pasul anterior">⏮</button><button id="bsPlay">⏸ Pauză</button><button id="bsNext" aria-label="Pasul următor">⏭</button><button id="bsCam" class="on">🎥 Urmărește</button><button id="bsPov">👁 Ochii bananei</button></div>`;
+  $('ui').appendChild(P);const q=id=>P.querySelector('#'+id);$('tourBtn').hidden=true;controls.autoRotate=false;
   STAGES.forEach((s,i)=>{const b=document.createElement('button');b.title=s.t;b.setAttribute('aria-label',(i+1)+'. '+s.t);b.onclick=()=>goTo(i);q('bsD').appendChild(b)});
   function syncUI(){const s=STAGES[idx];q('bsN').textContent=String(idx+1).padStart(2,'0')+' / '+STAGES.length;q('bsT').textContent=s.t;q('bsP').textContent=s.p;q('bsR').hidden=!s.route;
     q('bsD').querySelectorAll('button').forEach((b,i)=>{b.className=i<idx?'done':(i===idx?'on':'')});q('bsPlay').textContent=playing?'⏸ Pauză':'▶ Pornește';
@@ -1582,7 +1603,7 @@ BUILD.banana=function(){
   q('bsPrev').onclick=()=>goTo(Math.max(0,idx-1));q('bsNext').onclick=()=>goTo(Math.min(STAGES.length-1,idx+1));
   q('bsPlay').onclick=()=>{if(!playing&&idx===STAGES.length-1&&sk>=1)goTo(0);playing=!playing;syncUI()};
   q('bsCam').onclick=()=>{mode='auto';snap=false;track=null;fly=null;syncUI()};q('bsPov').onclick=()=>{mode=mode==='pov'?'auto':'pov';track=null;fly=null;syncUI()};
-  const onPD=()=>{if(mode!=='free'){mode='free';syncUI()}};canvas.addEventListener('pointerdown',onPD);canvas.addEventListener('wheel',onPD,{passive:true});
+  let lastAct=0,retMode='auto';const onPD=()=>{lastAct=performance.now();if(mode!=='free'){retMode=mode;mode='free';const d=cam.position.distanceTo(controls.target);controls.enablePan=false;controls.minDistance=Math.max(.6,d*.65);controls.maxDistance=Math.max(3,d*1.45);controls.minPolarAngle=.3;controls.maxPolarAngle=1.42;syncUI()}};const onPM=e=>{if(e.buttons)lastAct=performance.now()};canvas.addEventListener('pointerdown',onPD);canvas.addEventListener('pointermove',onPM);canvas.addEventListener('wheel',onPD,{passive:true});
   function apply(i){const s=STAGES[i];idx=i;sk=0;Object.keys(Z).forEach(n=>Z[n].visible=n===s.z);setEnv(ENV[s.env]);heroMat.color.copy(i>=11?YELLOW:GREEN);
     for(let j=0;j<=i;j++){}s.enter&&s.enter();s.up(0,clockT,0);snap=true;lastHp=null;syncUI()}
   function goTo(i){if(busy||dead)return;const s=STAGES[i];if(s.z!==STAGES[idx].z||s.env!==STAGES[idx].env){busy=true;$('fade').classList.add('on');setTimeout(()=>{if(dead)return;apply(i);busy=false;setTimeout(()=>$('fade').classList.remove('on'),60)},480)}else apply(i)}
@@ -1598,20 +1619,23 @@ BUILD.banana=function(){
   return {G,crew,holo,noCard:true,
     env:ENV.plant,view:{from:[14,8,14],pos:[2.6,2.4,3.2],target:[.6,2.2,0]},focus,
     photoVis:()=>idx===11,hotspots:hs,
-    _dbg:{go:i=>apply(i),set:v=>{sk=v},pause:()=>{playing=false},mode:m=>{mode=m}},
+    _dbg:{go:i=>apply(i),set:v=>{const s=STAGES[idx];sk=v*(s.stretch?1:s.dur/s.T)},pause:()=>{playing=false},mode:m=>{mode=m}},
     onReset(){mode='auto';snap=false;track=null;fly=null;syncUI()},
-    dispose(){dead=true;P.remove();css.remove();canvas.removeEventListener('pointerdown',onPD);canvas.removeEventListener('wheel',onPD);heroMat.dispose()},
+    lockCam:true,
+    dispose(){dead=true;P.remove();css.remove();$('tourBtn').hidden=false;controls.enablePan=true;controls.minDistance=1.2;controls.maxDistance=160;controls.minPolarAngle=0;controls.maxPolarAngle=1.56;canvas.removeEventListener('pointermove',onPM);canvas.removeEventListener('pointerdown',onPD);canvas.removeEventListener('wheel',onPD);heroMat.dispose()},
     update(t,dt){clockT=t;const s=STAGES[idx];const on=$('ui').classList.contains('on');
-      if(playing&&!busy&&on){sk+=dt/s.dur;if(sk>=1){if(idx<STAGES.length-1){sk=1;goTo(idx+1)}else{sk=1;playing=false;syncUI()}}}
-      s.up(Math.min(1,sk),t,dt);q('bsBar').style.width=(Math.min(1,sk)*100).toFixed(1)+'%';
+      if(mode==='free'&&performance.now()-lastAct>4500){mode=retMode;snap=false;syncUI()}
+      if(mode!=='free'){controls.minDistance=0;controls.maxDistance=Infinity;controls.minPolarAngle=0;controls.maxPolarAngle=Math.PI}
+      if(playing&&!busy&&on){sk+=dt/s.T;if(sk>=1){if(idx<STAGES.length-1){sk=1;goTo(idx+1)}else{sk=1;playing=false;syncUI()}}}
+      const ak=Math.min(1,sk*(s.stretch?1:s.T/s.dur));s.up(ak,t,dt);q('bsBar').style.width=(Math.min(1,sk)*100).toFixed(1)+'%';
       if(s.route)q('bsRd').style.left=(4+routeK*92)+'%';if(s.ripen)q('bsT').textContent=s.t+' · ziua '+dayN;
       // ambient
       if(s.z==='plant')z1atm.forEach(a=>a.update(t,dt));else if(s.z==='pack'){z2atm.forEach(a=>a.update(t,dt));bubbles.update(t,dt)}else if(s.z==='road')z3atm.forEach(a=>a.update(t,dt));else if(s.z==='port'){z4atm.forEach(a=>a.update(t,dt))}else if(s.z==='store')z7atm.forEach(a=>a.update(t,dt));
       const hp=s.hp();focus.copy(hp);
-      const hidden=idx>=5&&idx<=9&&!(idx===5&&sk<.8);marker.visible=hidden;marker.position.copy(hp).add(V3(0,idx===8?5:2.4,0));marker.scale.set(idx===8?7:2.4,idx===8?1.75:.6,1);
+      const hidden=idx>=5&&idx<=9&&!(idx===5&&ak<.8);marker.visible=hidden;marker.position.copy(hp).add(V3(0,idx===8?5:2.4,0));marker.scale.set(idx===8?7:2.4,idx===8?1.75:.6,1);
       sd.set(...ENV[s.env].sunDir).normalize();sun.target.position.copy(hp);sun.position.copy(hp).add(sd.multiplyScalar(90));
       if(on&&!intro&&!fly&&!track&&!busy){const a=snap?1:1-Math.exp(-dt*2.6);
-        if(mode==='auto'){const [cp,tg]=s.shot(hp,Math.min(1,sk));cam.position.lerp(cp,a);controls.target.lerp(tg,a)}
+        if(mode==='auto'){const [cp,tg]=s.shot(hp,ak);cam.position.lerp(cp,a);controls.target.lerp(tg,a)}
         else if(mode==='pov'){const cp=hp.clone().add(V3(0,s.povY||.28,0));const lk=s.look(hp);const tg=(typeof lk==='function')?lk():lk;cam.position.lerp(cp,snap?1:Math.min(1,a*2));controls.target.lerp(tg,a)}
         else if(lastHp){const d=hp.clone().sub(lastHp);if(d.length()<15){cam.position.add(d);controls.target.add(d)}}
         snap=false}
