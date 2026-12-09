@@ -126,6 +126,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fin .rk div b{font:700 1.3rem var(--fh);position:relative}.fin .rk div span{font-size:1.6rem;position:relative}.fin .rk div em{font-style:normal;font:700 1.5rem var(--fh);text-align:right;position:relative}
 .fin .rk div small{position:relative;color:var(--soft);font-size:.85rem}
 #conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rules{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;background:radial-gradient(80% 80% at 50% 40%,rgba(8,12,18,.7),rgba(8,12,18,.92))}
+.ru{padding:20px 24px!important;width:min(1100px,calc(100vw - 32px));max-height:calc(100vh - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:26px 28px;backdrop-filter:blur(14px)}
+.ru h2{margin:0 0 4px;font:700 2.4rem/1.05 var(--fh)}.ru h2 span{color:var(--amber)}
+.rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.rg .tm b{display:inline;font-size:.95rem;margin:0}
+.rg>div{border-radius:18px;padding:14px 16px;background:rgba(255,255,255,.05);border:1px solid var(--line);opacity:0;transform:translateY(10px);animation:rin .6s forwards}
+.rg>div b{display:block;font:700 1.25rem var(--fh);margin-bottom:4px}.rg>div p{margin:0;color:var(--soft);font-size:1.02rem;line-height:1.45}.rg>div p em{font-style:normal;color:var(--fg);font-weight:700}
+.rg .tm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.rg .tm span{font-size:.92rem;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05);border-left:3px solid var(--c)}
+@keyframes rin{to{opacity:1;transform:none}}
+.rbar{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin:6px 0 14px}.rbar i{display:block;height:100%;background:var(--amber);width:100%}
+#hint{position:absolute;left:calc((100% - var(--side) - 28px)/2);top:calc(var(--st) + 16px);transform:translateX(-50%);background:var(--amber);color:#1a1205;font:700 1.3rem var(--fh);padding:12px 22px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);white-space:nowrap;animation:pulse 1.6s ease-in-out infinite}
+#cap{position:absolute;left:var(--gl);right:calc(var(--gr) + var(--side) + 12px);bottom:calc(var(--sb) + 96px);margin:0 auto;max-width:760px;background:rgba(10,15,22,.88);border:1px solid rgba(95,211,138,.4);border-radius:18px;padding:14px 20px;font:600 1.3rem/1.4 var(--fb);text-align:center;backdrop-filter:blur(10px);transition:opacity .5s}
+#cap b{display:block;font:700 .85rem var(--fh);letter-spacing:.14em;text-transform:uppercase;color:var(--good);margin-bottom:4px}
+#cap.off{opacity:0}
+@media (max-width:900px){.rg{grid-template-columns:1fr}.ru h2{font-size:1.6rem}#hint,#cap{left:50%}#cap{font-size:1rem;bottom:calc(52vh + 24px);right:var(--gr)}#hint{font-size:1rem}}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s}#fade.on{opacity:1}
 @media (max-width:900px){
   #hud{--side:0px}#hud .tl h1{font-size:1.3rem}
@@ -163,6 +178,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="banner" class="off"></div>
   <div id="ride" hidden></div>
   <div id="toast" class="off"></div>
+  <div id="hint" hidden>📱 Votați pe telefon!</div>
+  <div id="cap" class="off"></div>
   <aside id="side" hidden>
     <div id="join" class="card"><div class="qr" id="qrS"></div><div><small>Intră de pe telefon</small><b id="codeS">····</b><small id="cntS">0 jucători</small></div></div>
     <div id="qp" class="card" hidden><div class="kick" id="qK"></div><h2 id="qT"></h2><p id="qS"></p>
@@ -177,6 +194,17 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="teams" id="teamsB"></div>
     <div class="ctl"><button class="go" id="bStart">▶ Start joc</button><button id="bBots">🤖 +10 boți (probă)</button></div>
     <div class="err" id="netB"></div></div></div></div>
+  <div id="rules" hidden><div class="ru"><p class="kick">Cum se joacă · citiți cu atenție</p><h2>Voi construiți <span>Câmpulungul din 2050</span></h2>
+    <div class="rbar"><i id="rBar"></i></div>
+    <div class="rg">
+      <div style="animation-delay:.2s"><b>👥 1. Fiecare e într-o echipă</b><p>Vezi echipa ta sus pe telefon. Fiecare echipă vrea altceva:</p><div class="tm" id="rTeams"></div></div>
+      <div style="animation-delay:2.5s"><b>🗳️ 2. Votați pe telefon</b><p>Pe proiector apare o întrebare cu <em>3 variante</em>. Apeși pe una pe telefon. Ai <em>15 secunde</em>. Varianta cu cele mai multe voturi se construiește în oraș.</p></div>
+      <div style="animation-delay:5s"><b>🏆 3. Câștigați puncte</b><p>Echipa ta ia <em>100 p</em> dacă clasa alege varianta bună pentru voi (are <em>⭐</em> pe telefon), 50 p dacă e la mijloc și 0 dacă e cea mai rea. Convingeți-vă colegii!</p></div>
+      <div style="animation-delay:7.5s"><b>⚡ 4. Jokerul</b><p>O singură dată pe joc poți apăsa <em>Joker</em>: votul tău contează dublu. Păstrează-l pentru o decizie importantă.</p></div>
+      <div style="animation-delay:10s"><b>📊 5. Orașul se schimbă</b><p>Jos vezi <em>bani, drumul la școală, poluarea și fericirea</em>. După fiecare decizie vedeți pe hartă ce s-a construit și cum funcționează.</p></div>
+      <div style="animation-delay:12.5s"><b>⚠️ 6. Apoi vin crizele</b><p>3 construcții, ora de vârf, apoi 3 crize: ninsoare, benzină scumpă, festival. La final câștigă echipa cu cele mai multe puncte.</p></div>
+    </div>
+    <div class="ctl"><button class="go" id="bRules">Am înțeles, începem ▶</button></div></div></div>
   <div id="final" hidden><canvas id="conf"></canvas><div class="fin"><p class="kick">Așa arată Câmpulungul vostru în 2050</p><h2>Câștigă: <span id="winT"></span></h2><p class="stars" id="starsB"></p><div class="rk" id="rankB"></div><div class="ctl" style="margin-top:18px"><button id="bAgain">↺ Joc nou</button></div></div></div>
 </div>
 <div id="fade"></div>
@@ -283,6 +311,10 @@ function phoneMain(room,b){
     if(!T){body.innerHTML=`<p class="kick">Câmpulung 2050</p><h2 class="ph-q">Intri în joc…</h2><p class="ph-sub">Te punem într-o echipă.</p>`;return}
     const ti=TEAMS.indexOf(T);
     const goal=`<div class="note goal"><b>${esc(T.ic+' Echipa ta: '+T.n)}</b><br>${esc(T.goal)}</div>`;
+    if(S.ph==='rules'){body.innerHTML=`<p class="kick">Regulile jocului</p><h2 class="ph-q">Cum se joacă</h2>${goal}
+      <div class="note"><b>🗳️ Votezi aici</b><br>Când apare o întrebare, apeși pe una din cele 3 variante. Ai 15 secunde.</div>
+      <div class="note"><b>⭐ Varianta bună pentru echipa ta</b><br>Dacă clasa o alege, echipa ta ia 100 de puncte. Convinge-ți colegii!</div>
+      <div class="note"><b>⚡ Joker</b><br>O dată pe joc, votul tău contează dublu.</div><div class="look">Ascultă și privește proiectorul</div>`;return}
     if(S.ph==='lobby'||S.ph==='intro'){body.innerHTML=`<p class="kick">Ești în joc</p><h2 class="ph-q">Așteaptă startul</h2>${goal}<div class="note">Primiți <b>puncte</b> când clasa alege varianta bună pentru echipa voastră. Varianta cu ⭐ e cea mai bună pentru voi.<br><br>⚡ Ai un <b>joker</b>: o dată pe joc, votul tău contează dublu.</div><div class="look">Privește proiectorul</div>`;return}
     if(S.ph==='vote'){const R=ROUNDS[S.r],best=bestFor(T.k,R,S.ch||{});
       body.innerHTML=`<p class="kick">${esc(R.kick)}</p><h2 class="ph-q">${esc(R.q)}</h2><div class="tline"><div class="tbar"><i id="pTime"></i></div><b id="pTT"></b></div>`+
@@ -787,10 +819,10 @@ const SFX=(()=>{let ac=null,on=true,lastPop=0;
    ================================================================= */
 const ROOMC='ABCDEFGHJKLMNPQRSTUVWXYZ';let room='';for(let i=0;i<4;i++)room+=ROOMC[Math.floor(Math.random()*ROOMC.length)];
 let brokerIdx=0,net=null,netOk=false;
-const SEQ=[{ph:'lobby'},{ph:'intro',dur:5},
-  {ph:'vote',r:0,dur:15},{ph:'reveal',r:0,dur:12},{ph:'vote',r:1,dur:15},{ph:'reveal',r:1,dur:12},{ph:'vote',r:2,dur:15},{ph:'reveal',r:2,dur:12},
+const SEQ=[{ph:'lobby'},{ph:'rules',dur:30},{ph:'intro',dur:5},
+  {ph:'vote',r:0,dur:15},{ph:'reveal',r:0,dur:20},{ph:'vote',r:1,dur:15},{ph:'reveal',r:1,dur:20},{ph:'vote',r:2,dur:15},{ph:'reveal',r:2,dur:20},
   {ph:'sim',r:3,dur:15},
-  {ph:'vote',r:4,dur:12},{ph:'reveal',r:4,dur:9},{ph:'vote',r:5,dur:12},{ph:'reveal',r:5,dur:9},{ph:'vote',r:6,dur:12},{ph:'reveal',r:6,dur:9},
+  {ph:'vote',r:4,dur:12},{ph:'reveal',r:4,dur:14},{ph:'vote',r:5,dur:12},{ph:'reveal',r:5,dur:14},{ph:'vote',r:6,dur:12},{ph:'reveal',r:6,dur:14},
   {ph:'final'}];
 let si=0,left=0,phT=0,paused=false;const players={},votes={},bots=[];let jk={};
 let ind={...START},shown={...START},choices={},tp=0,res=null,pts=[0,0,0,0],rp=null;
@@ -865,8 +897,9 @@ let building=null;
 function setVis(k,on){if(GR[k])GR[k].visible=on}
 let chaseAt=0,chaseK=null,lastTick=0,autoCut=false,rideV=0;
 function enter(i){si=i;const s=SEQ[i];left=s.dur||0;phT=0;chaseAt=0;chaseK=null;autoCut=false;building=null;lastTick=99;
-  const game=s.ph!=='lobby'&&s.ph!=='final';$('side').hidden=!game;$('hctl').hidden=!game;$('lobby').hidden=s.ph!=='lobby';$('final').hidden=s.ph!=='final';$('qp').hidden=true;$('ride').hidden=true;
+  const game=s.ph!=='lobby'&&s.ph!=='final'&&s.ph!=='rules';$('rules').hidden=s.ph!=='rules';$('hint').hidden=s.ph!=='vote';$('cap').classList.add('off');$('side').hidden=!game;$('hctl').hidden=!game;$('lobby').hidden=s.ph!=='lobby';$('final').hidden=s.ph!=='final';$('qp').hidden=true;$('ride').hidden=true;
   if(s.ph==='lobby'){$('hPhase').textContent='Intrați în joc';flyTo('over',2);updLobby();updJoin()}
+  else if(s.ph==='rules'){$('hPhase').textContent='Regulile jocului';$('rTeams').innerHTML=TEAMS.map(t=>`<span style="--c:${t.c}">${t.ic} <b>${esc(t.n)}</b>: ${esc(t.goal)}</span>`).join('');const g=$('rules').querySelector('.rg');g.innerHTML=g.innerHTML;flyTo('over',3)}
   else if(s.ph==='intro'){$('hPhase').textContent='Anul 2050';banner('2026 → 2050','Voi decideți cum se circulă în Câmpulung',4500);cam.position.set(...VIEWS.intro[0]);flyTo('over',4.6);SFX.whoosh();drawBoard()}
   else if(s.ph==='vote'){const RD=ROUNDS[s.r];for(const k in votes)delete votes[k];res=null;rp=null;const crisis=RD.kind==='crisis';qPanel(RD,'vote');$('hPhase').textContent=crisis?'Criză!':RD.kick;
     if(crisis){banner('⚠ '+RD.q,'Criză · votați repede pe telefon',3500);startCrisis(RD.k);SFX.crisis()}else{banner(RD.q,'Votați pe telefon',2600);flyTo(ROUNDVIEW[RD.k]||'over',2.6);SFX.whoosh()}botsVote(s)}
@@ -876,8 +909,9 @@ function enter(i){si=i;const s=SEQ[i];left=s.dur||0;phT=0;chaseAt=0;chaseK=null;
     qPanel(RD,'reveal');drawVotesFinal(t,win);
     $('howB').innerHTML=`<div class="how"><b>Cum funcționează</b>${esc(optHow(o,chB))}</div><div class="tpts" style="margin-top:8px">${TEAMS.map((T,k)=>`<div class="${rp[k]===100?'g':rp[k]===0?'b':''}"><span>${T.ic}</span>+${rp[k]}</div>`).join('')}</div>`;$('howB').hidden=false;
     $('hPhase').textContent='Clasa a ales: '+o.t;banner(o.ic+' '+o.t,'Clasa a decis',3200);SFX.reveal();setTimeout(()=>SFX.pts(),900);
-    if(RD.kind==='build'){setVis(o.k,true);setBuild(o.k,0);building=o.k;flyTo(BUILDVIEW[o.k]||'over',2.2);chaseAt=5.6;chaseK=o.k}
-    else{crisisReact(RD.k,o.k);chaseAt=2.4;chaseK=o.k}}
+    if(RD.kind==='build'){setVis(o.k,true);setBuild(o.k,0);building=o.k;flyTo(BUILDVIEW[o.k]||'over',2.4);chaseAt=8;chaseK=o.k}
+    else{crisisReact(RD.k,o.k);chaseAt=3.5;chaseK=o.k}
+    $('cap').innerHTML='<b>'+esc(o.ic+' '+o.t+' · cum funcționează')+'</b>'+esc(optHow(o,chB));setTimeout(()=>{if(SEQ[si]===s)$('cap').classList.remove('off')},RD.kind==='build'?4200:1800)}
   else if(s.ph==='sim'){$('hPhase').textContent='Ora de vârf · 7:30';banner('🕢 Ora de vârf','Mergem cu mașina la școală',3000);rush=1;chaseM(cars[0],12,5);rideV=0;$('ride').hidden=false;SFX.whoosh()}
   else if(s.ph==='final'){endCrisis();rush=0;const bonus=finalBonus(ind,tp);for(let k=0;k<4;k++)pts[k]+=bonus[k];showFinal(bonus);$('hPhase').textContent='Câmpulung 2050';flyTo('over',4);setTimeout(()=>{controls.autoRotate=true;controls.autoRotateSpeed=.5},4200);SFX.fanfare();confetti()}
   publish()}
@@ -903,7 +937,7 @@ function addBots(n){for(let i=0;i<n;i++){const id='bot'+Math.random().toString(3
 function botsVote(s){const RD=ROUNDS[s.r];bots.forEach(id=>{const T=TEAMS[players[id]];const pref=RD.opts.map(o=>util(T.k,o,choices)+R(-12,12));
   const best=pref.indexOf(Math.max(...pref)),x=jk[id]===undefined&&rnd()<.08?1:0;setTimeout(()=>{if(SEQ[si]===s)onMsg({t:'v',id,r:s.r,o:best,x,bot:1})},R(1200,(s.dur-4)*1000))})}
 /* ---------- controls ---------- */
-$('bStart').onclick=()=>{SFX.ctx();enter(1)};$('bBots').onclick=()=>{SFX.ctx();addBots(10);publish()};
+$('bStart').onclick=()=>{SFX.ctx();enter(1)};$('bRules').onclick=()=>next();$('bBots').onclick=()=>{SFX.ctx();addBots(10);publish()};
 $('bSkip').onclick=()=>next();$('bPause').onclick=()=>{paused=!paused;$('bPause').textContent=paused?'▶':'⏸';$('bPause').title=paused?'Continuă':'Pauză'};
 $('bSound').onclick=()=>{$('bSound').textContent=SFX.toggle()?'🔊':'🔇'};
 $('bAgain').onclick=()=>{Object.keys(GR).forEach(k=>setVis(k,false));ind={...START};choices={};tp=0;pts=[0,0,0,0];rp=null;jk={};res=null;carMul=1;movers.filter(m=>m.kind==='cab').forEach(m=>m.sp=.35);for(const k in votes)delete votes[k];BUILDK.forEach(k=>setBuild(k,1));enter(0)};
@@ -921,8 +955,9 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
     const ids=Object.keys(players);if(!autoCut&&ids.length&&ids.every(id=>votes[id]!==undefined)&&left>2.2){autoCut=true;left=2.2;toast('✓ Au votat toți!')}
     const sec=Math.ceil(left);if(sec!==lastTick&&sec<=3&&sec>0&&run){lastTick=sec;sec===1?SFX.last():SFX.tick()}}
   $('qBar').style.width=(s.dur?Math.max(0,left)/s.dur*100:0)+'%';$('qTime').textContent=Math.ceil(Math.max(0,left));
-  if(s.ph==='reveal'&&run){if(building)setBuild(building,Math.min(1,Math.max(0,(phT-.7)/3.6)));if(building&&BUILD[building].t>=1)building=null;
+  if(s.ph==='reveal'&&run){if(building)setBuild(building,Math.min(1,Math.max(0,(phT-.8)/5.5)));if(building&&BUILD[building].t>=1)building=null;
     if(chaseAt&&phT>=chaseAt){chaseAt=0;const c=chaseFor(chaseK);if(c&&c[0])chaseM(c[0],c[1],c[2])}}
+  if(s.ph==='rules')$('rBar').style.width=(Math.max(0,left)/s.dur*100)+'%';
   if(s.ph==='sim'){rideV=Math.min(ind.timp,rideV+dt*ind.timp/9);$('ride').innerHTML=`<small>⏱ Drum la școală</small>${Math.round(rideV)} min`}
   pubT-=dt;if(pubT<=0){publish();pubT=2}
   let ch=false;for(const k in ind){const d=ind[k]-shown[k];if(Math.abs(d)>.05){shown[k]+=d*Math.min(1,dt*2.2);ch=true}else shown[k]=ind[k]}if(ch||time<.2)drawInd();
