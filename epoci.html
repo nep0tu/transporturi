@@ -317,8 +317,67 @@ const R=(a,b)=>a+rnd()*(b-a);
 
 /* =================== renderer =================== */
 const canvas=$('c');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:!mobile,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?2:1.75));
+
+/* =================== performance: static mesh merging + adaptive quality =================== */
+// Merges meshes that never move into one draw call per (anchor group, material, shadow flags).
+// Anything that moves, changes visibility/material or is removed later is automatically split back out.
+function autoMerge(root,opt){opt=opt||{};const OBS=opt.obs||1.4,EPS=1e-4,BIG=opt.big||40;
+  const anchors=new Map(),batches=new Map(),t0=performance.now();let merged=false,tick=0,obsN=0;
+  const _m=new THREE.Matrix4(),_ri=new THREE.Matrix4(),_v=new THREE.Vector3(),_n=new THREE.Vector3(),_nm=new THREE.Matrix3();
+  function mhash(m){const c=m.color,e=m.emissive;return (c?c.r+c.g*3.1+c.b*7.3:0)+(e?e.r*11+e.g*13+e.b*17:0)+(m.emissiveIntensity||0)*19+(m.opacity||0)*23+(m.map?m.map.id*29:0)+(m.visible===false?31:0)}
+  function ok(o){if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||!o.geometry||!o.geometry.isBufferGeometry)return false;
+    const g=o.geometry,mt=o.material;if(mt.transparent||mt.alphaTest>0||o.userData.noMerge||o.userData.rib)return false;
+    if(!g.attributes.position||!g.attributes.normal||(g.morphAttributes&&Object.keys(g.morphAttributes).length)||g.drawRange.start!==0||g.drawRange.count!==Infinity)return false;
+    return o.onBeforeRender===THREE.Object3D.prototype.onBeforeRender}
+  // observe every node: which ones move or blink during the first moments
+  const NODES=[];root.traverse(o=>{if(o!==root)NODES.push({o,e:null,v:o.visible,mv:false})});const NI=new Map(NODES.map(n=>[n.o,n]));
+  function observe(){_ri.copy(root.matrixWorld).invert();for(const n of NODES){if(n.mv)continue;_m.multiplyMatrices(_ri,n.o.matrixWorld);const e=_m.elements;
+      if(!n.e){n.e=Float64Array.from(e);continue}if(n.o.visible!==n.v){n.mv=true;continue}for(let i=0;i<16;i++)if(Math.abs(e[i]-n.e[i])>EPS){n.mv=true;break}}}
+  const meshCount=new Map();root.children.forEach(ch=>{let k=0;ch.traverse(o=>{if(o.isMesh)k++});meshCount.set(ch,k)});
+  function anchorOf(o){if(NI.get(o).mv)return null;let p=o.parent;while(p&&p!==root){const n=NI.get(p);if(!n)return null;if(n.mv)return p;if(p.parent===root&&(!p.visible||meshCount.get(p)>=BIG))return p;p=p.parent}return p===root?root:null}
+  const C=[];
+  function ainv(A){let m=anchors.get(A);if(!m){m=new THREE.Matrix4();anchors.set(A,m)}return m}
+  function refreshAnchors(){anchors.forEach((m,A)=>m.copy(A.matrixWorld).invert())}
+  function chain(c){let p=c.o;while(p&&p!==c.A){if(!p.visible)return 0;p=p.parent}return p===c.A?1:-1}
+  function snap(c){_m.multiplyMatrices(ainv(c.A),c.o.matrixWorld);return {e:Float64Array.from(_m.elements),v:chain(c),mat:c.o.material,g:c.o.geometry,h:mhash(c.o.material),cs:c.o.castShadow,rs:c.o.receiveShadow,ro:c.o.renderOrder}}
+  function same(c){const s=c.s;if(chain(c)!==s.v||c.o.material!==s.mat||c.o.geometry!==s.g||c.o.castShadow!==s.cs||c.o.receiveShadow!==s.rs||c.o.renderOrder!==s.ro)return false;
+    if(Math.abs(mhash(c.o.material)-s.h)>1e-6)return false;_m.multiplyMatrices(ainv(c.A),c.o.matrixWorld);const e=_m.elements;for(let i=0;i<16;i++)if(Math.abs(e[i]-s.e[i])>EPS)return false;return true}
+  function build(B){if(B.mesh){B.A.remove(B.mesh);B.mesh.geometry.dispose();B.mesh=null}
+    const mem=B.m.filter(c=>!c.dyn);if(mem.length<2){mem.forEach(c=>{c.o.layers.mask=c.lm;c.b=null;c.dyn=true});B.m=[];return}
+    const uv=mem.every(c=>c.o.geometry.attributes.uv),col=!!B.mat.vertexColors&&mem.every(c=>c.o.geometry.attributes.color);
+    let nv=0;mem.forEach(c=>{const g=c.o.geometry;nv+=g.index?g.index.count:g.attributes.position.count});
+    const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=uv?new Float32Array(nv*2):null,K=col?new Float32Array(nv*3):null;let w=0;
+    mem.forEach(c=>{const g=c.o.geometry,pa=g.attributes.position,na=g.attributes.normal,ua=uv?g.attributes.uv:null,ca=col?g.attributes.color:null,ix=g.index;
+      const m=new THREE.Matrix4().fromArray(c.s.e);_nm.getNormalMatrix(m);const flip=m.determinant()<0;const cnt=ix?ix.count:pa.count;
+      for(let k=0;k<cnt;k++){let kk=k;if(flip){const r=k%3;kk=r===1?k+1:r===2?k-1:k}const i=ix?ix.getX(kk):kk;
+        _v.fromBufferAttribute(pa,i).applyMatrix4(m);P[w*3]=_v.x;P[w*3+1]=_v.y;P[w*3+2]=_v.z;
+        _n.fromBufferAttribute(na,i).applyMatrix3(_nm).normalize();N[w*3]=_n.x;N[w*3+1]=_n.y;N[w*3+2]=_n.z;
+        if(U){U[w*2]=ua.getX(i);U[w*2+1]=ua.getY(i)}if(K){K[w*3]=ca.getX(i);K[w*3+1]=ca.getY(i);K[w*3+2]=ca.getZ(i)}w++}
+      c.o.layers.mask=0});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(N,3));if(U)g.setAttribute('uv',new THREE.BufferAttribute(U,2));if(K)g.setAttribute('color',new THREE.BufferAttribute(K,3));
+    g.computeBoundingSphere();g.computeBoundingBox();const mesh=new THREE.Mesh(g,B.mat);mesh.castShadow=B.cs;mesh.receiveShadow=B.rs;mesh.renderOrder=B.ro;mesh.matrixAutoUpdate=false;mesh.userData.merged=1;mesh.userData.noMerge=1;
+    B.A.add(mesh);B.mesh=mesh;B.m=mem}
+  function doMerge(){merged=true;
+    root.traverse(o=>{if(!NI.has(o)||!ok(o))return;const A=anchorOf(o);if(!A)return;const c={o,A,dyn:false,b:null};ainv(A);C.push(c)});
+    refreshAnchors();
+    C.forEach(c=>{c.s=snap(c);if(c.s.v!==1){c.dyn=true;return}c.lm=c.o.layers.mask;
+      const key=c.A.id+'|'+c.o.material.uuid+'|'+(c.o.castShadow?1:0)+(c.o.receiveShadow?1:0)+'|'+c.o.renderOrder;let B=batches.get(key);
+      if(!B){B={A:c.A,mat:c.o.material,cs:c.o.castShadow,rs:c.o.receiveShadow,ro:c.o.renderOrder,m:[],mesh:null};batches.set(key,B)}B.m.push(c);c.b=B});
+    batches.forEach(build)}
+  return {
+    get count(){let n=0;batches.forEach(B=>{if(B.mesh)n+=B.m.length});return n},
+    update(){if(merged&&(++tick%3))return;
+      if(!merged){observe();if(++obsN>=12&&performance.now()-t0>=OBS*1000)doMerge();return}
+      refreshAnchors();const dirty=new Set();for(const c of C){if(!c.b||c.dyn)continue;if(!same(c)){c.dyn=true;c.o.layers.mask=c.lm;dirty.add(c.b);c.b=null}}
+      dirty.forEach(build)},
+    dispose(){batches.forEach(B=>{if(B.mesh){B.A.remove(B.mesh);B.mesh.geometry.dispose()}});batches.clear();C.length=0}}}
+// adaptive quality: 0 = best … 4 = lightest. Only steps down, never up, so the picture doesn't flicker.
+const QUAL={t:{low:3,mid:1}[new URLSearchParams(location.search).get('q')]||0,acc:0,n:0,last:0,win:0,
+  pr(){return Math.min(devicePixelRatio||1,[1.5,1.25,1,.85,.7][this.t])},
+  skip:0,sample(ms){if(this.skip>0){this.skip--;return}if(ms>250)return;this.acc+=ms;this.n++;if(this.n>=90){const avg=this.acc/this.n;this.acc=0;this.n=0;if(avg>21&&this.t<4){this.t++;this.apply&&this.apply()}}}};
+
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(QUAL.pr());
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(50,1,.1,2500);
@@ -333,7 +392,7 @@ if(THREE.EffectComposer&&THREE.UnrealBloomPass){composer=new THREE.EffectCompose
   composer.addPass(grade);if(THREE.FXAAShader){fxaa=new THREE.ShaderPass(THREE.FXAAShader);composer.addPass(fxaa)}}
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<761?62:48;
   const cd=$('card');if(w<761)cam.setViewOffset(w,h,0,h*.1,w,h);else if(cd&&cd.classList.contains('on'))cam.setViewOffset(w,h,-Math.min(210,w*.17),0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();
-  if(composer){const pr=Math.min(devicePixelRatio,mobile?1.6:1.6);composer.setPixelRatio(pr);composer.setSize(w,h);if(fxaa)fxaa.material.uniforms.resolution.value.set(1/(w*pr),1/(h*pr))}}
+  renderer.setPixelRatio(QUAL.pr());if(composer){const pr=QUAL.pr();composer.setPixelRatio(pr);composer.setSize(w,h);if(fxaa)fxaa.material.uniforms.resolution.value.set(1/(w*pr),1/(h*pr))}}
 addEventListener('resize',resize);resize();new MutationObserver(resize).observe($('card'),{attributes:true,attributeFilter:['class']});
 
 const hemi=new THREE.HemisphereLight(0xffffff,0x444444,.6);scene.add(hemi);
@@ -1204,7 +1263,7 @@ function enterEra(i){
   const e=ERAS[i];curIdx=i;$('fade').classList.add('on');
   setTimeout(()=>{
     if(cur){if(cur.dispose)cur.dispose();scene.remove(cur.G);disposeTree(cur.G)}
-    cur=BUILD[e.id]();scene.add(cur.G);setEnv(cur.env);sun.target.position.copy(cur.focus);
+    if(merger){merger.dispose();merger=null}cur=BUILD[e.id]();scene.add(cur.G);merger=autoMerge(cur.G);QUAL.skip=90;setEnv(cur.env);sun.target.position.copy(cur.focus);
     $('eraK').textContent=String(i+1).padStart(2,'0')+' · '+e.k;$('eraT').textContent=e.t;fillCard(e,i);
     // photo shown from Gabi's phone
     photo=photoPanel(e.id);cur.G.add(photo);
@@ -1281,8 +1340,11 @@ const startId=(location.hash||'').slice(1);const si=ERAS.findIndex(e=>e.id===sta
 /* =================== loop =================== */
 const v3=V3(),pw=V3();
 const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,smoo=k=>k*k*k*(k*(6*k-15)+10);
-function frame(){
+let merger=null,lastF=0;
+QUAL.apply=()=>{resize();if(bloom)bloom.enabled=QUAL.t<2;if(QUAL.t>=3&&sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}sun.castShadow=QUAL.t<4};if(QUAL.t)QUAL.apply();
+function frame(now){
   requestAnimationFrame(frame);
+  if(now-lastF<1000/62)return;if(lastF)QUAL.sample(now-lastF);lastF=now;
   const dt=Math.min(clock.getDelta(),.05);time+=reduce?dt*.3:dt;
   if(intro){intro.t+=dt/3.4;const k=smoo(Math.min(1,intro.t)),u=1-k;cam.position.set(0,0,0).addScaledVector(intro.from,u*u).addScaledVector(intro.ctl,2*u*k).addScaledVector(intro.to,k*k);controls.target.lerpVectors(intro.tf,intro.tg,smoo(Math.min(1,intro.t*1.15)));
     if(intro.t>=1){intro=null;controls.enabled=true}}
@@ -1309,6 +1371,7 @@ function frame(){
       el.style.transform=`translate(${(p.x*.5+.5)*w-14}px,${(-p.y*.5+.5)*h-14}px)`})}
   sky.position.copy(cam.position);
   if(composer)composer.render();else renderer.render(scene,cam);
+  if(merger)merger.update(dt);
 }
 requestAnimationFrame(frame);
 
