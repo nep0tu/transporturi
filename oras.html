@@ -150,6 +150,13 @@ button{font:inherit;color:inherit;cursor:pointer}
   #hctl{top:auto;bottom:calc(52vh + 24px)}#banner{left:50%;font-size:1.8rem}#toast,#ride{left:50%}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#boardL b u{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:4px;overflow:hidden;text-decoration:none}#boardL b u s{display:block;height:100%;transition:width .6s}
+#boardL div.dead{opacity:.45}#boardL div.dead b{text-decoration:line-through}
+.ind .red{display:block;margin-top:4px;font-size:.68rem;color:#ff8b83;letter-spacing:.04em}
+.ind.dead{opacity:.45}
+#banner.dead{color:#ff6b6b}
+.fin .rk div.dead{opacity:.55}
 </style>
 </head>
 <body>
@@ -199,10 +206,10 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="rg">
       <div style="animation-delay:.2s"><b>👥 1. Fiecare e într-o echipă</b><p>Vezi echipa ta sus pe telefon. Fiecare echipă vrea altceva:</p><div class="tm" id="rTeams"></div></div>
       <div style="animation-delay:2.5s"><b>🗳️ 2. Votați pe telefon</b><p>Pe proiector apare o întrebare cu <em>3 variante</em>. Apeși pe una pe telefon. Ai <em>15 secunde</em>. Varianta cu cele mai multe voturi se construiește în oraș.</p></div>
-      <div style="animation-delay:5s"><b>🏆 3. Câștigați puncte</b><p>Echipa ta ia <em>100 p</em> dacă clasa alege varianta bună pentru voi (are <em>⭐</em> pe telefon), 50 p dacă e la mijloc și 0 dacă e cea mai rea. Convingeți-vă colegii!</p></div>
+      <div style="animation-delay:5s"><b>❤️ 3. Păziți-vă viața</b><p>Fiecare echipă păzește <em>un indicator</em>. Dacă trece de <em>linia roșie</em>, echipa e <em>eliminată</em> și nu mai votează. <em>Câștigă ultima echipă rămasă.</em> Pe telefon, ⭐ = bun pentru voi, ☠ = vă elimină.</p></div>
       <div style="animation-delay:7.5s"><b>⚡ 4. Jokerul</b><p>O singură dată pe joc poți apăsa <em>Joker</em>: votul tău contează dublu. Păstrează-l pentru o decizie importantă.</p></div>
-      <div style="animation-delay:10s"><b>📊 5. Orașul se schimbă</b><p>Jos vezi <em>bani, drumul la școală, poluarea și fericirea</em>. După fiecare decizie vedeți pe hartă ce s-a construit și cum funcționează.</p></div>
-      <div style="animation-delay:12.5s"><b>⚠️ 6. Apoi vin crizele</b><p>3 construcții, ora de vârf, apoi 3 crize: ninsoare, benzină scumpă, festival. La final câștigă echipa cu cele mai multe puncte.</p></div>
+      <div style="animation-delay:10s"><b>📊 5. Orașul se schimbă</b><p>Jos vezi indicatorii și linia roșie a fiecăruia. Atenție: <em>orașul se strică singur</em> după fiecare rundă (mai mult trafic, mai multă poluare), deci nimeni nu e în siguranță.</p></div>
+      <div style="animation-delay:12.5s"><b>⚠️ 6. Apoi vin crizele</b><p>3 construcții, ora de vârf, apoi 3 crize: ninsoare, benzină scumpă, festival. Dacă rămân mai multe echipe la final, câștigă cea cu viața cea mai mare.</p></div>
     </div>
     <div class="ctl"><button class="go" id="bRules">Am înțeles, începem ▶</button></div></div></div>
   <div id="final" hidden><canvas id="conf"></canvas><div class="fin"><p class="kick">Așa arată Câmpulungul vostru în 2050</p><h2>Câștigă: <span id="winT"></span></h2><p class="stars" id="starsB"></p><div class="rk" id="rankB"></div><div class="ctl" style="margin-top:18px"><button id="bAgain">↺ Joc nou</button></div></div></div>
@@ -222,48 +229,48 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 const IND=[{k:'bani',n:'Bani în buget',ic:'💰',u:' mil.',good:1},{k:'timp',n:'Drum la școală',ic:'⏱️',u:' min',good:-1},{k:'pol',n:'Poluare',ic:'🏭',u:'%',good:-1},{k:'fer',n:'Fericire',ic:'😊',u:'%',good:1}];
-const START={bani:100,timp:25,pol:55,fer:50};
+const START={bani:90,timp:25,pol:55,fer:50};
+const RED={bani:10,timp:32,pol:62,fer:42};
+const DRIFT={bani:6,timp:1.5,pol:2,fer:-2};const DRIFTA=[6,1.5,2,-2];const KEYS=['bani','timp','pol','fer'];
 const TEAMS=[
-  {k:'pri',n:'Primăria',ic:'🏛️',c:'#f2b134',goal:'Bani în buget și oameni mulțumiți (vreți să fiți realeși).'},
-  {k:'tra',n:'Transportatorii',ic:'🚌',c:'#4fb8ff',goal:'Cât mai mult transport public și drumuri rapide.'},
-  {k:'eco',n:'Ecologiștii',ic:'🌿',c:'#5fd38a',goal:'Aer curat: poluare cât mai mică.'},
-  {k:'cet',n:'Cetățenii',ic:'🙋',c:'#ff7a9a',goal:'Să ajungi repede la școală și să fii fericit.'}];
+  {k:'pri',n:'Primăria',ic:'🏛️',c:'#f2b134',own:'bani',goal:'Păziți bugetul. Dacă scade sub 10 mil., sunteți eliminați.'},
+  {k:'tra',n:'Transportatorii',ic:'🚌',c:'#4fb8ff',own:'timp',goal:'Păziți drumul la școală. Dacă trece de 32 de minute, sunteți eliminați.'},
+  {k:'eco',n:'Ecologiștii',ic:'🌿',c:'#5fd38a',own:'pol',goal:'Păziți aerul. Dacă poluarea trece de 62%, sunteți eliminați.'},
+  {k:'cet',n:'Cetățenii',ic:'🙋',c:'#ff7a9a',own:'fer',goal:'Păziți fericirea. Dacă scade sub 42%, sunteți eliminați.'}];
 const ROUNDS=[
   {kind:'build',k:'centru',kick:'Decizia 1 din 3 · Centrul',q:'Ce construim prin centru?',s:'Dimineața, bulevardul e blocat de mașini.',opts:[
-    {k:'tram',ic:'🚋',t:'Tramvai',d:'Șine de la gară până la Mănăstire',e:[-40,-6,-15,10],tp:3,how:'Un tramvai duce cam 200 de oameni, adică vreo 150 de mașini mai puțin pe bulevard. Merge pe curent, deci nu scoate fum în oraș.'},
-    {k:'ebus',ic:'🚌',t:'Autobuze electrice',d:'Linii noi și stații de încărcare',e:[-25,-4,-12,6],tp:2,how:'Autobuzele se încarcă în stații și duc cam 80 de oameni. Nu fac fum și nici zgomot, dar stau și ele în trafic.'},
-    {k:'bike',ic:'🚲',t:'Piste de biciclete',d:'Benzi verzi pe străzile mari',e:[-8,-2,-8,4],tp:1,how:'Pistele separate de mașini fac bicicleta sigură. E ieftin și sănătos, dar iarna și pe ploaie merg mult mai puțini.'}]},
+    {k:'tram',ic:'🚋',t:'Tramvai',d:'Șine de la gară până la Mănăstire',e:[-40,-6,-6,4],tp:3,how:'Un tramvai duce cam 200 de oameni, adică vreo 150 de mașini mai puțin pe bulevard. Merge pe curent, deci nu scoate fum în oraș.'},
+    {k:'ebus',ic:'🚌',t:'Autobuze electrice',d:'Linii noi și stații de încărcare',e:[-25,-2,-4,-4],tp:2,how:'Autobuzele se încarcă în stații și duc cam 80 de oameni. Nu fac fum și nici zgomot, dar stau și ele în trafic.'},
+    {k:'bike',ic:'🚲',t:'Piste de biciclete',d:'Benzi verzi pe străzile mari',e:[-5,4,-5,-8],tp:1,how:'Pistele separate de mașini fac bicicleta sigură. E ieftin și sănătos, dar iarna și pe ploaie merg mult mai puțini.'}]},
   {kind:'build',k:'matau',kick:'Decizia 2 din 3 · Mățău',q:'Cum urcăm pe Mățău?',s:'Toată lumea vrea sus, dar drumul e îngust.',opts:[
-    {k:'gondola',ic:'🚡',t:'Telegondolă',d:'Cabine din oraș până pe vârf',e:[-30,-3,-4,14],tp:2,how:'Cabinele merg pe un cablu, pe deasupra pădurii. N-au nevoie de drum, urcă panta direct și nu poluează. Turiștii plătesc bilet.'},
-    {k:'road',ic:'🛣️',t:'Drum nou',d:'Serpentine asfaltate pentru mașini',e:[-20,-2,6,4],tp:0,how:'Serpentinele urcă panta încet, în zig-zag. Sus ajung mai multe mașini, deci mai mult trafic și fum chiar în pădure.'},
-    {k:'nature',ic:'🌲',t:'Lăsăm pădurea',d:'Doar poteci, urci pe jos',e:[0,1,-3,2],tp:0,how:'Nu construim nimic: pădurea rămâne, se urcă pe poteci. Nu costă nimic, dar sus ajung mult mai puțini oameni.'}]},
+    {k:'gondola',ic:'🚡',t:'Telegondolă',d:'Cabine din oraș până pe vârf',e:[-30,-1,0,12],tp:2,how:'Cabinele merg pe un cablu, pe deasupra pădurii. N-au nevoie de drum, urcă panta direct și nu poluează. Turiștii plătesc bilet.'},
+    {k:'road',ic:'🛣️',t:'Drum nou',d:'Serpentine asfaltate pentru mașini',e:[-15,4,15,8],tp:0,how:'Serpentinele urcă panta încet, în zig-zag. Sus ajung mai multe mașini, deci mai mult trafic și fum chiar în pădure.'},
+    {k:'nature',ic:'🌲',t:'Lăsăm pădurea',d:'Doar poteci, urci pe jos',e:[10,3,-4,-10],tp:0,how:'Nu construim nimic: pădurea rămâne, se urcă pe poteci. Nu costă nimic, dar sus ajung mult mai puțini oameni.'}]},
   {kind:'build',k:'tir',kick:'Decizia 3 din 3 · Marfa',q:'Ce facem cu TIR-urile?',s:'Camioanele grele trec chiar prin centru.',opts:[
-    {k:'ring',ic:'🔄',t:'Centură ocolitoare',d:'Un drum nou pe lângă oraș',e:[-35,-5,-10,8],tp:0,how:'Centura ocolește orașul: TIR-urile nu mai intră în centru. Mai puțin zgomot și aer mai curat lângă școli.'},
-    {k:'freight',ic:'🚆',t:'Gară de marfă',d:'Marfa trece din TIR pe tren',e:[-25,-3,-12,5],tp:2,how:'Containerele se mută din camion pe tren. Un singur tren de marfă înlocuiește cam 40 de TIR-uri și poluează mult mai puțin.'},
-    {k:'center',ic:'🚛',t:'Le lăsăm prin centru',d:'Gratis, dar... aglomerat',e:[0,6,12,-10],tp:0,how:'Nu costă nimic, dar camioanele blochează bulevardul și scot fum chiar pe lângă școli și case.'}]},
+    {k:'ring',ic:'🔄',t:'Centură ocolitoare',d:'Un drum nou pe lângă oraș',e:[-35,-4,-4,4],tp:0,how:'Centura ocolește orașul: TIR-urile nu mai intră în centru. Mai puțin zgomot și aer mai curat lângă școli.'},
+    {k:'freight',ic:'🚆',t:'Gară de marfă',d:'Marfa trece din TIR pe tren',e:[-20,2,-8,-2],tp:2,how:'Containerele se mută din camion pe tren. Un singur tren de marfă înlocuiește cam 40 de TIR-uri și poluează mult mai puțin.'},
+    {k:'center',ic:'🚛',t:'Le lăsăm prin centru',d:'Gratis, dar... aglomerat',e:[10,7,15,-8],tp:0,how:'Nu costă nimic, dar camioanele blochează bulevardul și scot fum chiar pe lângă școli și case.'}]},
   {kind:'sim',k:'rush',kick:'Ora de vârf',q:'E 7:30 dimineața',s:'Tot orașul pleacă la școală și la muncă.'},
   {kind:'crisis',k:'snow',kick:'Criză 1 din 3',q:'Ninsoare! Drumul spre Pitești e blocat.',s:'Decideți repede.',opts:[
-    {k:'plow',ic:'🚜',t:'Plugurile, toată noaptea',d:'Costă, dar drumul se deschide',e:[-15,1,2,5],tp:0,how:'Plugurile curăță toată noaptea. Dimineața se circulă, dar orașul plătește motorina și oamenii.'},
-    {k:'public',ic:'🚋',t:'Toți cu transportul public',d:'Merge doar dacă avem tramvai sau autobuze',e:c=>(c.centru==='tram'||c.centru==='ebus')?[-5,0,-4,8]:[-5,5,0,-8],tp:1,how:c=>(c.centru==='tram'||c.centru==='ebus')?'Tramvaiul și autobuzele merg și pe zăpadă: lumea lasă mașina acasă și ajunge la timp.':'N-avem tramvai sau autobuze noi, așa că transportul public nu face față. Haos în stații!'},
-    {k:'home',ic:'🏠',t:'Închidem școlile o zi',d:'Elevii sunt încântați. Restul, mai puțin.',e:[-5,2,-2,8],tp:0,how:'Elevii stau acasă și străzile sunt mai goale. Părinții tot trebuie să ajungă la muncă.'}]},
+    {k:'plow',ic:'🚜',t:'Plugurile, toată noaptea',d:'Costă, dar drumul se deschide',e:[-20,0,8,4],tp:0,how:'Plugurile curăță toată noaptea. Dimineața se circulă, dar orașul plătește motorina și oamenii.'},
+    {k:'public',ic:'🚋',t:'Toți cu transportul public',d:'Merge doar dacă avem tramvai sau autobuze',e:c=>(c.centru==='tram'||c.centru==='ebus')?[-5,-2,-2,4]:[-5,7,0,-10],tp:1,how:c=>(c.centru==='tram'||c.centru==='ebus')?'Tramvaiul și autobuzele merg și pe zăpadă: lumea lasă mașina acasă și ajunge la timp.':'N-avem tramvai sau autobuze noi, așa că transportul public nu face față. Haos în stații!'},
+    {k:'home',ic:'🏠',t:'Închidem școlile o zi',d:'Elevii sunt încântați. Restul, mai puțin.',e:[5,4,-4,-6],tp:0,how:'Elevii stau acasă și străzile sunt mai goale. Părinții tot trebuie să ajungă la muncă.'}]},
   {kind:'crisis',k:'fuel',kick:'Criză 2 din 3',q:'Benzina s-a scumpit cu 50%!',s:'Oamenii sunt nervoși. Ce face orașul?',opts:[
-    {k:'free',ic:'🎟️',t:'Transport gratuit o lună',d:'Scump pentru buget, bun pentru aer',e:[-25,-2,-10,10],tp:2,how:'Cu biletul gratuit, mulți lasă mașina acasă. Bugetul plătește, aerul câștigă.'},
-    {k:'subs',ic:'⛽',t:'Primăria plătește din benzină',d:'Toată lumea merge tot cu mașina',e:[-30,0,8,4],tp:0,how:'Benzina ieftinită din banii orașului: toată lumea rămâne la mașină, așa că poluarea crește.'},
-    {k:'none',ic:'🤷',t:'Nu facem nimic',d:'Fără cheltuieli, dar lumea se supără',e:[0,2,-4,-10],tp:0,how:'Oamenii se descurcă singuri: unii merg pe jos, alții se enervează în trafic.'}]},
+    {k:'free',ic:'🎟️',t:'Transport gratuit o lună',d:'Scump pentru buget, bun pentru aer',e:[-25,-3,-4,8],tp:2,how:'Cu biletul gratuit, mulți lasă mașina acasă. Bugetul plătește, aerul câștigă.'},
+    {k:'subs',ic:'⛽',t:'Primăria plătește din benzină',d:'Toată lumea merge tot cu mașina',e:[-30,1,14,6],tp:0,how:'Benzina ieftinită din banii orașului: toată lumea rămâne la mașină, așa că poluarea crește.'},
+    {k:'none',ic:'🤷',t:'Nu facem nimic',d:'Fără cheltuieli, dar lumea se supără',e:[10,3,-6,-12],tp:0,how:'Oamenii se descurcă singuri: unii merg pe jos, alții se enervează în trafic.'}]},
   {kind:'crisis',k:'fest',kick:'Criză 3 din 3',q:'10.000 de turiști vin la festival!',s:'Zilele Câmpulungului: orașul se umple.',opts:[
-    {k:'shuttle',ic:'🚌',t:'Autobuze speciale de la gară',d:'Turiștii plătesc bilet',e:[5,-1,-2,6],tp:2,how:'Turiștii lasă mașina la gară și vin cu autobuzul. Centrul rămâne liber, iar orașul câștigă din bilete.'},
-    {k:'parking',ic:'🅿️',t:'Parcări noi în centru',d:'Toți vin cu mașina',e:[-10,4,8,2],tp:0,how:'Parcările umplu centrul de mașini: vin turiștii, dar vin și ambuteiajele.'},
-    {k:'gondfree',ic:'🚡',t:'Telegondola la ofertă',d:'Doar dacă avem telegondolă',e:c=>c.matau==='gondola'?[20,0,-2,10]:[0,3,2,-6],tp:1,how:c=>c.matau==='gondola'?'Turiștii urcă pe Mățău cu telegondola: bani în plus pentru oraș și nicio mașină în plus.':'N-avem telegondolă... turiștii sunt dezamăgiți și se urcă în mașini.'}]}];
+    {k:'shuttle',ic:'🚌',t:'Autobuze speciale de la gară',d:'Turiștii plătesc bilet',e:[10,-1,-2,-4],tp:2,how:'Turiștii lasă mașina la gară și vin cu autobuzul. Centrul rămâne liber, iar orașul câștigă din bilete.'},
+    {k:'parking',ic:'🅿️',t:'Parcări noi în centru',d:'Toți vin cu mașina',e:[-10,6,12,6],tp:0,how:'Parcările umplu centrul de mașini: vin turiștii, dar vin și ambuteiajele.'},
+    {k:'gondfree',ic:'🚡',t:'Telegondola la ofertă',d:'Doar dacă avem telegondolă',e:c=>c.matau==='gondola'?[15,0,-2,10]:[0,5,5,-10],tp:1,how:c=>c.matau==='gondola'?'Turiștii urcă pe Mățău cu telegondola: bani în plus pentru oraș și nicio mașină în plus.':'N-avem telegondolă... turiștii sunt dezamăgiți și se urcă în mașini.'}]}];
 const optEffect=(o,ch)=>typeof o.e==='function'?o.e(ch):o.e;
 const optHow=(o,ch)=>typeof o.how==='function'?o.how(ch):o.how;
-function util(tk,o,ch){const e=optEffect(o,ch),t=o.tp||0;
-  return tk==='pri'?e[3]*2+e[0]*.5:tk==='tra'?t*10-e[1]*2:tk==='eco'?-e[2]:e[3]*1.5-e[1]*2}
+const SIGN={bani:1,timp:-1,pol:-1,fer:1};
+function util(tk,o,ch){const T=TEAMS.find(t=>t.k===tk);const i=KEYS.indexOf(T.own);return SIGN[T.own]*optEffect(o,ch)[i]}
 function bestFor(tk,R,ch){const u=R.opts.map(o=>util(tk,o,ch));return u.indexOf(Math.max(...u))}
-function roundPoints(R,ch,win){return TEAMS.map(T=>{const u=R.opts.map(o=>util(T.k,o,ch));const w=u[win],mx=Math.max(...u),mn=Math.min(...u);
-  return w>=mx?100:w<=mn?0:50})}
-function indFrac(k,v){let f;if(k==='bani')f=(v+60)/200;else if(k==='timp')f=1-(v-8)/34;else if(k==='pol')f=1-v/100;else f=v/100;return Math.max(0,Math.min(1,f))}
-function finalBonus(ind,tp){return [indFrac('bani',ind.bani),Math.min(1,tp/8),indFrac('pol',ind.pol),(indFrac('fer',ind.fer)+indFrac('timp',ind.timp))/2].map(f=>Math.round(f*100))}
-function cityStars(ind){const f=(indFrac('bani',ind.bani)+indFrac('timp',ind.timp)+indFrac('pol',ind.pol)+indFrac('fer',ind.fer))/4;return Math.max(1,Math.min(5,Math.round(f*5+.3)))}
+function hp(k,v){return (v-RED[k])/(START[k]-RED[k])}
+function teamHp(T,ind){return hp(T.own,ind[T.own])}
+function indFrac(k,v){return Math.max(0,Math.min(1,hp(k,v)/1.5))}
 
 function makeNet(room,b,sub,onMsg,onStatus){
   const base='cpl2050/'+room;
@@ -294,9 +301,9 @@ function phoneMain(room,b){
   function fxChips(o){const e=optEffect(o,S.ch||{});return IND.map((d,i)=>{const v=e[i];if(!v)return '';const good=(v>0)===(d.good>0);return `<em class="${good?'g':'b'}">${d.ic} ${v>0?'↑':'↓'}</em>`}).join('')}
   function render(){const T=team();
     if(T){$('pBadge').textContent=T.ic;$('ph').style.setProperty('--tc',T.c);$('pTeam').textContent=T.n;
-      const ti=TEAMS.indexOf(T);$('pGoal').textContent=S.sc?S.sc[ti]+' puncte':T.goal}
+      const ti=TEAMS.indexOf(T);$('pGoal').textContent=S.el&&S.el[ti]!==null?'Eliminați':S.ind?'Viață '+Math.max(0,Math.round(teamHp(T,S.ind)*100))+'%':T.goal}
     if(S.ph!==lastPh){if(S.ph==='vote')buzz([30,40,30]);lastPh=S.ph}
-    const key=S.ph+':'+S.r+':'+(S.res?S.res.win:'')+':'+(T?T.k:'')+':'+(jokerUsed()?1:0);
+    const key=S.ph+':'+S.r+':'+(S.res?S.res.win:'')+':'+(T?T.k:'')+':'+(jokerUsed()?1:0)+':'+(S.el?S.el.join(','):'');
     if(key!==lastKey){lastKey=key;build(T)}
     const bar=$('pTime');if(bar){const tot=S.dur||1,left=Math.max(0,(deadline-performance.now())/1000);bar.style.width=(left/tot*100)+'%';const tt=$('pTT');if(tt)tt.textContent=Math.ceil(left)}
     const ok=$('pOk');if(ok&&S.ph==='vote'){const v=myVote[S.r];ok.textContent=v===undefined?'Apasă pe o variantă.':(S.vt&&S.vt[id]===v?'✓ Vot primit. Îl poți schimba până expiră timpul.':'Se trimite votul…')}
@@ -307,24 +314,28 @@ function phoneMain(room,b){
     const goal=`<div class="note goal"><b>${esc(T.ic+' Echipa ta: '+T.n)}</b><br>${esc(T.goal)}</div>`;
     if(S.ph==='rules'){body.innerHTML=`<p class="kick">Regulile jocului</p><h2 class="ph-q">Cum se joacă</h2>${goal}
       <div class="note"><b>🗳️ Votezi aici</b><br>Când apare o întrebare, apeși pe una din cele 3 variante. Ai 15 secunde.</div>
-      <div class="note"><b>⭐ Varianta bună pentru echipa ta</b><br>Dacă clasa o alege, echipa ta ia 100 de puncte. Convinge-ți colegii!</div>
+      <div class="note"><b>❤️ Viața echipei</b><br>Echipa ta păzește un singur indicator. Dacă trece de linia roșie, sunteți eliminați și nu mai votați. Câștigă ultima echipă rămasă.</div>
+      <div class="note"><b>⭐ și ☠</b><br>⭐ e varianta cea mai bună pentru voi. ☠ înseamnă că varianta aia vă elimină. Convinge-ți colegii!</div>
       <div class="note"><b>⚡ Joker</b><br>O dată pe joc, votul tău contează dublu.</div><div class="look">Ascultă și privește proiectorul</div>`;return}
-    if(S.ph==='lobby'||S.ph==='intro'){body.innerHTML=`<p class="kick">Ești în joc</p><h2 class="ph-q">Așteaptă startul</h2>${goal}<div class="note">Primiți <b>puncte</b> când clasa alege varianta bună pentru echipa voastră. Varianta cu ⭐ e cea mai bună pentru voi.<br><br>⚡ Ai un <b>joker</b>: o dată pe joc, votul tău contează dublu.</div><div class="look">Privește proiectorul</div>`;return}
-    if(S.ph==='vote'){const R=ROUNDS[S.r],best=bestFor(T.k,R,S.ch||{});
-      body.innerHTML=`<p class="kick">${esc(R.kick)}</p><h2 class="ph-q">${esc(R.q)}</h2><div class="tline"><div class="tbar"><i id="pTime"></i></div><b id="pTT"></b></div>`+
-        R.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="ic">${o.ic}</span><span class="tx"><b>${esc(o.t)}${i===best?' <i class="star">⭐ bun pentru voi</i>':''}</b><span>${esc(o.d)}</span><span class="fx">${fxChips(o)}</span></span></button>`).join('')+
+    if(S.ph==='lobby'||S.ph==='intro'){body.innerHTML=`<p class="kick">Ești în joc</p><h2 class="ph-q">Așteaptă startul</h2>${goal}<div class="note">Dacă indicatorul vostru trece de <b>linia roșie</b>, sunteți <b>eliminați</b>. Câștigă ultima echipă rămasă. Varianta cu ⭐ e cea mai bună pentru voi.<br><br>⚡ Ai un <b>joker</b>: o dată pe joc, votul tău contează dublu.</div><div class="look">Privește proiectorul</div>`;return}
+    const out=S.el&&S.el[ti]!==null;
+    if(out&&S.ph!=='final'){body.innerHTML=`<p class="kick">${esc(T.n)}</p><h2 class="ph-q">☠ Echipa voastră a fost eliminată</h2><p class="ph-sub">Indicatorul vostru a trecut de linia roșie. Nu mai puteți vota, dar puteți vedea cine câștigă.</p><div class="look">Privește proiectorul</div>`;return}
+    if(S.ph==='vote'){const R=ROUNDS[S.r],best=bestFor(T.k,R,S.ch||{});const ki=KEYS.indexOf(T.own);const kills=R.opts.map(o=>S.ind&&hp(T.own,S.ind[T.own]+optEffect(o,S.ch||{})[ki]+DRIFTA[ki])<=0);
+      const life=S.ind?Math.max(0,Math.round(teamHp(T,S.ind)*100)):100;
+      body.innerHTML=`<p class="kick">${esc(R.kick)}</p><h2 class="ph-q">${esc(R.q)}</h2><div class="tline"><div class="tbar"><i id="pTime"></i></div><b id="pTT"></b></div><p class="ph-sub">Viața echipei: <b style="color:${life>60?'#5fd38a':life>30?'#f2b134':'#ff6b6b'}">${life}%</b></p>`+
+        R.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="ic">${o.ic}</span><span class="tx"><b>${esc(o.t)}${kills[i]?' <i class="star" style="background:#ff6b6b;color:#fff">☠ vă elimină</i>':i===best?' <i class="star">⭐ bun pentru voi</i>':''}</b><span>${esc(o.d)}</span><span class="fx">${fxChips(o)}</span></span></button>`).join('')+
         (jokerUsed()?`<p class="ph-sub" style="font-size:.85rem">⚡ Ți-ai folosit deja jokerul.</p>`:`<button class="jk" id="pJk"></button>`)+`<p class="ph-sub" id="pOk"></p>`;
       body.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{myVote[S.r]=+btn.dataset.i;body.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',b===btn));buzz(20);sendVote(true);render()});
       const jb=$('pJk');if(jb)jb.onclick=()=>{myJoker[S.r]=!myJoker[S.r];buzz(myJoker[S.r]?[20,30,60]:15);sendVote(true);render()};
       if(myVote[S.r]!==undefined){const s=body.querySelector(`.opt[data-i="${myVote[S.r]}"]`);if(s)s.classList.add('sel')}return}
-    if(S.ph==='reveal'&&S.res){const R=ROUNDS[S.r],o=R.opts[S.res.win];const mine=myVote[S.r];const p=S.rp?S.rp[ti]:0;
+    if(S.ph==='reveal'&&S.res){const R=ROUNDS[S.r],o=R.opts[S.res.win];const mine=myVote[S.r];const h0=S.res.hp0?Math.max(0,Math.round(S.res.hp0[ti]*100)):100,h1=S.ind?Math.max(0,Math.round(teamHp(T,S.ind)*100)):100,p=h1-h0;
       body.innerHTML=`<p class="kick">${esc(R.kick)}</p><h2 class="ph-q">Clasa a ales:</h2><div class="note big1"><span>${o.ic}</span> <b>${esc(o.t)}</b></div>
-        <div class="pts ${p===100?'g':p===0?'b':''}">${p>0?'+':''}${p} p<small>${p===100?'Exact ce voia echipa ta! 🎉':p===50?'Nu e rău pentru echipa ta.':'Varianta asta nu vă ajută. 😬'}</small></div>
+        <div class="pts ${p>=0?'g':'b'}">${h1}%<small>Viața echipei: ${h0}% → ${h1}% ${p>=0?'(ați rezistat)':h1<=30?'(pericol!)':'(ați pierdut viață)'}</small></div>
         <div class="note"><b>Cum funcționează</b><br>${esc(optHow(o,S.ch||{}))}</div>
-        <p class="ph-sub">${mine===undefined?'Nu ai votat runda asta.':mine===S.res.win?'Ai votat cu majoritatea. 👌':'Tu ai votat: '+esc(R.opts[mine].t)+'.'}</p>`;if(p===100)buzz([40,40,80]);return}
+        <p class="ph-sub">${mine===undefined?'Nu ai votat runda asta.':mine===S.res.win?'Ai votat cu majoritatea. 👌':'Tu ai votat: '+esc(R.opts[mine].t)+'.'}</p>`;if(p<0)buzz([40,40,80]);return}
     if(S.ph==='sim'){body.innerHTML=`<p class="kick">Ora de vârf</p><h2 class="ph-q">E 7:30. Tot orașul pleacă de acasă.</h2><p class="ph-sub">Pe proiector mergi cu o mașină la școală. Vezi cât durează cu deciziile voastre.</p>${goal}<div class="look">Privește proiectorul</div>`;return}
-    if(S.ph==='final'&&S.sc){const order=TEAMS.map((t,i)=>({t,i,s:S.sc[i]})).sort((a,b)=>b.s-a.s);const pos=order.findIndex(x=>x.t.k===T.k)+1;
-      body.innerHTML=`<p class="kick">Final</p><h2 class="win">${pos===1?'🏆 Echipa ta a câștigat!':'Echipa ta: locul '+pos}</h2><div class="rank">`+order.map((x,k)=>`<div class="${x.t.k===T.k?'me':''}" style="--tc:${x.t.c}"><span>${k+1}.</span><span>${x.t.ic}</span><b>${esc(x.t.n)}</b><span>${x.s} p</span></div>`).join('')+`</div><p class="ph-sub">Mulțumim că ați jucat! Așa arată Câmpulungul vostru în 2050.</p>`;if(pos===1)buzz([60,60,60,60,200]);return}
+    if(S.ph==='final'&&S.rank){const order=S.rank.map(i=>({t:TEAMS[i],i}));const pos=order.findIndex(x=>x.t.k===T.k)+1;
+      body.innerHTML=`<p class="kick">Final</p><h2 class="win">${pos===1?'🏆 Echipa ta a câștigat!':'Echipa ta: locul '+pos}</h2><div class="rank">`+order.map((x,k)=>`<div class="${x.t.k===T.k?'me':''}" style="--tc:${x.t.c}"><span>${k+1}.</span><span>${x.t.ic}</span><b>${esc(x.t.n)}</b><span>${S.el[x.i]!==null?'☠':Math.max(0,Math.round(teamHp(x.t,S.ind)*100))+'%'}</span></div>`).join('')+`</div><p class="ph-sub">Mulțumim că ați jucat! Așa arată Câmpulungul vostru în 2050.</p>`;if(pos===1)buzz([60,60,60,60,200]);return}
     body.innerHTML=`<p class="kick">Câmpulung 2050</p>${goal}<div class="look">Privește proiectorul</div>`}
   setInterval(()=>{if(S)render()},250);
 }
@@ -836,13 +847,13 @@ const SEQ=[{ph:'lobby'},{ph:'rules',dur:30},{ph:'intro',dur:5},
   {ph:'vote',r:4,dur:12},{ph:'reveal',r:4,dur:14},{ph:'vote',r:5,dur:12},{ph:'reveal',r:5,dur:14},{ph:'vote',r:6,dur:12},{ph:'reveal',r:6,dur:14},
   {ph:'final'}];
 let si=0,left=0,phT=0,paused=false;const players={},votes={},bots=[];let jk={};
-let ind={...START},shown={...START},choices={},tp=0,res=null,pts=[0,0,0,0],rp=null;
+let ind={...START},shown={...START},choices={},tp=0,res=null,el=[null,null,null,null],rank=null,gameOver=false,elimQ=[];
 const cnt=()=>{const c=[0,0,0,0];Object.values(players).forEach(t=>c[t]++);return c};
-function stateMsg(){const s=SEQ[si];return {room,ph:s.ph,r:s.r===undefined?-1:s.r,left:Math.max(0,Math.round(left*10)/10),dur:s.dur||0,pl:players,vt:s.ph==='vote'?votes:{},jk,res,rp,ch:choices,sc:pts,tc:cnt()}}
+function stateMsg(){const s=SEQ[si];return {room,ph:s.ph,r:s.r===undefined?-1:s.r,left:Math.max(0,Math.round(left*10)/10),dur:s.dur||0,pl:players,vt:s.ph==='vote'?votes:{},jk,res,ch:choices,ind,el,rank,tc:cnt()}}
 let pubT=0;function publish(){if(net)net.pub('h',stateMsg(),true);pubT=0}
 function onMsg(m){if(!m||typeof m.id!=='string'||m.id.length>24)return;
   if(m.t==='j'){if(players[m.id]===undefined){const c=cnt();let best=0;for(let i=1;i<4;i++)if(c[i]<c[best])best=i;players[m.id]=best;updLobby()}publish()}
-  else if(m.t==='v'){const s=SEQ[si];if(s.ph==='vote'&&m.r===s.r&&players[m.id]!==undefined&&m.o>=0&&m.o<3){
+  else if(m.t==='v'){const s=SEQ[si];if(s.ph==='vote'&&m.r===s.r&&players[m.id]!==undefined&&el[players[m.id]]===null&&m.o>=0&&m.o<3){
     if(votes[m.id]===undefined&&!m.bot)SFX.vote();votes[m.id]=m.o;
     if(m.x&&jk[m.id]===undefined){jk[m.id]=s.r;const T=TEAMS[players[m.id]];toast('⚡ Joker! Cineva din '+T.n+' votează dublu');SFX.joker()}
     pubT=Math.min(pubT,.3)}}}
@@ -854,21 +865,28 @@ function qrSVG(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.creat
 function updJoin(){const code=room+(brokerIdx?'-'+brokerIdx:'');const svg=qrSVG(joinURL());$('qrB').innerHTML=svg;$('qrS').innerHTML=svg;$('codeB').textContent=code;$('codeS').textContent=code;
   $('urlB').textContent=(location.host+location.pathname).replace(/\/$/,'')+'  ·  cod:'}
 function updLobby(){const c=cnt();$('teamsB').innerHTML=TEAMS.map((t,i)=>`<div style="--c:${t.c}"><span>${t.ic}</span><b>${esc(t.n)}</b><em>${c[i]}</em></div>`).join('');const n=Object.keys(players).length;$('cntS').textContent=n+(n===1?' jucător':' jucători')}
-$('inds').innerHTML=IND.map(d=>`<div class="ind"><small>${d.ic} ${esc(d.n)}</small><b id="iv_${d.k}"></b><span class="d" id="id_${d.k}"></span><div class="bar"><i id="ib_${d.k}"></i></div></div>`).join('');
-function drawInd(){IND.forEach(d=>{const v=shown[d.k];$('iv_'+d.k).textContent=Math.round(v)+d.u;const f=Math.max(.03,indFrac(d.k,v));
+$('inds').innerHTML=IND.map(d=>{const T=TEAMS.find(t=>t.own===d.k);return `<div class="ind" id="in_${d.k}" style="--c:${T.c}"><small>${d.ic} ${esc(d.n)} · ${T.ic}</small>`+`<b id="iv_${d.k}"></b><span class="d" id="id_${d.k}"></span><div class="bar"><i id="ib_${d.k}"></i></div><small class="red">linie roșie: ${RED[d.k]}${d.u}</small></div>`}).join('');
+function drawInd(){IND.forEach(d=>{const v=shown[d.k];$('iv_'+d.k).textContent=Math.round(v)+d.u;const f=Math.max(.03,indFrac(d.k,v));const T=TEAMS.find(t=>t.own===d.k);$('in_'+d.k).classList.toggle('dead',el[TEAMS.indexOf(T)]!==null);
   const b=$('ib_'+d.k);b.style.width=(f*100)+'%';b.style.background=f>.6?'#5fd38a':f>.35?'#f2b134':'#ff6b6b'})}
 function showDelta(e){IND.forEach((d,i)=>{const el=$('id_'+d.k),v=e[i];if(!v){el.textContent='';return}const good=(v>0)===(d.good>0);el.textContent=(v>0?'+':'')+v;el.style.color=good?'#5fd38a':'#ff6b6b'});clearTimeout(showDelta.t);showDelta.t=setTimeout(()=>IND.forEach(d=>$('id_'+d.k).textContent=''),8000)}
-function applyE(e){ind.bani=Math.max(-80,ind.bani+e[0]);ind.timp=Math.max(8,Math.min(45,ind.timp+e[1]));ind.pol=Math.max(0,Math.min(100,ind.pol+e[2]));ind.fer=Math.max(0,Math.min(100,ind.fer+e[3]));showDelta(e)}
-function drawBoard(delta){const order=TEAMS.map((t,i)=>({t,i})).sort((a,b)=>pts[b.i]-pts[a.i]||a.i-b.i);
-  $('boardL').innerHTML=order.map((x,k)=>`<div style="--c:${x.t.c}"><span>${k+1}.</span><span>${x.t.ic}</span><b>${esc(x.t.n)}</b><i>${delta&&delta[x.i]?'+'+delta[x.i]:''}</i><em>${pts[x.i]}</em></div>`).join('')}
+function applyE(e){e=e.map(v=>Math.round(v*10)/10);ind.bani=Math.max(-80,ind.bani+e[0]);ind.timp=Math.max(8,Math.min(60,ind.timp+e[1]));ind.pol=Math.max(0,Math.min(100,ind.pol+e[2]));ind.fer=Math.max(0,Math.min(100,ind.fer+e[3]));showDelta(e.map(v=>Math.round(v)))}
+const alive=()=>[0,1,2,3].filter(i=>el[i]===null);
+const WHY={bani:'Bugetul a scăzut sub '+RED.bani+' mil.',timp:'Drumul la școală a trecut de '+RED.timp+' min',pol:'Poluarea a trecut de '+RED.pol+'%',fer:'Fericirea a scăzut sub '+RED.fer+'%'};
+function checkElim(label){const out=[];alive().forEach(i=>{if(teamHp(TEAMS[i],ind)<=0){el[i]=label;out.push(i)}});
+  if(!out.length)return;if(alive().length<=1)gameOver=true;elimQ=out.slice();drawBoard();drawInd();
+  out.forEach((i,k)=>setTimeout(()=>{if(SEQ[si].ph==='final')return;const T=TEAMS[i];banner('☠ '+T.ic+' '+T.n+' — eliminați!',WHY[T.own],3800);$('banner').classList.add('dead');SFX.crisis();publish()},k*4200+(SEQ[si].ph==='reveal'?3600:300)))}
+function lifeOf(i){return Math.max(0,teamHp(TEAMS[i],ind))}
+function standings(){return [0,1,2,3].sort((a,b)=>{const da=el[a]!==null,db=el[b]!==null;if(da!==db)return da?1:-1;if(!da)return lifeOf(b)-lifeOf(a);return (el[b].n-el[a].n)||(teamHp(TEAMS[b],ind)-teamHp(TEAMS[a],ind))})}
+function drawBoard(){const order=standings();
+  $('boardL').innerHTML=order.map((i,k)=>{const x=TEAMS[i],dead=el[i]!==null,l=Math.round(lifeOf(i)*100);return `<div class="${dead?'dead':''}" style="--c:${x.c}"><span>${k+1}.</span><span>${x.ic}</span><b>${esc(x.n)}<u><s style="width:${Math.min(100,l/1.5)}%;background:${l>60?'#5fd38a':l>30?'#f2b134':'#ff6b6b'}"></s></u></b><i></i><em>${dead?'☠':l+'%'}</em></div>`}).join('')}
 function qPanel(RD,mode){const crisis=RD.kind==='crisis';$('qp').hidden=false;$('qp').classList.toggle('crisis',crisis);$('qK').textContent=RD.kick;$('qT').textContent=RD.q;$('qS').textContent=RD.s;$('qS').hidden=mode!=='vote';$('qp').classList.toggle('rv',mode==='reveal');
   $('qO').innerHTML=(RD.opts||[]).map((o,i)=>`<div class="hopt" id="ho${i}"><i class="fill" id="hf${i}"></i><div class="row"><span>${o.ic}</span><div><b>${esc(o.t)}</b><small>${esc(o.d)}</small></div><em id="hp${i}">0%</em></div><span class="zap" id="hz${i}"></span></div>`).join('');
   $('howB').hidden=true;
   if(mode==='vote')$('qO').querySelectorAll('.hopt').forEach((el,i)=>{el.style.pointerEvents='auto';el.style.cursor='pointer';el.title='Click = +1 vot (vot cu mâna ridicată)';el.onclick=()=>{votes['m'+Math.random().toString(36).slice(2,8)]=i;SFX.vote();drawVotes()}})}
-function tally(){const t=[0,0,0],s=SEQ[si];for(const id in votes)t[votes[id]]+=jk[id]===s.r?2:1;return t}
+function tally(){const t=[0,0,0],s=SEQ[si];for(const id in votes){if(players[id]!==undefined&&el[players[id]]!==null)continue;t[votes[id]]+=jk[id]===s.r?2:1}return t}
 function drawVotes(){const t=tally(),n=t[0]+t[1]+t[2],s=SEQ[si],z=[0,0,0];for(const id in votes)if(jk[id]===s.r)z[votes[id]]++;
   for(let i=0;i<3;i++){const p=n?Math.round(t[i]/n*100):0;const e=$('hp'+i),f=$('hf'+i);if(e){e.innerHTML=p+'%<small>'+t[i]+' vot'+(t[i]===1?'':'uri')+'</small>';f.style.width=p+'%';$('hz'+i).textContent='⚡'.repeat(Math.min(5,z[i]))}}}
-function banner(txt,sub,ms){const b=$('banner');b.innerHTML=esc(txt)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('off');clearTimeout(banner.t);if(ms)banner.t=setTimeout(()=>b.classList.add('off'),ms)}
+function banner(txt,sub,ms){const b=$('banner');b.classList.remove('dead');b.innerHTML=esc(txt)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('off');clearTimeout(banner.t);if(ms)banner.t=setTimeout(()=>b.classList.add('off'),ms)}
 function toast(txt){const t=$('toast');t.textContent=txt;t.classList.remove('off');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('off'),2600)}
 
 const VIEWS={over:[[96,88,150],[-8,0,-6]],centru:[[40,30,56],[0,2,-6]],blv:[[64,62,116],[0,0,-4]],matau:[[-42,52,62],[-92,18,-6]],tir:[[150,96,190],[36,0,60]],freight:[[64,40,186],[10,0,136]],
@@ -903,31 +921,33 @@ let building=null;
 
 function setVis(k,on){if(GR[k])GR[k].visible=on}
 let chaseAt=0,chaseK=null,lastTick=0,autoCut=false,rideV=0;
-function enter(i){si=i;const s=SEQ[i];left=s.dur||0;phT=0;chaseAt=0;chaseK=null;autoCut=false;building=null;lastTick=99;
+function enter(i){si=i;simDone=false;const s=SEQ[i];left=s.dur||0;phT=0;chaseAt=0;chaseK=null;autoCut=false;building=null;lastTick=99;
   const game=s.ph!=='lobby'&&s.ph!=='final'&&s.ph!=='rules';$('rules').hidden=s.ph!=='rules';$('hint').hidden=s.ph!=='vote';$('cap').classList.add('off');$('side').hidden=!game;$('hctl').hidden=!game;$('lobby').hidden=s.ph!=='lobby';$('final').hidden=s.ph!=='final';$('qp').hidden=true;$('ride').hidden=true;
   if(s.ph==='lobby'){$('hPhase').textContent='Intrați în joc';flyTo('over',2);updLobby();updJoin()}
   else if(s.ph==='rules'){$('hPhase').textContent='Regulile jocului';$('rTeams').innerHTML=TEAMS.map(t=>`<span style="--c:${t.c}">${t.ic} <b>${esc(t.n)}</b>: ${esc(t.goal)}</span>`).join('');const g=$('rules').querySelector('.rg');g.innerHTML=g.innerHTML;flyTo('over',3)}
   else if(s.ph==='intro'){$('hPhase').textContent='Anul 2050';banner('2026 → 2050','Voi decideți cum se circulă în Câmpulung',4500);cam.position.set(...VIEWS.intro[0]);flyTo('over',4.6);SFX.whoosh();drawBoard()}
-  else if(s.ph==='vote'){const RD=ROUNDS[s.r];for(const k in votes)delete votes[k];res=null;rp=null;const crisis=RD.kind==='crisis';qPanel(RD,'vote');$('hPhase').textContent=crisis?'Criză!':RD.kick;
+  else if(s.ph==='vote'){const RD=ROUNDS[s.r];for(const k in votes)delete votes[k];res=null;const crisis=RD.kind==='crisis';qPanel(RD,'vote');$('hPhase').textContent=crisis?'Criză!':RD.kick;
     if(crisis){banner('⚠ '+RD.q,'Criză · votați repede pe telefon',3500);startCrisis(RD.k);SFX.crisis()}else{banner(RD.q,'Votați pe telefon',2600);flyTo(ROUNDVIEW[RD.k]||'over',2.6);SFX.whoosh()}botsVote(s)}
   else if(s.ph==='reveal'){const RD=ROUNDS[s.r];const t=tally();const mx=Math.max(...t);const tied=[0,1,2].filter(k=>t[k]===mx);const win=tied[Math.floor(Math.random()*tied.length)];
-    res={win,tally:t};const o=RD.opts[win];const chB={...choices};rp=roundPoints(RD,chB,win);choices[RD.k]=o.k;applyE(optEffect(o,chB));tp+=o.tp||0;
-    for(let k=0;k<4;k++)pts[k]+=rp[k];drawBoard(rp);
+    const hp0=TEAMS.map(T=>teamHp(T,ind));res={win,tally:t,hp0};const o=RD.opts[win];const chB={...choices};choices[RD.k]=o.k;applyE(optEffect(o,chB).map((v,i)=>v+DRIFTA[i]));tp+=o.tp||0;
+    drawBoard();checkElim({n:s.r,t:RD.kick});
     qPanel(RD,'reveal');drawVotesFinal(t,win);
-    $('howB').innerHTML=`<div class="how"><b>Cum funcționează</b>${esc(optHow(o,chB))}</div><div class="tpts" style="margin-top:8px">${TEAMS.map((T,k)=>`<div class="${rp[k]===100?'g':rp[k]===0?'b':''}"><span>${T.ic}</span>+${rp[k]}</div>`).join('')}</div>`;$('howB').hidden=false;
+    $('howB').innerHTML=`<div class="how"><b>Cum funcționează</b>${esc(optHow(o,chB))}</div><div class="tpts" style="margin-top:8px">${TEAMS.map((T,k)=>{const d=Math.round((teamHp(T,ind)-hp0[k])*100);return `<div class="${el[k]!==null?'b':d>=0?'g':'b'}"><span>${T.ic}</span>${el[k]!==null?'☠':(d>=0?'+':'')+d}</div>`}).join('')}</div><p style="margin:8px 0 0;font-size:.8rem;color:#9fb0c0">Viața fiecărei echipe după decizie (include și cât s-a stricat orașul singur).</p>`;$('howB').hidden=false;
     $('hPhase').textContent='Clasa a ales: '+o.t;banner(o.ic+' '+o.t,'Clasa a decis',3200);SFX.reveal();setTimeout(()=>SFX.pts(),900);
     if(RD.kind==='build'){setVis(o.k,true);setBuild(o.k,0);building=o.k;flyTo(BUILDVIEW[o.k]||'over',2.4);chaseAt=8;chaseK=o.k}
     else{crisisReact(RD.k,o.k);chaseAt=3.5;chaseK=o.k}
     $('cap').innerHTML='<b>'+esc(o.ic+' '+o.t+' · cum funcționează')+'</b>'+esc(optHow(o,chB));setTimeout(()=>{if(SEQ[si]===s)$('cap').classList.remove('off')},RD.kind==='build'?4200:1800)}
   else if(s.ph==='sim'){$('hPhase').textContent='Ora de vârf · 7:30';banner('🕢 Ora de vârf','Mergem cu mașina la școală',3000);rush=1;chaseM(cars[0],12,5);rideV=0;$('ride').hidden=false;SFX.whoosh()}
-  else if(s.ph==='final'){endCrisis();rush=0;const bonus=finalBonus(ind,tp);for(let k=0;k<4;k++)pts[k]+=bonus[k];showFinal(bonus);$('hPhase').textContent='Câmpulung 2050';flyTo('over',4);setTimeout(()=>{controls.autoRotate=true;controls.autoRotateSpeed=.5},4200);SFX.fanfare();confetti()}
+  else if(s.ph==='final'){endCrisis();rush=0;rank=standings();showFinal();clearTimeout(banner.t);$('banner').classList.add('off');$('hPhase').textContent='Câmpulung 2050';flyTo('over',4);setTimeout(()=>{controls.autoRotate=true;controls.autoRotateSpeed=.5},4200);SFX.fanfare();confetti()}
   publish()}
 function drawVotesFinal(t,win){const n=t[0]+t[1]+t[2];for(let i=0;i<3;i++){const p=n?Math.round(t[i]/n*100):0;$('hp'+i).innerHTML=p+'%<small>'+t[i]+' vot'+(t[i]===1?'':'uri')+'</small>';$('hf'+i).style.width=p+'%';$('ho'+i).classList.add(i===win?'win':'lose')}}
-function next(){if(si<SEQ.length-1){const s=SEQ[si];if(s.ph==='sim'){const adj=Math.round((22-ind.timp)*.8);applyE([0,0,0,adj]);rush=0}if(building){setBuild(building,1);building=null}enter(si+1)}}
-function showFinal(bonus){const order=TEAMS.map((t,i)=>({t,i,s:pts[i]})).sort((a,b)=>b.s-a.s);const mx=order[0].s||1;$('winT').textContent=order[0].t.ic+' '+order[0].t.n;
-  const st=cityStars(ind);$('starsB').innerHTML='★'.repeat(st)+'☆'.repeat(5-st)+`<small>nota orașului vostru</small>`;
-  $('rankB').innerHTML=order.map((x,k)=>`<div style="--c:${x.t.c}"><i style="width:0"></i><span>${k+1}. ${x.t.ic}</span><b>${esc(x.t.n)}</b><small>+${bonus[x.i]} bonus la final</small><em>${x.s} p</em></div>`).join('');
-  setTimeout(()=>$('rankB').querySelectorAll('i').forEach((el,k)=>el.style.width=(order[k].s/mx*100)+'%'),100)}
+let simDone=false;
+function next(){if(si<SEQ.length-1){const s=SEQ[si];if(s.ph==='sim'&&!simDone){simDone=true;const adj=Math.round((22-ind.timp)*.8);applyE([DRIFTA[0],DRIFTA[1],DRIFTA[2],adj+DRIFTA[3]]);rush=0;elimQ=[];drawBoard();checkElim({n:3,t:'Ora de vârf'});if(elimQ.length){left=99;setTimeout(()=>{if(SEQ[si]===s)next()},4600);return}}if(building){setBuild(building,1);building=null}
+  if(gameOver&&SEQ[si+1].ph!=='final'){enter(SEQ.length-1);return}enter(si+1)}}
+function showFinal(){const order=rank;const w=TEAMS[order[0]];$('winT').textContent=w.ic+' '+w.n;const n=alive().length;
+  $('starsB').innerHTML=n===0?'<small style="margin:0">Toate echipele au fost eliminate. Câștigă cea care a rezistat cel mai mult.</small>':`<small style="margin:0">Au supraviețuit ${n} din 4 echipe${n===1?'. Ultima rămasă câștigă!':'. Câștigă cea cu viața cea mai mare.'}</small>`;
+  $('rankB').innerHTML=order.map((i,k)=>{const x=TEAMS[i],dead=el[i]!==null,l=Math.round(lifeOf(i)*100);return `<div style="--c:${x.c}" class="${dead?'dead':''}"><i style="width:0"></i><span>${k+1}. ${x.ic}</span><b>${esc(x.n)}</b><small>${dead?'eliminați la: '+esc(el[i].t):'supraviețuitori'}</small><em>${dead?'☠':l+'%'}</em></div>`}).join('');
+  setTimeout(()=>$('rankB').querySelectorAll('i').forEach((e,k)=>e.style.width=(el[order[k]]!==null?8:Math.min(100,lifeOf(order[k])*70))+'%'),100)}
 function confetti(){const cv=$('conf'),g=cv.getContext('2d');const w=cv.width=innerWidth,h=cv.height=innerHeight;const cols=['#f2b134','#4fb8ff','#5fd38a','#ff7a9a','#ffffff'];
   const P=[];for(let i=0;i<(reduce?0:220);i++)P.push({x:Math.random()*w,y:-Math.random()*h*.6,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,c:cols[i%5],s:6+Math.random()*6});
   const t0=performance.now();(function f(){const t=performance.now()-t0;g.clearRect(0,0,w,h);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});if(t<7000&&!$('final').hidden)requestAnimationFrame(f);else g.clearRect(0,0,w,h)})()}
@@ -939,12 +959,12 @@ function crisisReact(k,o){if(o==='plow')setVis('plow',true);if(o==='shuttle')set
   if(o==='subs'||o==='parking')carMul=1.25;else if(o==='free'||o==='public'||o==='home')carMul=.7;
   if(o==='gondfree'&&choices.matau==='gondola')movers.filter(m=>m.kind==='cab').forEach(m=>m.sp=.8)}
 function addBots(n){for(let i=0;i<n;i++){const id='bot'+Math.random().toString(36).slice(2,7);bots.push(id);onMsg({t:'j',id})}updLobby()}
-function botsVote(s){const RD=ROUNDS[s.r];bots.forEach(id=>{const T=TEAMS[players[id]];const pref=RD.opts.map(o=>util(T.k,o,choices)+R(-12,12));
+function botsVote(s){const RD=ROUNDS[s.r];bots.forEach(id=>{if(el[players[id]]!==null)return;const T=TEAMS[players[id]];const pref=RD.opts.map(o=>util(T.k,o,choices)+R(-6,6));
   const best=pref.indexOf(Math.max(...pref)),x=jk[id]===undefined&&rnd()<.08?1:0;setTimeout(()=>{if(SEQ[si]===s)onMsg({t:'v',id,r:s.r,o:best,x,bot:1})},R(1200,(s.dur-4)*1000))})}
 $('bStart').onclick=()=>{SFX.ctx();enter(1)};$('bRules').onclick=()=>next();$('bBots').onclick=()=>{SFX.ctx();addBots(10);publish()};
 $('bSkip').onclick=()=>next();$('bPause').onclick=()=>{paused=!paused;$('bPause').textContent=paused?'▶':'⏸';$('bPause').title=paused?'Continuă':'Pauză'};
 $('bSound').onclick=()=>{$('bSound').textContent=SFX.toggle()?'🔊':'🔇'};
-$('bAgain').onclick=()=>{Object.keys(GR).forEach(k=>setVis(k,false));ind={...START};choices={};tp=0;pts=[0,0,0,0];rp=null;jk={};res=null;carMul=1;movers.filter(m=>m.kind==='cab').forEach(m=>m.sp=.35);for(const k in votes)delete votes[k];BUILDK.forEach(k=>setBuild(k,1));enter(0)};
+$('bAgain').onclick=()=>{Object.keys(GR).forEach(k=>setVis(k,false));ind={...START};choices={};tp=0;el=[null,null,null,null];rank=null;gameOver=false;jk={};res=null;carMul=1;movers.filter(m=>m.kind==='cab').forEach(m=>m.sp=.35);for(const k in votes)delete votes[k];BUILDK.forEach(k=>setBuild(k,1));enter(0)};
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')next();if(e.key===' '&&SEQ[si].ph!=='lobby'){e.preventDefault();$('bPause').click()}});
 connect(0);enter(0);drawInd();drawBoard();
 
@@ -958,7 +978,7 @@ function frame(now){requestAnimationFrame(frame);if(now-lastF<1000/62)return;if(
   const s=SEQ[si];const run=!paused&&s.ph!=='lobby'&&s.ph!=='final';
   if(run){phT+=dt;if(s.dur){left-=dt;if(left<=0)next()}}
   if(s.ph==='vote'){drawVotes();
-    const ids=Object.keys(players);if(!autoCut&&ids.length&&ids.every(id=>votes[id]!==undefined)&&left>2.2){autoCut=true;left=2.2;toast('✓ Au votat toți!')}
+    const ids=Object.keys(players).filter(id=>el[players[id]]===null);if(!autoCut&&ids.length&&ids.every(id=>votes[id]!==undefined)&&left>2.2){autoCut=true;left=2.2;toast('✓ Au votat toți!')}
     const sec=Math.ceil(left);if(sec!==lastTick&&sec<=3&&sec>0&&run){lastTick=sec;sec===1?SFX.last():SFX.tick()}}
   $('qBar').style.width=(s.dur?Math.max(0,left)/s.dur*100:0)+'%';$('qTime').textContent=Math.ceil(Math.max(0,left));
   if(s.ph==='reveal'&&run){if(building)setBuild(building,Math.min(1,Math.max(0,(phT-.8)/5.5)));if(building&&BUILD[building].t>=1)building=null;
@@ -989,7 +1009,7 @@ function frame(now){requestAnimationFrame(frame);if(now-lastF<1000/62)return;if(
   sky.position.copy(cam.position);if(grade)grade.uniforms.time.value=time%10;
   if(composer)composer.render();else renderer.render(scene,cam);merger.update()}
 requestAnimationFrame(frame);
-window.__host={flyTo,setVis,setBuild,snap(){if(fly)fly.t=.999},enter,next,addBots,players,votes,get si(){return si},get ind(){return ind},get room(){return room},get pts(){return pts},get phT(){return phT},set phT(v){phT=v},get chase(){return chase}};
+window.__host={flyTo,setVis,setBuild,snap(){if(fly)fly.t=.999},enter,next,addBots,players,votes,get si(){return si},get ind(){return ind},get room(){return room},get el(){return el},get phT(){return phT},set phT(v){phT=v},get chase(){return chase}};
 
 }
 boot();
