@@ -4,152 +4,169 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Câmpulung 2050</title>
-<meta name="theme-color" content="#0b1016">
+<meta name="theme-color" content="#0b1a33">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1016;--panel:rgba(10,15,22,.86);--line:rgba(255,255,255,.13);--fg:#eef3f7;--soft:#a9b6c3;--amber:#f2b134;--good:#5fd38a;--bad:#ff6b6b;--blue:#4fb8ff;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px));--fh:'Space Grotesk',Inter,system-ui,sans-serif;--fb:Inter,system-ui,-apple-system,sans-serif;color-scheme:dark}
+/* Look: public-transport signage. Flat navy boards, white text, yellow for what matters, pictogram tiles, condensed sign type. */
+:root{--navy:#0b1a33;--navy2:#15305a;--blue:#0a57b0;--yel:#ffcd00;--red:#e1251b;--grn:#00964b;--wht:#fff;--ink:#0b1a33;--mut:#5a6b85;--soft:#b9c6d8;--line:rgba(255,255,255,.16);
+  --fg:#fff;--good:#00b357;--bad:#ff4b40;--amber:var(--yel);--panel:var(--navy);
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px));
+  --fh:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--fb:'Barlow',Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--fb);-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--navy);color:var(--fg);font-family:var(--fb);font-weight:500;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #card{display:none}
+.ico{width:1em;height:1em;flex:none;display:inline-block;vertical-align:-.14em}
+.tile{display:inline-grid;place-items:center;flex:none;border-radius:4px;background:var(--blue);color:#fff;width:2em;height:2em}.tile .ico{width:62%;height:62%}
+.kick{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;background:var(--yel);color:#111;font:700 .92rem/1 var(--fh);letter-spacing:.03em;text-transform:uppercase;padding:5px 8px 4px;border-radius:2px;margin:0}
+.yel{background:var(--yel);color:#111;padding:0 .18em;border-radius:3px}
 /* ---------- landing ---------- */
-#land{position:fixed;inset:0;display:grid;place-items:center;padding:calc(var(--st) + 24px) var(--gr) calc(var(--sb) + 24px) var(--gl);background:radial-gradient(120% 80% at 50% 0%,#1d3348 0%,#0b1016 60%)}
-.lw{width:min(440px,100%);display:flex;flex-direction:column;gap:18px;text-align:center}
-.logo{font:700 clamp(2.6rem,12vw,4.4rem)/.92 var(--fh);letter-spacing:-.02em;margin:0}
-.logo span{color:var(--amber)}
-.tag{color:var(--soft);margin:0;font-size:1.05rem;line-height:1.5}
-.big{display:block;width:100%;border:0;border-radius:18px;padding:18px 20px;font:700 1.15rem var(--fh);background:var(--amber);color:#1a1205}
-.big.ghost{background:rgba(255,255,255,.08);color:var(--fg);border:1px solid var(--line)}
-.code{width:100%;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--fg);font:700 2rem var(--fh);letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:14px 10px}
-.err{color:var(--bad);min-height:1.2em;font-size:.95rem}
+#land{position:fixed;inset:0;display:grid;place-items:center;padding:calc(var(--st) + 24px) var(--gr) calc(var(--sb) + 24px) var(--gl);background:var(--navy)}
+#land:before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(90deg,var(--red) 0 25%,var(--yel) 25% 50%,var(--grn) 50% 75%,var(--blue) 75%)}
+.lw{width:min(440px,100%);display:flex;flex-direction:column;gap:16px;text-align:left}
+.logo{font:800 clamp(3rem,14vw,4.8rem)/.9 var(--fh);margin:0;text-transform:uppercase}
+.logo span{display:inline-block;background:var(--yel);color:#111;padding:0 .14em;margin-top:.08em;border-radius:3px}
+.tag{color:var(--soft);margin:0;font-size:1.08rem;line-height:1.5}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:4px;padding:17px 20px;font:700 1.35rem var(--fh);text-transform:uppercase;letter-spacing:.02em;background:var(--yel);color:#111}
+.big.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.55)}
+.code{width:100%;border-radius:4px;border:0;background:#fff;color:var(--ink);font:800 2.4rem var(--fh);letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:12px 10px}
+.code::placeholder{color:#b8c2d0}
+.err{color:#ff8b83;min-height:1.2em;font-size:.95rem}
 /* ---------- phone ---------- */
-#ph{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
-#ph .top{display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 12px) var(--gr) 12px var(--gl);border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
-#ph .tbadge{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:1.5rem;background:var(--tc,#333)}
-#ph .tname{flex:1;min-width:0}#ph .tname b{display:block;font:700 1.15rem var(--fh)}#ph .tname small{color:var(--soft);font-size:.85rem}
-.pill{font-size:.75rem;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--soft);white-space:nowrap}
-.pill.ok{color:var(--good)}.pill.bad{color:var(--bad)}
-#ph .body{flex:1;overflow:auto;padding:18px var(--gr) calc(var(--sb) + 22px) var(--gl);display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
-.kick{font:700 .8rem/1 var(--fh);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
-.ph-q{font:700 1.7rem/1.12 var(--fh);margin:0}
+#ph{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--navy);overflow:hidden}
+#ph .top{display:flex;align-items:center;gap:12px;padding:calc(var(--st) + 12px) var(--gr) 12px var(--gl);background:var(--tc,var(--navy2));color:#fff}
+#ph .tbadge{width:46px;height:46px;border-radius:4px;display:grid;place-items:center;font-size:1.6rem;background:#fff;color:var(--tc,var(--ink))}
+#ph .tname{flex:1;min-width:0}#ph .tname b{display:block;font:800 1.45rem/1.05 var(--fh);text-transform:uppercase}#ph .tname small{font-size:.92rem;opacity:.92}
+.pill{font:700 .8rem var(--fh);text-transform:uppercase;letter-spacing:.03em;padding:6px 9px;border-radius:3px;background:rgba(0,0,0,.28);color:#fff;white-space:nowrap}
+.pill.ok:before,.pill.bad:before,.pill:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffcd00;margin-right:6px;vertical-align:1px}
+.pill.ok:before{background:#3ddc84}.pill.bad:before{background:#ff4b40}
+#ph .body{flex:1;overflow:auto;padding:18px var(--gr) calc(var(--sb) + 22px) var(--gl);display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.ph-q{font:800 2rem/1.02 var(--fh);margin:0}
 .ph-sub{color:var(--soft);margin:0;font-size:1.02rem;line-height:1.45}
-.tbar{height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}.tbar i{display:block;height:100%;background:var(--amber);width:100%;transition:width .25s linear}
-.opt{display:flex;gap:14px;align-items:center;text-align:left;width:100%;padding:16px;border-radius:20px;border:2px solid var(--line);background:rgba(255,255,255,.05);min-height:84px}
-.opt .ic{font-size:2.1rem;width:52px;text-align:center;flex:none}
-.opt .tx{flex:1;min-width:0}.opt .tx b{display:block;font:700 1.18rem/1.2 var(--fh)}.opt .tx span{display:block;color:var(--soft);font-size:.92rem;margin-top:3px;line-height:1.35}
-.fx{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fx em{font-style:normal;font-size:.78rem;font-weight:700;padding:3px 7px;border-radius:8px;background:rgba(255,255,255,.07)}
-.fx em.g{color:var(--good);background:rgba(95,211,138,.12)}.fx em.b{color:var(--bad);background:rgba(255,107,107,.12)}.fx em.me{outline:2px solid currentColor}
-.opt.sel{border-color:var(--tc,var(--amber));background:color-mix(in srgb,var(--tc,#f2b134) 18%,transparent)}
+.tline{display:flex;align-items:center;gap:10px}.tline .tbar{flex:1}.tline b{font:800 1.5rem var(--fh);min-width:1.6em;text-align:right;color:var(--yel)}
+.tbar{height:10px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}.tbar i{display:block;height:100%;background:var(--yel);width:100%;transition:width .25s linear}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:14px;border-radius:4px;border:0;background:#fff;color:var(--ink);min-height:84px;box-shadow:inset 0 0 0 3px transparent}
+.opt .ic{font-size:2.6rem;width:auto;line-height:1}
+.opt .tx{flex:1;min-width:0}.opt .tx b{display:block;font:800 1.4rem/1.05 var(--fh);text-transform:uppercase}.opt .tx span{display:block;color:var(--mut);font-size:.95rem;margin-top:3px;line-height:1.35}
+.fx{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.fx em{display:inline-flex;align-items:center;gap:4px;font:700 .9rem var(--fh);font-style:normal;padding:3px 6px;border-radius:3px;color:#fff;background:#8090a6}
+.fx em .ico{width:1.05em;height:1.05em}
+.fx em.g{background:var(--grn)}.fx em.b{background:var(--red)}
+.opt.sel{background:var(--yel);box-shadow:inset 0 0 0 3px #111}.opt.sel .tx span{color:#3b3200}
 .opt:active{transform:scale(.985)}
-.note{border-radius:18px;padding:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:1.02rem;line-height:1.5}
-.note b{font-family:var(--fh)}
-.goal{border-left:4px solid var(--tc,#888)}
-.look{display:flex;align-items:center;gap:12px;justify-content:center;color:var(--soft);font-size:1rem;padding:8px}
-.look:before{content:"⬆";font-size:1.4rem;animation:up 1.4s ease-in-out infinite}
-@keyframes up{50%{transform:translateY(-6px)}}
-.win{font:700 2rem/1.1 var(--fh)}
-.rank{display:flex;flex-direction:column;gap:8px}.rank div{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05)}
-.rank div b{flex:1}.rank div.me{outline:2px solid var(--tc)}
-/* ---------- phone extras ---------- */
-.tline{display:flex;align-items:center;gap:10px}.tline .tbar{flex:1}.tline b{font:700 1.1rem var(--fh);min-width:1.6em;text-align:right}
-.star{font-style:normal;font-size:.72rem;font-weight:800;color:#1a1205;background:var(--amber);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
-.jk{width:100%;border-radius:16px;border:2px dashed rgba(242,177,52,.55);background:rgba(242,177,52,.06);color:var(--amber);padding:14px;font:700 1rem var(--fh)}
-.jk.on{border-style:solid;background:var(--amber);color:#1a1205;animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(242,177,52,.25)}}
-.big1{font-size:1.3rem;display:flex;align-items:center;gap:10px}.big1 span{font-size:2.2rem}
-.pts{font:700 2.6rem/1 var(--fh);text-align:center;padding:10px 0}.pts small{display:block;font:600 1rem var(--fb);color:var(--soft);margin-top:6px}.pts.g{color:var(--good)}.pts.b{color:var(--bad)}
+.star{display:inline-flex;align-items:center;gap:3px;font:800 .82rem/1 var(--fh);font-style:normal;text-transform:uppercase;color:#111;background:var(--yel);border-radius:2px;padding:3px 5px;margin-left:6px;vertical-align:3px;white-space:nowrap}
+.opt.sel .star{background:#111;color:var(--yel)}
+.jk{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:4px;border:2px solid var(--yel);background:transparent;color:var(--yel);padding:14px;font:800 1.15rem var(--fh);text-transform:uppercase}
+.jk.on{background:var(--yel);color:#111;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,205,0,.3)}}
+.note{border-radius:4px;padding:14px 16px;background:var(--navy2);font-size:1.04rem;line-height:1.5}
+.note b{font:800 1.18rem/1.2 var(--fh);text-transform:uppercase;display:inline-flex;align-items:center;gap:7px}
+.goal{border-left:6px solid var(--tc,#888)}
+.big1{font-size:1.4rem;display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink)}.big1 b{font:800 1.6rem var(--fh);text-transform:uppercase}.big1 .tile{font-size:1.6rem}
+.pts{font:800 3.6rem/1 var(--fh);text-align:center;padding:10px 0}.pts small{display:block;font:600 1.02rem var(--fb);color:var(--soft);margin-top:6px}.pts.g{color:#3ddc84}.pts.b{color:#ff6b61}
+.look{display:flex;align-items:center;gap:10px;justify-content:center;color:#111;background:var(--yel);border-radius:4px;font:800 1.15rem var(--fh);text-transform:uppercase;padding:10px}
+.look .ico{animation:up 1.4s ease-in-out infinite}
+@keyframes up{50%{transform:translateY(-4px)}}
+.win{font:800 2.4rem/1 var(--fh);text-transform:uppercase;margin:0;display:flex;align-items:center;gap:10px}
+.rank{display:flex;flex-direction:column;gap:6px}.rank div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:4px;background:#fff;color:var(--ink);font:700 1.15rem var(--fh);text-transform:uppercase}
+.rank div b{flex:1}.rank div.me{background:var(--yel)}.rank .tile{background:var(--tc);font-size:1rem}
 /* ---------- host ---------- */
 #hud{position:fixed;inset:0;pointer-events:none;font-family:var(--fb);--side:360px}
-#hud .tl{position:absolute;left:var(--gl);top:calc(var(--st) + 14px)}
-#hud .tl h1{margin:0;font:700 1.7rem/1 var(--fh);letter-spacing:-.01em;text-shadow:0 2px 20px rgba(0,0,0,.6)}#hud .tl h1 span{color:var(--amber)}
-#hud .tl p{margin:6px 0 0;font:700 .9rem var(--fh);color:#fff;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+#hud .tl{position:absolute;left:var(--gl);top:calc(var(--st) + 14px);background:var(--navy);border-radius:4px;padding:10px 14px 9px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+#hud .tl h1{margin:0;font:800 1.75rem/1 var(--fh);text-transform:uppercase}#hud .tl h1 span{background:var(--yel);color:#111;padding:0 .14em;border-radius:2px}
+#hud .tl p{margin:6px 0 0;font:700 .98rem var(--fh);color:var(--soft);letter-spacing:.03em;text-transform:uppercase}
 #side{position:absolute;right:var(--gr);top:calc(var(--st) + 14px);bottom:calc(var(--sb) + 14px);width:var(--side);display:flex;flex-direction:column;gap:10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.card{background:var(--navy);border-radius:4px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
 #join{display:flex;gap:12px;align-items:center;padding:10px 14px 10px 10px}
-#join .qr{width:76px;height:76px;background:#fff;border-radius:10px;padding:4px;flex:none}#join .qr svg{width:100%;height:100%;display:block}
-#join b{display:block;font:700 1.6rem var(--fh);letter-spacing:.12em}#join small{color:var(--soft);font-size:.8rem;display:block;line-height:1.35}
-#qp{padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
-#qp h2{margin:0;font:700 1.45rem/1.12 var(--fh)}#qp p{margin:0;color:var(--soft);font-size:.95rem;line-height:1.35}
-#qp .tline b{font-size:1.4rem}
-#qp .opts{display:flex;flex-direction:column;gap:8px;margin-top:2px}
-.hopt{border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.05);border:2px solid transparent;position:relative;overflow:hidden;transition:opacity .4s,border-color .4s}
-.hopt .row{display:flex;align-items:center;gap:10px;position:relative}.hopt .row>span{font-size:1.7rem;width:34px;text-align:center}
-.hopt .row div{flex:1;min-width:0}.hopt .row b{display:block;font:700 1.05rem/1.15 var(--fh)}.hopt .row small{display:block;color:var(--soft);font-size:.78rem;margin-top:2px}
-.hopt .row em{font-style:normal;font:700 1.25rem var(--fh);text-align:right;min-width:3.2em}
-.hopt .row em small{font:600 .72rem var(--fb);color:var(--soft);margin:0}
-.hopt .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(242,177,52,.18);transition:width .5s}
-.hopt.win{border-color:var(--amber);background:rgba(242,177,52,.12)}.hopt.lose{opacity:.38}
-.hopt .zap{position:absolute;right:6px;top:2px;font-size:.8rem}
-#qp.crisis{border-color:rgba(255,107,107,.65);box-shadow:0 0 0 1px rgba(255,107,107,.3),0 14px 40px rgba(120,0,0,.4)}#qp.crisis .kick{color:var(--bad)}
-#qp.crisis .tbar i{background:var(--bad)}
+#join .qr{width:70px;height:70px;background:#fff;border-radius:3px;padding:4px;flex:none}#join .qr svg{width:100%;height:100%;display:block}
+#join b{display:inline-block;font:800 1.9rem/1 var(--fh);letter-spacing:.12em;background:var(--yel);color:#111;padding:3px 8px;border-radius:3px;margin:4px 0}#join small{color:var(--soft);font-size:.86rem;display:block;line-height:1.3}
+#qp{padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-height:0;overflow:hidden;border-top:8px solid var(--yel)}
+#qp h2{margin:0;font:800 1.65rem/1 var(--fh);text-transform:uppercase}#qp p{margin:0;color:var(--soft);font-size:.98rem;line-height:1.35}
+#qp .tline b{font-size:1.7rem}
+#qp .opts{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.hopt{border-radius:3px;padding:6px 9px;background:#fff;color:var(--ink);position:relative;overflow:hidden;transition:opacity .4s,background .4s}
+.hopt .row{display:flex;align-items:center;gap:10px;position:relative}.hopt .row>.tile{font-size:1.15rem}
+.hopt .row div{flex:1;min-width:0}.hopt .row b{display:block;font:800 1.15rem/1.02 var(--fh);text-transform:uppercase}.hopt .row small{display:block;color:var(--mut);font-size:.76rem;margin-top:1px;line-height:1.25}
+.hopt .row em{font-style:normal;font:800 1.6rem/1 var(--fh);text-align:right;min-width:3em}
+.hopt .row em small{font:600 .74rem var(--fb);color:var(--mut);margin:0}
+.hopt .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,205,0,.45);transition:width .5s}
+.hopt.win{background:var(--yel)}.hopt.win .fill{display:none}.hopt.lose{opacity:.35}
+.hopt .zap{position:absolute;right:6px;top:2px;font-size:.8rem;color:#c79a00;display:flex;gap:1px}
+#qp.crisis{border-top-color:var(--red)}#qp.crisis .kick{background:var(--red);color:#fff}
+#qp.crisis .tbar i{background:var(--red)}#qp.crisis .tline b{color:#ff6b61}
 #qp.rv .hopt.lose{display:none}#qp.rv .hopt .row small{display:none}#qp.rv .hopt .row em small{display:block}
-.how{border-radius:14px;padding:12px 14px;background:rgba(95,211,138,.08);border:1px solid rgba(95,211,138,.3);font-size:.98rem;line-height:1.45}
-.how b{display:block;font:700 .78rem var(--fh);letter-spacing:.12em;text-transform:uppercase;color:var(--good);margin-bottom:4px}
-.tpts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tpts div{text-align:center;border-radius:10px;padding:6px 2px;background:rgba(255,255,255,.05);font:700 1rem var(--fh)}.tpts div span{display:block;font-size:1.1rem}
-.tpts .g{color:var(--good)}.tpts .b{color:var(--bad)}
-#board{padding:12px 14px;margin-top:auto}
-#boardL{display:flex;flex-direction:column;gap:5px;margin-top:6px}
-#boardL div{display:grid;grid-template-columns:22px 26px 1fr auto auto;gap:6px;align-items:center;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.04);border-left:4px solid var(--c);font-size:.95rem;transition:transform .5s}
-#boardL b{font-family:var(--fh)}#boardL em{font-style:normal;font:700 1.05rem var(--fh)}#boardL i{font-style:normal;font:700 .85rem var(--fh);color:var(--good);min-width:2.6em;text-align:right}
+.how{border-radius:3px;padding:12px 14px;background:#fff;color:var(--ink);font-size:1rem;line-height:1.45}
+.how b{display:inline-block;font:800 .95rem/1 var(--fh);text-transform:uppercase;background:var(--grn);color:#fff;padding:4px 7px 3px;border-radius:2px;margin-bottom:6px}
+.tpts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tpts div{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:3px;padding:6px 2px;background:var(--navy2);font:800 1.25rem var(--fh)}.tpts .tile{font-size:.85rem;background:var(--tc)}
+.tpts .g{color:#3ddc84}.tpts .b{color:#ff6b61}
+#board{padding:12px 12px 10px;margin-top:auto;background:#05090f}
+#boardL{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+#boardL div{display:grid;grid-template-columns:20px 30px 1fr auto auto;gap:8px;align-items:center;padding:3px 8px;border-radius:2px;background:#111a28;font:700 1.15rem var(--fh);text-transform:uppercase;color:#fff;transition:transform .5s}
+#boardL .tile{font-size:.82rem;background:var(--c)}#boardL div>span:first-child{color:var(--soft)}
+#boardL em{font-style:normal;font:800 1.35rem var(--fh);color:var(--yel);font-variant-numeric:tabular-nums}#boardL i{font-style:normal;font:800 .95rem var(--fh);color:#3ddc84;min-width:2.6em;text-align:right}
 #inds{position:absolute;left:var(--gl);right:calc(var(--gr) + var(--side) + 12px);bottom:calc(var(--sb) + 14px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.ind{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 12px;backdrop-filter:blur(12px)}
-.ind small{display:block;color:var(--soft);font-size:.76rem;font-weight:600;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ind b{font:700 1.35rem/1.15 var(--fh)}.ind .bar{height:5px;border-radius:5px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}.ind .bar i{display:block;height:100%;width:50%;transition:width .6s,background .6s}
-.ind .d{font-size:.85rem;font-weight:700;margin-left:6px}
-#lobby,#final{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;background:radial-gradient(80% 80% at 50% 40%,rgba(8,12,18,.55),rgba(8,12,18,.88))}
-.lb{width:min(980px,calc(100vw - 32px));display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:28px;backdrop-filter:blur(14px)}
-.lb .bigqr{width:300px;height:300px;background:#fff;border-radius:18px;padding:10px}.lb .bigqr svg{width:100%;height:100%;display:block}
-.lb h2{margin:0 0 8px;font:700 3rem/1 var(--fh)}.lb h2 span{color:var(--amber)}
-.lb .url{font:600 1.05rem var(--fh);color:var(--soft);word-break:break-all}.lb .cd{font:700 3.4rem/1 var(--fh);letter-spacing:.18em;margin:10px 0}
-.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
-.teams div{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05);border-left:4px solid var(--c)}
-.teams b{flex:1;font-family:var(--fh)}.teams em{font-style:normal;font:700 1.3rem var(--fh)}
-.ctl{display:flex;gap:10px;flex-wrap:wrap}.ctl button{border:1px solid var(--line);background:rgba(255,255,255,.07);border-radius:14px;padding:12px 16px;font-weight:700}
-.ctl button.go{background:var(--amber);color:#1a1205;border-color:transparent;font-size:1.15rem;padding:14px 26px}
-#hctl{position:absolute;left:var(--gl);top:calc(var(--st) + 70px);display:flex;gap:8px;pointer-events:auto}
-#hctl button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:1rem}
-#banner{position:absolute;left:calc((100% - var(--side) - 28px)/2);top:calc(var(--st) + 90px);transform:translateX(-50%);font:700 clamp(2rem,4.4vw,4rem)/1 var(--fh);text-align:center;text-shadow:0 4px 30px rgba(0,0,0,.7);transition:opacity .6s,transform .6s;white-space:nowrap}
-#banner small{display:block;font-size:.34em;color:#fff;opacity:.85;letter-spacing:.14em;text-transform:uppercase;margin-top:10px}
+.ind{background:var(--navy);border-radius:4px;padding:8px 12px 9px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.ind small{display:flex;align-items:center;gap:7px;color:var(--soft);font:700 .95rem var(--fh);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ind small .tile{font-size:.78rem}
+.ind b{font:800 1.75rem/1.1 var(--fh)}.ind .bar{height:6px;border-radius:1px;background:rgba(255,255,255,.14);margin-top:4px;overflow:hidden}.ind .bar i{display:block;height:100%;width:50%;transition:width .6s,background .6s}
+.ind .d{font:800 1.1rem var(--fh);margin-left:6px}
+#lobby,#final,#rules{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;background:rgba(11,26,51,.82)}
+.lb{width:min(1000px,calc(100vw - 32px));display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center;background:var(--navy);border-radius:4px;padding:28px;border-top:10px solid var(--yel);box-shadow:0 8px 0 rgba(0,0,0,.3)}
+.lb .bigqr{width:300px;height:300px;background:#fff;border-radius:3px;padding:12px}.lb .bigqr svg{width:100%;height:100%;display:block}
+.lb h2{margin:10px 0 8px;font:800 3.6rem/.95 var(--fh);text-transform:uppercase}.lb h2 span{color:var(--yel)}
+.lb .url{font:600 1.1rem var(--fb);color:var(--soft);word-break:break-all}.lb .cd{display:inline-block;font:800 4rem/1 var(--fh);letter-spacing:.16em;margin:10px 0;background:var(--yel);color:#111;padding:6px 16px 4px;border-radius:4px}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:14px 0}
+.teams div{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:3px;background:#fff;color:var(--ink)}
+.teams b{flex:1;font:800 1.25rem var(--fh);text-transform:uppercase}.teams em{font-style:normal;font:800 1.6rem var(--fh)}.teams .tile{font-size:1rem;background:var(--c)}
+.ctl{display:flex;gap:10px;flex-wrap:wrap}.ctl button{display:inline-flex;align-items:center;gap:8px;border:2px solid rgba(255,255,255,.5);background:transparent;border-radius:4px;padding:11px 16px;font:700 1.15rem var(--fh);text-transform:uppercase;letter-spacing:.02em}
+.ctl button.go{background:var(--yel);color:#111;border-color:var(--yel);font-size:1.45rem;padding:13px 26px}
+#hctl{position:absolute;left:var(--gl);top:calc(var(--st) + 98px);display:flex;gap:6px;pointer-events:auto}
+#hctl button{width:42px;height:42px;border-radius:4px;border:0;background:var(--navy);color:#fff;font-size:1.1rem;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#banner{position:absolute;left:calc((100% - var(--side) - 28px)/2);top:calc(var(--st) + 96px);transform:translateX(-50%);width:max-content;max-width:min(860px,calc(100vw - var(--side) - 80px));display:flex;flex-direction:column;align-items:center;gap:8px;transition:opacity .6s,transform .6s;text-align:center}
+#banner .bt{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.25em .3em;background:var(--yel);color:#111;font:800 clamp(2.2rem,4.6vw,4.2rem)/1 var(--fh);text-transform:uppercase;padding:.14em .3em .1em;border-radius:4px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+#banner .bt .ico{width:.9em;height:.9em}
+#banner small{display:block;font:800 1.05rem var(--fh);color:#fff;background:var(--navy);letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:3px}
+#banner.crisis .bt{background:var(--red);color:#fff}
 #banner.off{opacity:0;transform:translateX(-50%) translateY(-12px)}
-#toast{position:absolute;left:calc((100% - var(--side) - 28px)/2);bottom:calc(var(--sb) + 100px);transform:translateX(-50%);background:var(--amber);color:#1a1205;font:700 1.15rem var(--fh);padding:10px 18px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:opacity .4s,transform .4s;white-space:nowrap}
+#toast{position:absolute;left:calc((100% - var(--side) - 28px)/2);bottom:calc(var(--sb) + 104px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:#111;color:var(--yel);font:800 1.35rem var(--fh);text-transform:uppercase;padding:10px 18px;border-radius:4px;box-shadow:0 5px 0 rgba(0,0,0,.3);transition:opacity .4s,transform .4s;white-space:nowrap}
 #toast.off{opacity:0;transform:translateX(-50%) translateY(10px)}
-#ride{position:absolute;left:calc((100% - var(--side) - 28px)/2);top:calc(var(--st) + 190px);transform:translateX(-50%);text-align:center;font:700 4.5rem/1 var(--fh);text-shadow:0 4px 30px rgba(0,0,0,.7)}
-#ride small{display:block;font:700 1rem var(--fh);letter-spacing:.14em;text-transform:uppercase;opacity:.9;margin-bottom:6px}
-.fin{width:min(860px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:26px;backdrop-filter:blur(14px);position:relative}
-.fin h2{margin:0;font:700 2.6rem/1 var(--fh)}.fin h2 span{color:var(--amber)}
-.fin .stars{font-size:1.6rem;letter-spacing:.1em;margin:8px 0 0;color:var(--amber)}.fin .stars small{font:600 1rem var(--fb);color:var(--soft);letter-spacing:0;margin-left:8px}
-.fin .rk{display:flex;flex-direction:column;gap:10px;margin-top:18px}
-.fin .rk div{display:grid;grid-template-columns:70px 1fr auto 110px;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.05);position:relative;overflow:hidden}
-.fin .rk div i{position:absolute;left:0;top:0;bottom:0;background:var(--c);opacity:.18;transition:width 1.2s}
-.fin .rk div b{font:700 1.3rem var(--fh);position:relative}.fin .rk div span{font-size:1.6rem;position:relative}.fin .rk div em{font-style:normal;font:700 1.5rem var(--fh);text-align:right;position:relative}
-.fin .rk div small{position:relative;color:var(--soft);font-size:.85rem}
-#conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#rules{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;background:radial-gradient(80% 80% at 50% 40%,rgba(8,12,18,.7),rgba(8,12,18,.92))}
-.ru{padding:20px 24px!important;width:min(1100px,calc(100vw - 32px));max-height:calc(100vh - 24px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:26px 28px;backdrop-filter:blur(14px)}
-.ru h2{margin:0 0 4px;font:700 2.4rem/1.05 var(--fh)}.ru h2 span{color:var(--amber)}
-.rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-.rg .tm b{display:inline;font-size:.95rem;margin:0}
-.rg>div{border-radius:18px;padding:14px 16px;background:rgba(255,255,255,.05);border:1px solid var(--line);opacity:0;transform:translateY(10px);animation:rin .6s forwards}
-.rg>div b{display:block;font:700 1.25rem var(--fh);margin-bottom:4px}.rg>div p{margin:0;color:var(--soft);font-size:1.02rem;line-height:1.45}.rg>div p em{font-style:normal;color:var(--fg);font-weight:700}
-.rg .tm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}.rg .tm span{font-size:.92rem;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.05);border-left:3px solid var(--c)}
-@keyframes rin{to{opacity:1;transform:none}}
-.rbar{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin:6px 0 14px}.rbar i{display:block;height:100%;background:var(--amber);width:100%}
-#hint{position:absolute;left:calc((100% - var(--side) - 28px)/2);top:calc(var(--st) + 16px);transform:translateX(-50%);background:var(--amber);color:#1a1205;font:700 1.3rem var(--fh);padding:12px 22px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.4);white-space:nowrap;animation:pulse 1.6s ease-in-out infinite}
-#cap{position:absolute;left:var(--gl);right:calc(var(--gr) + var(--side) + 12px);bottom:calc(var(--sb) + 96px);margin:0 auto;max-width:760px;background:rgba(10,15,22,.88);border:1px solid rgba(95,211,138,.4);border-radius:18px;padding:14px 20px;font:600 1.3rem/1.4 var(--fb);text-align:center;backdrop-filter:blur(10px);transition:opacity .5s}
-#cap b{display:block;font:700 .85rem var(--fh);letter-spacing:.14em;text-transform:uppercase;color:var(--good);margin-bottom:4px}
+#ride{position:absolute;left:calc((100% - var(--side) - 28px)/2);top:calc(var(--st) + 200px);transform:translateX(-50%);text-align:center;font:800 5rem/1 var(--fh);background:var(--navy);padding:10px 22px 8px;border-radius:4px;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+#ride small{display:flex;align-items:center;justify-content:center;gap:6px;font:800 1.15rem var(--fh);letter-spacing:.04em;text-transform:uppercase;color:var(--yel);margin-bottom:4px}
+#hint{position:absolute;left:calc((100% - var(--side) - 28px)/2);top:calc(var(--st) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:var(--yel);color:#111;font:800 1.55rem var(--fh);text-transform:uppercase;padding:10px 20px;border-radius:4px;box-shadow:0 5px 0 rgba(0,0,0,.3);white-space:nowrap;animation:pulse 1.6s ease-in-out infinite}
+#cap{position:absolute;left:var(--gl);right:calc(var(--gr) + var(--side) + 12px);bottom:calc(var(--sb) + 102px);margin:0 auto;max-width:780px;background:#fff;color:var(--ink);border-radius:4px;border-left:10px solid var(--grn);padding:12px 18px;font:600 1.3rem/1.38 var(--fb);box-shadow:0 6px 0 rgba(0,0,0,.25);transition:opacity .5s}
+#cap b{display:flex;align-items:center;gap:6px;font:800 1rem var(--fh);letter-spacing:.03em;text-transform:uppercase;color:var(--grn);margin-bottom:3px}
 #cap.off{opacity:0}
-@media (max-width:900px){.rg{grid-template-columns:1fr}.ru h2{font-size:1.6rem}#hint,#cap{left:50%}#cap{font-size:1rem;bottom:calc(52vh + 24px);right:var(--gr)}#hint{font-size:1rem}}
+.ru{width:min(1100px,calc(100vw - 32px));max-height:calc(100vh - 24px);overflow:auto;background:var(--navy);border-radius:4px;padding:20px 24px;border-top:10px solid var(--yel)}
+.ru h2{margin:8px 0 4px;font:800 2.8rem/1 var(--fh);text-transform:uppercase}.ru h2 span{color:var(--yel)}
+.rg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.rg>div{border-radius:3px;padding:12px 14px;background:#fff;color:var(--ink);opacity:0;transform:translateY(10px);animation:rin .6s forwards}
+.rg>div b{display:flex;align-items:center;gap:8px;font:800 1.4rem/1.05 var(--fh);text-transform:uppercase;margin-bottom:5px}.rg>div b .tile{font-size:.95rem}
+.rg>div p{margin:0;color:#34435c;font-size:1.02rem;line-height:1.42}.rg>div p em{font-style:normal;color:var(--ink);font-weight:700;background:#ffe680;padding:0 .15em}
+.rg .tm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:8px}.rg .tm>span{display:flex;align-items:flex-start;gap:6px;font-size:.88rem;line-height:1.3;padding:5px 6px;border-radius:2px;background:#eef2f7}
+.rg .tm b{display:inline;font-size:.95rem;margin:0}.rg .tm .tile{font-size:.75rem;background:var(--c)}
+@keyframes rin{to{opacity:1;transform:none}}
+.rbar{height:8px;border-radius:1px;background:rgba(255,255,255,.14);overflow:hidden;margin:6px 0 12px}.rbar i{display:block;height:100%;background:var(--yel);width:100%}
+.fin{width:min(880px,calc(100vw - 32px));background:var(--navy);border-radius:4px;padding:26px;position:relative;border-top:10px solid var(--yel)}
+.fin h2{margin:10px 0 0;font:800 3rem/1 var(--fh);text-transform:uppercase;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.fin h2 span{display:inline-flex;align-items:center;gap:8px;background:var(--yel);color:#111;padding:2px 10px;border-radius:3px}
+.fin .stars{display:flex;align-items:center;gap:4px;font-size:1.8rem;margin:10px 0 0;color:var(--yel)}.fin .stars .off{color:rgba(255,255,255,.2)}.fin .stars small{font:700 1.05rem var(--fh);text-transform:uppercase;color:var(--soft);margin-left:10px}
+.fin .rk{display:flex;flex-direction:column;gap:6px;margin-top:16px}
+.fin .rk div{display:grid;grid-template-columns:76px 1fr auto 110px;align-items:center;gap:12px;padding:10px 16px;border-radius:3px;background:#fff;color:var(--ink);position:relative;overflow:hidden}
+.fin .rk div:first-child{background:var(--yel)}
+.fin .rk div i{position:absolute;left:0;bottom:0;height:5px;background:var(--c);transition:width 1.2s}
+.fin .rk div b{font:800 1.6rem var(--fh);text-transform:uppercase;position:relative}.fin .rk div>span{display:flex;align-items:center;gap:8px;font:800 1.6rem var(--fh);position:relative}.fin .rk .tile{font-size:1rem;background:var(--c)}
+.fin .rk div em{font-style:normal;font:800 1.9rem var(--fh);text-align:right;position:relative}
+.fin .rk div small{position:relative;color:var(--mut);font-size:.9rem}
+#conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s}#fade.on{opacity:1}
 @media (max-width:900px){
-  #hud{--side:0px}#hud .tl h1{font-size:1.3rem}
+  #hud{--side:0px}#hud .tl h1{font-size:1.35rem}
   #side{left:var(--gl);width:auto;top:auto;max-height:52vh}#join,#board{display:none}#qp{overflow:auto}
-  #inds{right:var(--gr);top:calc(var(--st) + 60px);bottom:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ind{padding:6px 10px}.ind b{font-size:1.1rem}
-  .lb{grid-template-columns:1fr;justify-items:center;text-align:center;padding:18px}.lb .bigqr{width:220px;height:220px}.lb h2{font-size:2rem}.lb .cd{font-size:2.4rem}
-  #hctl{top:auto;bottom:calc(52vh + 24px)}#banner{left:50%;font-size:1.8rem}#toast,#ride{left:50%}
+  #inds{right:var(--gr);top:calc(var(--st) + 66px);bottom:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ind{padding:6px 10px}.ind b{font-size:1.3rem}
+  .lb{grid-template-columns:1fr;justify-items:center;text-align:center;padding:18px}.lb .bigqr{width:220px;height:220px}.lb h2{font-size:2.4rem}.lb .cd{font-size:2.6rem}
+  #hctl{top:auto;bottom:calc(52vh + 24px)}#banner{left:50%}#banner .bt{font-size:1.9rem}#toast,#ride,#hint{left:50%}
+  .rg{grid-template-columns:1fr}.ru h2{font-size:1.9rem}#cap{left:var(--gl);right:var(--gr);font-size:1.02rem;bottom:calc(52vh + 24px)}#hint{font-size:1.1rem}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.look .ico,.jk.on,#hint{animation:none}}
 </style>
 </head>
 <body>
@@ -158,27 +175,27 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section id="land" hidden>
   <div class="lw">
     <p class="kick">Proiect la geografie · Transporturile</p>
-    <h1 class="logo">CÂMPULUNG<br><span>2050</span></h1>
+    <h1 class="logo">Câmpulung<br><span>2050</span></h1>
     <p class="tag">Voi decideți cum se va circula în oraș peste 25 de ani. Scanează codul QR de pe proiector sau scrie codul jocului.</p>
     <input id="codeIn" class="code" maxlength="6" placeholder="COD" autocomplete="off" autocapitalize="characters" inputmode="text" aria-label="Codul jocului">
-    <button class="big" id="joinBtn">Intru în joc</button>
+    <button class="big" id="joinBtn"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 3.5L22 12l-8.5 8.5-1.8-1.8 5.4-5.4H2v-2.6h15.1l-5.4-5.4z"/></svg> Intru în joc</button>
     <div class="err" id="landErr"></div>
     <button class="big ghost" id="hostBtn">Sunt proiectorul: pornesc jocul</button>
   </div>
 </section>
 
 <section id="ph" hidden>
-  <div class="top"><div class="tbadge" id="pBadge">⏳</div><div class="tname"><b id="pTeam">Se conectează…</b><small id="pGoal">Câmpulung 2050</small></div><span class="pill" id="pNet">…</span></div>
+  <div class="top"><div class="tbadge" id="pBadge"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5" r="2.6"/><circle cx="16.5" cy="6" r="2.3"/><path d="M4.8 9h6.4A1.6 1.6 0 0 1 12.8 10.6V16h-2v6.5H5.2V16h-2v-5.4A1.6 1.6 0 0 1 4.8 9zm9.7 1.2h4.5a1.6 1.6 0 0 1 1.6 1.6V16h-1.8v6h-4.2v-6h-1.1v-5.4a1.6 1.6 0 0 1 1-.4z"/></svg></div><div class="tname"><b id="pTeam">Se conectează…</b><small id="pGoal">Câmpulung 2050</small></div><span class="pill" id="pNet">…</span></div>
   <div class="body" id="pBody"></div>
 </section>
 
 <div id="hud" hidden>
-  <div class="tl"><h1>CÂMPULUNG <span>2050</span></h1><p id="hPhase">Se pregătește…</p></div>
-  <div id="hctl" hidden><button id="bSound" title="Sunet" aria-label="Sunet">🔊</button><button id="bPause" title="Pauză (Space)" aria-label="Pauză">⏸</button><button id="bSkip" title="Sari mai departe (→)" aria-label="Sari mai departe">⏭</button></div>
+  <div class="tl"><h1>Câmpulung <span>2050</span></h1><p id="hPhase">Se pregătește…</p></div>
+  <div id="hctl" hidden><button id="bSound" title="Sunet" aria-label="Sunet"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.5 8.5h4L12 4v16l-5.5-4.5h-4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button><button id="bPause" title="Pauză (Space)" aria-label="Pauză"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.5 3h4.5v18H5.5zM14 3h4.5v18H14z"/></svg></button><button id="bSkip" title="Sari mai departe (→)" aria-label="Sari mai departe"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3.5l12 8.5-12 8.5zM16.5 3.5H20v17h-3.5z"/></svg></button></div>
   <div id="banner" class="off"></div>
   <div id="ride" hidden></div>
   <div id="toast" class="off"></div>
-  <div id="hint" hidden>📱 Votați pe telefon!</div>
+  <div id="hint" hidden><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v14h10V4zm5 15.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg> Votați pe telefon!</div>
   <div id="cap" class="off"></div>
   <aside id="side" hidden>
     <div id="join" class="card"><div class="qr" id="qrS"></div><div><small>Intră de pe telefon</small><b id="codeS">····</b><small id="cntS">0 jucători</small></div></div>
@@ -192,25 +209,82 @@ button{font:inherit;color:inherit;cursor:pointer}
     <p class="kick">Scanează cu camera telefonului</p><h2>Intră în <span>joc</span></h2>
     <div class="url" id="urlB"></div><div class="cd" id="codeB">····</div>
     <div class="teams" id="teamsB"></div>
-    <div class="ctl"><button class="go" id="bStart">▶ Start joc</button><button id="bBots">🤖 +10 boți (probă)</button></div>
+    <div class="ctl"><button class="go" id="bStart"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2.8L21 12 6 21.2z"/></svg> Start joc</button><button id="bBots"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 1h2v3.5h-2z"/><path fill-rule="evenodd" d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm3.5 4a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zm7 0a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM8 15v1.8h8V15z"/><path d="M7 20h3v3H7zm7 0h3v3h-3z"/></svg> +10 boți (probă)</button></div>
     <div class="err" id="netB"></div></div></div></div>
   <div id="rules" hidden><div class="ru"><p class="kick">Cum se joacă · citiți cu atenție</p><h2>Voi construiți <span>Câmpulungul din 2050</span></h2>
     <div class="rbar"><i id="rBar"></i></div>
     <div class="rg">
-      <div style="animation-delay:.2s"><b>👥 1. Fiecare e într-o echipă</b><p>Vezi echipa ta sus pe telefon. Fiecare echipă vrea altceva:</p><div class="tm" id="rTeams"></div></div>
-      <div style="animation-delay:2.5s"><b>🗳️ 2. Votați pe telefon</b><p>Pe proiector apare o întrebare cu <em>3 variante</em>. Apeși pe una pe telefon. Ai <em>15 secunde</em>. Varianta cu cele mai multe voturi se construiește în oraș.</p></div>
-      <div style="animation-delay:5s"><b>🏆 3. Câștigați puncte</b><p>Echipa ta ia <em>100 p</em> dacă clasa alege varianta bună pentru voi (are <em>⭐</em> pe telefon), 50 p dacă e la mijloc și 0 dacă e cea mai rea. Convingeți-vă colegii!</p></div>
-      <div style="animation-delay:7.5s"><b>⚡ 4. Jokerul</b><p>O singură dată pe joc poți apăsa <em>Joker</em>: votul tău contează dublu. Păstrează-l pentru o decizie importantă.</p></div>
-      <div style="animation-delay:10s"><b>📊 5. Orașul se schimbă</b><p>Jos vezi <em>bani, drumul la școală, poluarea și fericirea</em>. După fiecare decizie vedeți pe hartă ce s-a construit și cum funcționează.</p></div>
-      <div style="animation-delay:12.5s"><b>⚠️ 6. Apoi vin crizele</b><p>3 construcții, ora de vârf, apoi 3 crize: ninsoare, benzină scumpă, festival. La final câștigă echipa cu cele mai multe puncte.</p></div>
+      <div style="animation-delay:.2s"><b><span class="tile"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5" r="2.6"/><circle cx="16.5" cy="6" r="2.3"/><path d="M4.8 9h6.4A1.6 1.6 0 0 1 12.8 10.6V16h-2v6.5H5.2V16h-2v-5.4A1.6 1.6 0 0 1 4.8 9zm9.7 1.2h4.5a1.6 1.6 0 0 1 1.6 1.6V16h-1.8v6h-4.2v-6h-1.1v-5.4a1.6 1.6 0 0 1 1-.4z"/></svg></span>1. Fiecare e într-o echipă</b><p>Vezi echipa ta sus pe telefon. Fiecare echipă vrea altceva:</p><div class="tm" id="rTeams"></div></div>
+      <div style="animation-delay:2.5s"><b><span class="tile"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v14h10V4zm5 15.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/></svg></span>2. Votați pe telefon</b><p>Pe proiector apare o întrebare cu <em>3 variante</em>. Apeși pe una pe telefon. Ai <em>15 secunde</em>. Varianta cu cele mai multe voturi se construiește în oraș.</p></div>
+      <div style="animation-delay:5s"><b><span class="tile"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M6 2h12v2h3.5v2.5a5 5 0 0 1-4.3 5 6 6 0 0 1-3.9 3.3V17h3.2v2.5H7.5V17h3.2v-2.2a6 6 0 0 1-3.9-3.3 5 5 0 0 1-4.3-5V4H6zM4.6 6v.5a2.6 2.6 0 0 0 1.5 2.3A8 8 0 0 1 6 6zm13.4 0v.8l-.1 2a2.6 2.6 0 0 0 1.5-2.3V6z"/><path d="M5.5 20.5h13V22h-13z"/></svg></span>3. Câștigați puncte</b><p>Echipa ta ia <em>100 p</em> dacă clasa alege varianta bună pentru voi (are <em><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/></svg> bun pentru voi</em> pe telefon), 50 p dacă e la mijloc și 0 dacă e cea mai rea. Convingeți-vă colegii!</p></div>
+      <div style="animation-delay:7.5s"><b><span class="tile"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 1.5L3.5 14h7l-1.5 8.5 10-12.5h-7z"/></svg></span>4. Jokerul</b><p>O singură dată pe joc poți apăsa <em>Joker</em>: votul tău contează dublu. Păstrează-l pentru o decizie importantă.</p></div>
+      <div style="animation-delay:10s"><b><span class="tile"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l10 5.2-10 5.2L2 7.2z"/><path d="M4.4 11.1L12 15l7.6-3.9L22 12.3l-10 5.2-10-5.2z" opacity=".75"/><path d="M4.4 15.6L12 19.5l7.6-3.9 2.4 1.2-10 5.2-10-5.2z" opacity=".5"/></svg></span>5. Orașul se schimbă</b><p>Jos vezi <em>bani, drumul la școală, poluarea și fericirea</em>. După fiecare decizie vedeți pe hartă ce s-a construit și cum funcționează.</p></div>
+      <div style="animation-delay:12.5s"><b><span class="tile" style="background:var(--red)"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 1.8l11 19.4H1zM10.8 8.5v6.8h2.4V8.5zm0 8.6v2.4h2.4v-2.4z"/></svg></span>6. Apoi vin crizele</b><p>3 construcții, ora de vârf, apoi 3 crize: ninsoare, benzină scumpă, festival. La final câștigă echipa cu cele mai multe puncte.</p></div>
     </div>
-    <div class="ctl"><button class="go" id="bRules">Am înțeles, începem ▶</button></div></div></div>
-  <div id="final" hidden><canvas id="conf"></canvas><div class="fin"><p class="kick">Așa arată Câmpulungul vostru în 2050</p><h2>Câștigă: <span id="winT"></span></h2><p class="stars" id="starsB"></p><div class="rk" id="rankB"></div><div class="ctl" style="margin-top:18px"><button id="bAgain">↺ Joc nou</button></div></div></div>
+    <div class="ctl"><button class="go" id="bRules">Am înțeles, începem <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2.8L21 12 6 21.2z"/></svg></button></div></div></div>
+  <div id="final" hidden><canvas id="conf"></canvas><div class="fin"><p class="kick">Așa arată Câmpulungul vostru în 2050</p><h2>Câștigă: <span id="winT"></span></h2><p class="stars" id="starsB"></p><div class="rk" id="rankB"></div><div class="ctl" style="margin-top:18px"><button id="bAgain"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 13.5A7.8 7.8 0 1 1 17 6.2"/><path d="M17.6 2.2l-.4 4.3-4.3-.4"/></g><circle cx="12" cy="12" r="2.4"/></svg> Joc nou</button></div></div></div>
 </div>
 <div id="fade"></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
+/* =================== pictograms (transit-sign style, 24×24, single colour) =================== */
+const ICONS={
+  tram:'<path fill-rule="evenodd" d="M11.2 1h1.6v4h-1.6zM8 4h8v1.6H8zM5.5 6h13A1.5 1.5 0 0 1 20 7.5V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7.5A1.5 1.5 0 0 1 5.5 6zM6 8.3v4.4h5V8.3zm7 0v4.4h5V8.3zM6.5 15a1.2 1.2 0 1 0 0 .01zm11 0a1.2 1.2 0 1 0 0 .01z"/><path d="M6.5 19.5h3L8.5 22h-3zm8 0h3l1 2.5h-3z"/>',
+  bus:'<path fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2zm0 3v5.5h14V6zm1.8 8a1.3 1.3 0 1 0 0 .01zm10.4 0a1.3 1.3 0 1 0 0 .01z"/><path d="M5.5 18.5h3V21a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1zm10 0h3V21a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1z"/>',
+  bike:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="5.5" cy="16" r="4"/><circle cx="18.5" cy="16" r="4"/><path d="M5.5 16l4-7h7l2 7M9.5 9l3.5 7h-7.5M14 5.5h3l-.5 3.5"/></g>',
+  gondola:'<path d="M1 5.6l22-3.2.3 1.6-22 3.2z"/><path d="M11.2 4.6h1.6v4.2h-1.6z"/><path fill-rule="evenodd" d="M6.5 8.5h11A1.5 1.5 0 0 1 19 10v8.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18.5V10a1.5 1.5 0 0 1 1.5-1.5zM7 10.8v4.4h10v-4.4z"/>',
+  road:'<path fill-rule="evenodd" d="M8.4 2h7.2L22 22H2zm2.8 2.5v3.2h1.6V4.5zm-.3 5.6v3.8h2.2v-3.8zm-.4 6.3v4.1h3v-4.1z"/>',
+  tree:'<path d="M12 1.5l6.5 9H15l5 7H4l5-7H5.5z"/><path d="M10.8 17.5h2.4V22h-2.4z"/>',
+  ring:'<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 13.5A7.8 7.8 0 1 1 17 6.2"/><path d="M17.6 2.2l-.4 4.3-4.3-.4"/></g><circle cx="12" cy="12" r="2.4"/>',
+  train:'<path fill-rule="evenodd" d="M7 1.5h10A3 3 0 0 1 20 4.5V15a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V4.5a3 3 0 0 1 3-3zM6.3 4.8v5h11.4v-5zM8 13a1.5 1.5 0 1 0 0 .01zm8 0a1.5 1.5 0 1 0 0 .01z"/><path d="M7.4 18.5h2.3L8 22.5H5.7zm6.9 0h2.3l1.7 4h-2.3z"/>',
+  truck:'<path d="M1.5 4.5h12.5v11H1.5zM15.3 8.3h3.9l3.3 4.4v2.8h-7.2z"/><circle cx="6" cy="18" r="2.4"/><circle cx="17.5" cy="18" r="2.4"/>',
+  plow:'<path d="M1 6h10.5v9.5H1zM12.7 9h3.4l2.9 3.8v2.7h-6.3z"/><circle cx="5" cy="18" r="2.3"/><circle cx="15" cy="18" r="2.3"/><path d="M20.2 9.5l2.8-1v12.5l-2.8-1z"/>',
+  house:'<path fill-rule="evenodd" d="M12 2.5l9.5 8.3h-2.7V21H5.2V10.8H2.5zM10 14v7h4v-7z"/>',
+  ticket:'<path fill-rule="evenodd" d="M2 6h20v4a2 2 0 0 0 0 4v4H2v-4a2 2 0 0 0 0-4zm13 2v1.6h1.6V8zm0 3.2v1.6h1.6v-1.6zm0 3.2V16h1.6v-1.6z"/>',
+  fuel:'<path fill-rule="evenodd" d="M4 3h10v18H4zm2 2.2v4.6h6V5.2z"/><path d="M2.5 19.5h13V22h-13z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M14 8h2.5l2.5 2.5V17a1.5 1.5 0 0 1-3 0v-4h-2"/>',
+  none:'<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2.4a7.6 7.6 0 1 0 0 15.2 7.6 7.6 0 0 0 0-15.2zM6.8 10.8h10.4v2.4H6.8z"/>',
+  parking:'<path fill-rule="evenodd" d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm4.5 3.5V19h3v-4.5h2.2a4.5 4.5 0 0 0 0-9zm3 2.6h2a1.9 1.9 0 0 1 0 3.8h-2z"/>',
+  hall:'<path d="M12 1.5l10.5 5.2V9h-21V6.7z"/><path d="M3.5 10h2.6v8H3.5zm5 0h2.6v8H8.5zm4.4 0h2.6v8h-2.6zm5 0h2.6v8h-2.6zM1.5 19h21v3h-21z"/>',
+  leaf:'<path d="M21 2.5C10 2.5 4 7.4 4 14.6c0 2 .5 3.8 1.2 5.2 1.5-4.4 4.5-7.6 9-9.6-3.6 2.6-6.1 5.7-7.4 9.4 1.3.5 2.7.8 4.2.8 7.3 0 10-6.6 10-17.9z"/>',
+  person:'<circle cx="12" cy="4.6" r="2.8"/><path d="M8.6 8.6h6.8a1.6 1.6 0 0 1 1.6 1.6V16h-2.2v6.5H9.2V16H7v-5.8a1.6 1.6 0 0 1 1.6-1.6z"/>',
+  money:'<path fill-rule="evenodd" d="M1.5 5.5h21v13h-21zm2.5 2.5v8h16V8zm8 1a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/>',
+  clock:'<path fill-rule="evenodd" d="M12 1.8a10.2 10.2 0 1 1 0 20.4 10.2 10.2 0 0 1 0-20.4zm0 2.4a7.8 7.8 0 1 0 0 15.6 7.8 7.8 0 0 0 0-15.6zm-1.2 2.6h2.4v4.7l3.4 2.1-1.2 2-4.6-2.8z"/>',
+  smoke:'<path d="M2 22V12l5.5 3v-3l5.5 3v-3l3 1.6V4h3.5v18z"/><circle cx="17.5" cy="2.8" r="1.6"/><circle cx="20.6" cy="1.9" r="1.2"/>',
+  smile:'<path fill-rule="evenodd" d="M12 1.8a10.2 10.2 0 1 1 0 20.4 10.2 10.2 0 0 1 0-20.4zm0 2.4a7.8 7.8 0 1 0 0 15.6 7.8 7.8 0 0 0 0-15.6zM8.6 8a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6.8 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM7 13.5h2.3a2.8 2.8 0 0 0 5.4 0H17a5 5 0 0 1-10 0z"/>',
+  bolt:'<path d="M13.5 1.5L3.5 14h7l-1.5 8.5 10-12.5h-7z"/>',
+  trophy:'<path fill-rule="evenodd" d="M6 2h12v2h3.5v2.5a5 5 0 0 1-4.3 5 6 6 0 0 1-3.9 3.3V17h3.2v2.5H7.5V17h3.2v-2.2a6 6 0 0 1-3.9-3.3 5 5 0 0 1-4.3-5V4H6zM4.6 6v.5a2.6 2.6 0 0 0 1.5 2.3A8 8 0 0 1 6 6zm13.4 0v.8l-.1 2a2.6 2.6 0 0 0 1.5-2.3V6z"/><path d="M5.5 20.5h13V22h-13z"/>',
+  warn:'<path fill-rule="evenodd" d="M12 1.8l11 19.4H1zM10.8 8.5v6.8h2.4V8.5zm0 8.6v2.4h2.4v-2.4z"/>',
+  phone:'<path fill-rule="evenodd" d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 3v14h10V4zm5 15.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/>',
+  sound:'<path d="M2.5 8.5h4L12 4v16l-5.5-4.5h-4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  mute:'<path d="M2.5 8.5h4L12 4v16l-5.5-4.5h-4z"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M15.5 9l6 6M21.5 9l-6 6"/>',
+  pause:'<path d="M5.5 3h4.5v18H5.5zM14 3h4.5v18H14z"/>',
+  play:'<path d="M6 2.8L21 12 6 21.2z"/>',
+  next:'<path d="M3 3.5l12 8.5-12 8.5zM16.5 3.5H20v17h-3.5z"/>',
+  prev:'<path d="M21 3.5L9 12l12 8.5zM4 3.5h3.5v17H4z"/>',
+  star:'<path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/>',
+  check:'<path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M4 12.5l5 5L20 6.5"/>',
+  robot:'<path d="M11 1h2v3.5h-2z"/><path fill-rule="evenodd" d="M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm3.5 4a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zm7 0a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM8 15v1.8h8V15z"/><path d="M7 20h3v3H7zm7 0h3v3h-3z"/>',
+  people:'<circle cx="8" cy="5" r="2.6"/><circle cx="16.5" cy="6" r="2.3"/><path d="M4.8 9h6.4A1.6 1.6 0 0 1 12.8 10.6V16h-2v6.5H5.2V16h-2v-5.4A1.6 1.6 0 0 1 4.8 9zm9.7 1.2h4.5a1.6 1.6 0 0 1 1.6 1.6V16h-1.8v6h-4.2v-6h-1.1v-5.4a1.6 1.6 0 0 1 1-.4z"/>',
+  snow:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3 10.5l3.8-.5-1.3-3.6M21 13.5l-3.8.5 1.3 3.6M3 13.5l3.8.5-1.3 3.6M21 10.5l-3.8-.5 1.3-3.6"/></g>',
+  music:'<path d="M9 3.5L21 1v15a3.3 3.3 0 1 1-2.4-3.2V5.3L11.4 6.8V18.5A3.3 3.3 0 1 1 9 15.3z"/>',
+  arrowL:'<path d="M10.5 3.5L2 12l8.5 8.5 1.8-1.8-5.4-5.4H22v-2.6H6.9l5.4-5.4z"/>',
+  arrowR:'<path d="M13.5 3.5L22 12l-8.5 8.5-1.8-1.8 5.4-5.4H2v-2.6h15.1l-5.4-5.4z"/>',
+  arrowU:'<path d="M3.5 10.5L12 2l8.5 8.5-1.8 1.8-5.4-5.4V22h-2.6V6.9l-5.4 5.4z"/>',
+  chevL:'<path d="M15.5 2.5L6 12l9.5 9.5 2.2-2.2L10.4 12l7.3-7.3z"/>',
+  chevR:'<path d="M8.5 2.5L18 12l-9.5 9.5-2.2-2.2 7.3-7.3-7.3-7.3z"/>',
+  chevD:'<path d="M2.5 8.5L12 18l9.5-9.5-2.2-2.2-7.3 7.3-7.3-7.3z"/>',
+  menu:'<path d="M2.5 4.5h19v3h-19zm0 6h19v3h-19zm0 6h19v3h-19z"/>',
+  close:'<path d="M4.4 2.3L12 9.9l7.6-7.6 2.1 2.1-7.6 7.6 7.6 7.6-2.1 2.1-7.6-7.6-7.6 7.6-2.1-2.1 7.6-7.6-7.6-7.6z"/>',
+  eye:'<path fill-rule="evenodd" d="M12 4.5c5.5 0 9.4 4.2 11 7.5-1.6 3.3-5.5 7.5-11 7.5S2.6 15.3 1 12c1.6-3.3 5.5-7.5 11-7.5zm0 3a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 2.4a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2z"/>',
+  camera:'<path d="M1.5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-14z"/><path d="M18 10.3l4.5-2.8v9L18 13.7z"/>',
+  layers:'<path d="M12 2l10 5.2-10 5.2L2 7.2z"/><path d="M4.4 11.1L12 15l7.6-3.9L22 12.3l-10 5.2-10-5.2z" opacity=".75"/><path d="M4.4 15.6L12 19.5l7.6-3.9 2.4 1.2-10 5.2-10-5.2z" opacity=".5"/>',
+  info:'<path fill-rule="evenodd" d="M12 1.8a10.2 10.2 0 1 1 0 20.4 10.2 10.2 0 0 1 0-20.4zM10.8 10v7.5h2.4V10zm1.2-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>',
+  plus:'<path d="M10.7 3h2.6v7.7H21v2.6h-7.7V21h-2.6v-7.7H3v-2.6h7.7z"/>',
+  vote:'<path fill-rule="evenodd" d="M3 10h18v11H3zm6.5 4v1.8h5V14z"/><path d="M7 3.5l5.5-2 4 10.5h-3L11 5.8 9.3 6.4l2 5.6h-2.6z"/>'
+};
+function icon(n,cls){const p=ICONS[n];return p?`<svg class="ico${cls?' '+cls:''}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${p}</svg>`:''}
+
 "use strict";
 const $=id=>document.getElementById(id);
 const mobile=innerWidth<761||matchMedia('(pointer:coarse)').matches;
@@ -222,43 +296,43 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 /* =================== game data =================== */
-const IND=[{k:'bani',n:'Bani în buget',ic:'💰',u:' mil.',good:1},{k:'timp',n:'Drum la școală',ic:'⏱️',u:' min',good:-1},{k:'pol',n:'Poluare',ic:'🏭',u:'%',good:-1},{k:'fer',n:'Fericire',ic:'😊',u:'%',good:1}];
+const IND=[{k:'bani',n:'Bani în buget',ic:'money',u:' mil.',good:1},{k:'timp',n:'Drum la școală',ic:'clock',u:' min',good:-1},{k:'pol',n:'Poluare',ic:'smoke',u:'%',good:-1},{k:'fer',n:'Fericire',ic:'smile',u:'%',good:1}];
 const START={bani:100,timp:25,pol:55,fer:50};
 const TEAMS=[
-  {k:'pri',n:'Primăria',ic:'🏛️',c:'#f2b134',goal:'Bani în buget și oameni mulțumiți (vreți să fiți realeși).'},
-  {k:'tra',n:'Transportatorii',ic:'🚌',c:'#4fb8ff',goal:'Cât mai mult transport public și drumuri rapide.'},
-  {k:'eco',n:'Ecologiștii',ic:'🌿',c:'#5fd38a',goal:'Aer curat: poluare cât mai mică.'},
-  {k:'cet',n:'Cetățenii',ic:'🙋',c:'#ff7a9a',goal:'Să ajungi repede la școală și să fii fericit.'}];
+  {k:'pri',n:'Primăria',ic:'hall',c:'#e07b00',goal:'Bani în buget și oameni mulțumiți (vreți să fiți realeși).'},
+  {k:'tra',n:'Transportatorii',ic:'bus',c:'#0a57b0',goal:'Cât mai mult transport public și drumuri rapide.'},
+  {k:'eco',n:'Ecologiștii',ic:'leaf',c:'#00964b',goal:'Aer curat: poluare cât mai mică.'},
+  {k:'cet',n:'Cetățenii',ic:'person',c:'#c8175d',goal:'Să ajungi repede la școală și să fii fericit.'}];
 // e = [bani, timp, pol, fer]; tp = public-transport points; how = what the projector explains after the vote
 const ROUNDS=[
   {kind:'build',k:'centru',kick:'Decizia 1 din 3 · Centrul',q:'Ce construim prin centru?',s:'Dimineața, bulevardul e blocat de mașini.',opts:[
-    {k:'tram',ic:'🚋',t:'Tramvai',d:'Șine de la gară până la Mănăstire',e:[-40,-6,-15,10],tp:3,how:'Un tramvai duce cam 200 de oameni, adică vreo 150 de mașini mai puțin pe bulevard. Merge pe curent, deci nu scoate fum în oraș.'},
-    {k:'ebus',ic:'🚌',t:'Autobuze electrice',d:'Linii noi și stații de încărcare',e:[-25,-4,-12,6],tp:2,how:'Autobuzele se încarcă în stații și duc cam 80 de oameni. Nu fac fum și nici zgomot, dar stau și ele în trafic.'},
-    {k:'bike',ic:'🚲',t:'Piste de biciclete',d:'Benzi verzi pe străzile mari',e:[-8,-2,-8,4],tp:1,how:'Pistele separate de mașini fac bicicleta sigură. E ieftin și sănătos, dar iarna și pe ploaie merg mult mai puțini.'}]},
+    {k:'tram',ic:'tram',t:'Tramvai',d:'Șine de la gară până la Mănăstire',e:[-40,-6,-15,10],tp:3,how:'Un tramvai duce cam 200 de oameni, adică vreo 150 de mașini mai puțin pe bulevard. Merge pe curent, deci nu scoate fum în oraș.'},
+    {k:'ebus',ic:'bus',t:'Autobuze electrice',d:'Linii noi și stații de încărcare',e:[-25,-4,-12,6],tp:2,how:'Autobuzele se încarcă în stații și duc cam 80 de oameni. Nu fac fum și nici zgomot, dar stau și ele în trafic.'},
+    {k:'bike',ic:'bike',t:'Piste de biciclete',d:'Benzi verzi pe străzile mari',e:[-8,-2,-8,4],tp:1,how:'Pistele separate de mașini fac bicicleta sigură. E ieftin și sănătos, dar iarna și pe ploaie merg mult mai puțini.'}]},
   {kind:'build',k:'matau',kick:'Decizia 2 din 3 · Mățău',q:'Cum urcăm pe Mățău?',s:'Toată lumea vrea sus, dar drumul e îngust.',opts:[
-    {k:'gondola',ic:'🚡',t:'Telegondolă',d:'Cabine din oraș până pe vârf',e:[-30,-3,-4,14],tp:2,how:'Cabinele merg pe un cablu, pe deasupra pădurii. N-au nevoie de drum, urcă panta direct și nu poluează. Turiștii plătesc bilet.'},
-    {k:'road',ic:'🛣️',t:'Drum nou',d:'Serpentine asfaltate pentru mașini',e:[-20,-2,6,4],tp:0,how:'Serpentinele urcă panta încet, în zig-zag. Sus ajung mai multe mașini, deci mai mult trafic și fum chiar în pădure.'},
-    {k:'nature',ic:'🌲',t:'Lăsăm pădurea',d:'Doar poteci, urci pe jos',e:[0,1,-3,2],tp:0,how:'Nu construim nimic: pădurea rămâne, se urcă pe poteci. Nu costă nimic, dar sus ajung mult mai puțini oameni.'}]},
+    {k:'gondola',ic:'gondola',t:'Telegondolă',d:'Cabine din oraș până pe vârf',e:[-30,-3,-4,14],tp:2,how:'Cabinele merg pe un cablu, pe deasupra pădurii. N-au nevoie de drum, urcă panta direct și nu poluează. Turiștii plătesc bilet.'},
+    {k:'road',ic:'road',t:'Drum nou',d:'Serpentine asfaltate pentru mașini',e:[-20,-2,6,4],tp:0,how:'Serpentinele urcă panta încet, în zig-zag. Sus ajung mai multe mașini, deci mai mult trafic și fum chiar în pădure.'},
+    {k:'nature',ic:'tree',t:'Lăsăm pădurea',d:'Doar poteci, urci pe jos',e:[0,1,-3,2],tp:0,how:'Nu construim nimic: pădurea rămâne, se urcă pe poteci. Nu costă nimic, dar sus ajung mult mai puțini oameni.'}]},
   {kind:'build',k:'tir',kick:'Decizia 3 din 3 · Marfa',q:'Ce facem cu TIR-urile?',s:'Camioanele grele trec chiar prin centru.',opts:[
-    {k:'ring',ic:'🔄',t:'Centură ocolitoare',d:'Un drum nou pe lângă oraș',e:[-35,-5,-10,8],tp:0,how:'Centura ocolește orașul: TIR-urile nu mai intră în centru. Mai puțin zgomot și aer mai curat lângă școli.'},
-    {k:'freight',ic:'🚆',t:'Gară de marfă',d:'Marfa trece din TIR pe tren',e:[-25,-3,-12,5],tp:2,how:'Containerele se mută din camion pe tren. Un singur tren de marfă înlocuiește cam 40 de TIR-uri și poluează mult mai puțin.'},
-    {k:'center',ic:'🚛',t:'Le lăsăm prin centru',d:'Gratis, dar... aglomerat',e:[0,6,12,-10],tp:0,how:'Nu costă nimic, dar camioanele blochează bulevardul și scot fum chiar pe lângă școli și case.'}]},
+    {k:'ring',ic:'ring',t:'Centură ocolitoare',d:'Un drum nou pe lângă oraș',e:[-35,-5,-10,8],tp:0,how:'Centura ocolește orașul: TIR-urile nu mai intră în centru. Mai puțin zgomot și aer mai curat lângă școli.'},
+    {k:'freight',ic:'train',t:'Gară de marfă',d:'Marfa trece din TIR pe tren',e:[-25,-3,-12,5],tp:2,how:'Containerele se mută din camion pe tren. Un singur tren de marfă înlocuiește cam 40 de TIR-uri și poluează mult mai puțin.'},
+    {k:'center',ic:'truck',t:'Le lăsăm prin centru',d:'Gratis, dar... aglomerat',e:[0,6,12,-10],tp:0,how:'Nu costă nimic, dar camioanele blochează bulevardul și scot fum chiar pe lângă școli și case.'}]},
   {kind:'sim',k:'rush',kick:'Ora de vârf',q:'E 7:30 dimineața',s:'Tot orașul pleacă la școală și la muncă.'},
   {kind:'crisis',k:'snow',kick:'Criză 1 din 3',q:'Ninsoare! Drumul spre Pitești e blocat.',s:'Decideți repede.',opts:[
-    {k:'plow',ic:'🚜',t:'Plugurile, toată noaptea',d:'Costă, dar drumul se deschide',e:[-15,1,2,5],tp:0,how:'Plugurile curăță toată noaptea. Dimineața se circulă, dar orașul plătește motorina și oamenii.'},
-    {k:'public',ic:'🚋',t:'Toți cu transportul public',d:'Merge doar dacă avem tramvai sau autobuze',e:c=>(c.centru==='tram'||c.centru==='ebus')?[-5,0,-4,8]:[-5,5,0,-8],tp:1,how:c=>(c.centru==='tram'||c.centru==='ebus')?'Tramvaiul și autobuzele merg și pe zăpadă: lumea lasă mașina acasă și ajunge la timp.':'N-avem tramvai sau autobuze noi, așa că transportul public nu face față. Haos în stații!'},
-    {k:'home',ic:'🏠',t:'Închidem școlile o zi',d:'Elevii sunt încântați. Restul, mai puțin.',e:[-5,2,-2,8],tp:0,how:'Elevii stau acasă și străzile sunt mai goale. Părinții tot trebuie să ajungă la muncă.'}]},
+    {k:'plow',ic:'plow',t:'Plugurile, toată noaptea',d:'Costă, dar drumul se deschide',e:[-15,1,2,5],tp:0,how:'Plugurile curăță toată noaptea. Dimineața se circulă, dar orașul plătește motorina și oamenii.'},
+    {k:'public',ic:'tram',t:'Toți cu transportul public',d:'Merge doar dacă avem tramvai sau autobuze',e:c=>(c.centru==='tram'||c.centru==='ebus')?[-5,0,-4,8]:[-5,5,0,-8],tp:1,how:c=>(c.centru==='tram'||c.centru==='ebus')?'Tramvaiul și autobuzele merg și pe zăpadă: lumea lasă mașina acasă și ajunge la timp.':'N-avem tramvai sau autobuze noi, așa că transportul public nu face față. Haos în stații!'},
+    {k:'home',ic:'house',t:'Închidem școlile o zi',d:'Elevii sunt încântați. Restul, mai puțin.',e:[-5,2,-2,8],tp:0,how:'Elevii stau acasă și străzile sunt mai goale. Părinții tot trebuie să ajungă la muncă.'}]},
   {kind:'crisis',k:'fuel',kick:'Criză 2 din 3',q:'Benzina s-a scumpit cu 50%!',s:'Oamenii sunt nervoși. Ce face orașul?',opts:[
-    {k:'free',ic:'🎟️',t:'Transport gratuit o lună',d:'Scump pentru buget, bun pentru aer',e:[-25,-2,-10,10],tp:2,how:'Cu biletul gratuit, mulți lasă mașina acasă. Bugetul plătește, aerul câștigă.'},
-    {k:'subs',ic:'⛽',t:'Primăria plătește din benzină',d:'Toată lumea merge tot cu mașina',e:[-30,0,8,4],tp:0,how:'Benzina ieftinită din banii orașului: toată lumea rămâne la mașină, așa că poluarea crește.'},
-    {k:'none',ic:'🤷',t:'Nu facem nimic',d:'Fără cheltuieli, dar lumea se supără',e:[0,2,-4,-10],tp:0,how:'Oamenii se descurcă singuri: unii merg pe jos, alții se enervează în trafic.'}]},
+    {k:'free',ic:'ticket',t:'Transport gratuit o lună',d:'Scump pentru buget, bun pentru aer',e:[-25,-2,-10,10],tp:2,how:'Cu biletul gratuit, mulți lasă mașina acasă. Bugetul plătește, aerul câștigă.'},
+    {k:'subs',ic:'fuel',t:'Primăria plătește din benzină',d:'Toată lumea merge tot cu mașina',e:[-30,0,8,4],tp:0,how:'Benzina ieftinită din banii orașului: toată lumea rămâne la mașină, așa că poluarea crește.'},
+    {k:'none',ic:'none',t:'Nu facem nimic',d:'Fără cheltuieli, dar lumea se supără',e:[0,2,-4,-10],tp:0,how:'Oamenii se descurcă singuri: unii merg pe jos, alții se enervează în trafic.'}]},
   {kind:'crisis',k:'fest',kick:'Criză 3 din 3',q:'10.000 de turiști vin la festival!',s:'Zilele Câmpulungului: orașul se umple.',opts:[
-    {k:'shuttle',ic:'🚌',t:'Autobuze speciale de la gară',d:'Turiștii plătesc bilet',e:[5,-1,-2,6],tp:2,how:'Turiștii lasă mașina la gară și vin cu autobuzul. Centrul rămâne liber, iar orașul câștigă din bilete.'},
-    {k:'parking',ic:'🅿️',t:'Parcări noi în centru',d:'Toți vin cu mașina',e:[-10,4,8,2],tp:0,how:'Parcările umplu centrul de mașini: vin turiștii, dar vin și ambuteiajele.'},
-    {k:'gondfree',ic:'🚡',t:'Telegondola la ofertă',d:'Doar dacă avem telegondolă',e:c=>c.matau==='gondola'?[20,0,-2,10]:[0,3,2,-6],tp:1,how:c=>c.matau==='gondola'?'Turiștii urcă pe Mățău cu telegondola: bani în plus pentru oraș și nicio mașină în plus.':'N-avem telegondolă... turiștii sunt dezamăgiți și se urcă în mașini.'}]}];
+    {k:'shuttle',ic:'bus',t:'Autobuze speciale de la gară',d:'Turiștii plătesc bilet',e:[5,-1,-2,6],tp:2,how:'Turiștii lasă mașina la gară și vin cu autobuzul. Centrul rămâne liber, iar orașul câștigă din bilete.'},
+    {k:'parking',ic:'parking',t:'Parcări noi în centru',d:'Toți vin cu mașina',e:[-10,4,8,2],tp:0,how:'Parcările umplu centrul de mașini: vin turiștii, dar vin și ambuteiajele.'},
+    {k:'gondfree',ic:'gondola',t:'Telegondola la ofertă',d:'Doar dacă avem telegondolă',e:c=>c.matau==='gondola'?[20,0,-2,10]:[0,3,2,-6],tp:1,how:c=>c.matau==='gondola'?'Turiștii urcă pe Mățău cu telegondola: bani în plus pentru oraș și nicio mașină în plus.':'N-avem telegondolă... turiștii sunt dezamăgiți și se urcă în mașini.'}]}];
 const optEffect=(o,ch)=>typeof o.e==='function'?o.e(ch):o.e;
 const optHow=(o,ch)=>typeof o.how==='function'?o.how(ch):o.how;
-// how much a team likes an option (used for round points and for the ⭐ hint on phones)
+// how much a team likes an option (used for round points and for the star hint on phones)
 function util(tk,o,ch){const e=optEffect(o,ch),t=o.tp||0;
   return tk==='pri'?e[3]*2+e[0]*.5:tk==='tra'?t*10-e[1]*2:tk==='eco'?-e[2]:e[3]*1.5-e[1]*2}
 function bestFor(tk,R,ch){const u=R.opts.map(o=>util(tk,o,ch));return u.indexOf(Math.max(...u))}
@@ -287,7 +361,7 @@ function phoneMain(room,b){
   let id=store.get('cpl_id');if(!id){id=Math.random().toString(36).slice(2,10);store.set('cpl_id',id)}
   let S=null,deadline=0,myVote={},myJoker={},lastKey='',net,lastPh='';
   const body=$('pBody'),pill=$('pNet');
-  function status(s){pill.className='pill '+(s==='ok'?'ok':s==='bad'?'bad':'');pill.textContent=s==='ok'?'● conectat':s==='bad'?'● fără net':'● reconectare'}
+  function status(s){pill.className='pill '+(s==='ok'?'ok':s==='bad'?'bad':'');pill.textContent=s==='ok'?'conectat':s==='bad'?'fără net':'reconectare'}
   net=makeNet(room,b,'h',m=>{if(!m||m.room!==room)return;S=m;deadline=performance.now()+(m.left||0)*1000;render()},status);
   function sendJoin(){if(!S||!S.pl||S.pl[id]===undefined)net.pub('p',{t:'j',id})}
   sendJoin();setInterval(sendJoin,2500);
@@ -297,41 +371,41 @@ function phoneMain(room,b){
   setInterval(()=>sendVote(false),1500);
   const team=()=>S&&S.pl&&S.pl[id]!==undefined?TEAMS[S.pl[id]]:null;
   const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
-  function fxChips(o){const e=optEffect(o,S.ch||{});return IND.map((d,i)=>{const v=e[i];if(!v)return '';const good=(v>0)===(d.good>0);return `<em class="${good?'g':'b'}">${d.ic} ${v>0?'↑':'↓'}</em>`}).join('')}
+  function fxChips(o){const e=optEffect(o,S.ch||{});return IND.map((d,i)=>{const v=e[i];if(!v)return '';const good=(v>0)===(d.good>0);return `<em class="${good?'g':'b'}">${icon(d.ic)}${v>0?'▲':'▼'}</em>`}).join('')}
   function render(){const T=team();
-    if(T){$('pBadge').textContent=T.ic;$('ph').style.setProperty('--tc',T.c);$('pTeam').textContent=T.n;
+    if(T){$('pBadge').innerHTML=icon(T.ic);$('ph').style.setProperty('--tc',T.c);$('pTeam').textContent=T.n;
       const ti=TEAMS.indexOf(T);$('pGoal').textContent=S.sc?S.sc[ti]+' puncte':T.goal}
     if(S.ph!==lastPh){if(S.ph==='vote')buzz([30,40,30]);lastPh=S.ph}
     const key=S.ph+':'+S.r+':'+(S.res?S.res.win:'')+':'+(T?T.k:'')+':'+(jokerUsed()?1:0);
     if(key!==lastKey){lastKey=key;build(T)}
     const bar=$('pTime');if(bar){const tot=S.dur||1,left=Math.max(0,(deadline-performance.now())/1000);bar.style.width=(left/tot*100)+'%';const tt=$('pTT');if(tt)tt.textContent=Math.ceil(left)}
-    const ok=$('pOk');if(ok&&S.ph==='vote'){const v=myVote[S.r];ok.textContent=v===undefined?'Apasă pe o variantă.':(S.vt&&S.vt[id]===v?'✓ Vot primit. Îl poți schimba până expiră timpul.':'Se trimite votul…')}
-    const jb=$('pJk');if(jb&&S.ph==='vote'){const on=!!myJoker[S.r];jb.classList.toggle('on',on);jb.innerHTML=on?'⚡ Joker activ: votul tău contează dublu':'⚡ Folosește jokerul (vot dublu, o dată pe joc)'}}
+    const ok=$('pOk');if(ok&&S.ph==='vote'){const v=myVote[S.r];ok.textContent=v===undefined?'Apasă pe o variantă.':(S.vt&&S.vt[id]===v?'Vot primit. Îl poți schimba până expiră timpul.':'Se trimite votul…')}
+    const jb=$('pJk');if(jb&&S.ph==='vote'){const on=!!myJoker[S.r];jb.classList.toggle('on',on);jb.innerHTML=icon('bolt')+(on?' Joker activ: votul tău contează dublu':' Folosește jokerul (vot dublu, o dată pe joc)')}}
   function build(T){
     if(!T){body.innerHTML=`<p class="kick">Câmpulung 2050</p><h2 class="ph-q">Intri în joc…</h2><p class="ph-sub">Te punem într-o echipă.</p>`;return}
     const ti=TEAMS.indexOf(T);
-    const goal=`<div class="note goal"><b>${esc(T.ic+' Echipa ta: '+T.n)}</b><br>${esc(T.goal)}</div>`;
+    const goal=`<div class="note goal"><b><span class="tile" style="background:${T.c}">${icon(T.ic)}</span>${esc('Echipa ta: '+T.n)}</b><br>${esc(T.goal)}</div>`;
     if(S.ph==='rules'){body.innerHTML=`<p class="kick">Regulile jocului</p><h2 class="ph-q">Cum se joacă</h2>${goal}
-      <div class="note"><b>🗳️ Votezi aici</b><br>Când apare o întrebare, apeși pe una din cele 3 variante. Ai 15 secunde.</div>
-      <div class="note"><b>⭐ Varianta bună pentru echipa ta</b><br>Dacă clasa o alege, echipa ta ia 100 de puncte. Convinge-ți colegii!</div>
-      <div class="note"><b>⚡ Joker</b><br>O dată pe joc, votul tău contează dublu.</div><div class="look">Ascultă și privește proiectorul</div>`;return}
-    if(S.ph==='lobby'||S.ph==='intro'){body.innerHTML=`<p class="kick">Ești în joc</p><h2 class="ph-q">Așteaptă startul</h2>${goal}<div class="note">Primiți <b>puncte</b> când clasa alege varianta bună pentru echipa voastră. Varianta cu ⭐ e cea mai bună pentru voi.<br><br>⚡ Ai un <b>joker</b>: o dată pe joc, votul tău contează dublu.</div><div class="look">Privește proiectorul</div>`;return}
+      <div class="note"><b><span class="tile">${icon('phone')}</span>Votezi aici</b><br>Când apare o întrebare, apeși pe una din cele 3 variante. Ai 15 secunde.</div>
+      <div class="note"><b><span class="tile" style="background:var(--yel);color:#111">${icon('star')}</span>Varianta bună pentru echipa ta</b><br>Dacă clasa o alege, echipa ta ia 100 de puncte. Convinge-ți colegii!</div>
+      <div class="note"><b><span class="tile">${icon('bolt')}</span>Joker</b><br>O dată pe joc, votul tău contează dublu.</div><div class="look">${icon('arrowU')}Ascultă și privește proiectorul</div>`;return}
+    if(S.ph==='lobby'||S.ph==='intro'){body.innerHTML=`<p class="kick">Ești în joc</p><h2 class="ph-q">Așteaptă startul</h2>${goal}<div class="note">Primiți <b>puncte</b> când clasa alege varianta bună pentru echipa voastră. Varianta cu <i class="star" style="margin:0">${icon('star')} bun pentru voi</i> e cea mai bună pentru voi.<br><br>Ai un <b>joker</b>: o dată pe joc, votul tău contează dublu.</div><div class="look">${icon('arrowU')}Privește proiectorul</div>`;return}
     if(S.ph==='vote'){const R=ROUNDS[S.r],best=bestFor(T.k,R,S.ch||{});
       body.innerHTML=`<p class="kick">${esc(R.kick)}</p><h2 class="ph-q">${esc(R.q)}</h2><div class="tline"><div class="tbar"><i id="pTime"></i></div><b id="pTT"></b></div>`+
-        R.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="ic">${o.ic}</span><span class="tx"><b>${esc(o.t)}${i===best?' <i class="star">⭐ bun pentru voi</i>':''}</b><span>${esc(o.d)}</span><span class="fx">${fxChips(o)}</span></span></button>`).join('')+
-        (jokerUsed()?`<p class="ph-sub" style="font-size:.85rem">⚡ Ți-ai folosit deja jokerul.</p>`:`<button class="jk" id="pJk"></button>`)+`<p class="ph-sub" id="pOk"></p>`;
+        R.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="ic tile">${icon(o.ic)}</span><span class="tx"><b>${esc(o.t)}${i===best?` <i class="star">${icon('star')} bun pentru voi</i>`:''}</b><span>${esc(o.d)}</span><span class="fx">${fxChips(o)}</span></span></button>`).join('')+
+        (jokerUsed()?`<p class="ph-sub" style="font-size:.85rem">${icon('bolt')} Ți-ai folosit deja jokerul.</p>`:`<button class="jk" id="pJk"></button>`)+`<p class="ph-sub" id="pOk"></p>`;
       body.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{myVote[S.r]=+btn.dataset.i;body.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',b===btn));buzz(20);sendVote(true);render()});
       const jb=$('pJk');if(jb)jb.onclick=()=>{myJoker[S.r]=!myJoker[S.r];buzz(myJoker[S.r]?[20,30,60]:15);sendVote(true);render()};
       if(myVote[S.r]!==undefined){const s=body.querySelector(`.opt[data-i="${myVote[S.r]}"]`);if(s)s.classList.add('sel')}return}
     if(S.ph==='reveal'&&S.res){const R=ROUNDS[S.r],o=R.opts[S.res.win];const mine=myVote[S.r];const p=S.rp?S.rp[ti]:0;
-      body.innerHTML=`<p class="kick">${esc(R.kick)}</p><h2 class="ph-q">Clasa a ales:</h2><div class="note big1"><span>${o.ic}</span> <b>${esc(o.t)}</b></div>
-        <div class="pts ${p===100?'g':p===0?'b':''}">${p>0?'+':''}${p} p<small>${p===100?'Exact ce voia echipa ta! 🎉':p===50?'Nu e rău pentru echipa ta.':'Varianta asta nu vă ajută. 😬'}</small></div>
+      body.innerHTML=`<p class="kick">${esc(R.kick)}</p><h2 class="ph-q">Clasa a ales:</h2><div class="note big1"><span class="tile">${icon(o.ic)}</span> <b>${esc(o.t)}</b></div>
+        <div class="pts ${p===100?'g':p===0?'b':''}">${p>0?'+':''}${p} p<small>${p===100?'Exact ce voia echipa ta!':p===50?'Nu e rău pentru echipa ta.':'Varianta asta nu vă ajută.'}</small></div>
         <div class="note"><b>Cum funcționează</b><br>${esc(optHow(o,S.ch||{}))}</div>
-        <p class="ph-sub">${mine===undefined?'Nu ai votat runda asta.':mine===S.res.win?'Ai votat cu majoritatea. 👌':'Tu ai votat: '+esc(R.opts[mine].t)+'.'}</p>`;if(p===100)buzz([40,40,80]);return}
-    if(S.ph==='sim'){body.innerHTML=`<p class="kick">Ora de vârf</p><h2 class="ph-q">E 7:30. Tot orașul pleacă de acasă.</h2><p class="ph-sub">Pe proiector mergi cu o mașină la școală. Vezi cât durează cu deciziile voastre.</p>${goal}<div class="look">Privește proiectorul</div>`;return}
+        <p class="ph-sub">${mine===undefined?'Nu ai votat runda asta.':mine===S.res.win?'Ai votat cu majoritatea.':'Tu ai votat: '+esc(R.opts[mine].t)+'.'}</p>`;if(p===100)buzz([40,40,80]);return}
+    if(S.ph==='sim'){body.innerHTML=`<p class="kick">Ora de vârf</p><h2 class="ph-q">E 7:30. Tot orașul pleacă de acasă.</h2><p class="ph-sub">Pe proiector mergi cu o mașină la școală. Vezi cât durează cu deciziile voastre.</p>${goal}<div class="look">${icon('arrowU')}Privește proiectorul</div>`;return}
     if(S.ph==='final'&&S.sc){const order=TEAMS.map((t,i)=>({t,i,s:S.sc[i]})).sort((a,b)=>b.s-a.s);const pos=order.findIndex(x=>x.t.k===T.k)+1;
-      body.innerHTML=`<p class="kick">Final</p><h2 class="win">${pos===1?'🏆 Echipa ta a câștigat!':'Echipa ta: locul '+pos}</h2><div class="rank">`+order.map((x,k)=>`<div class="${x.t.k===T.k?'me':''}" style="--tc:${x.t.c}"><span>${k+1}.</span><span>${x.t.ic}</span><b>${esc(x.t.n)}</b><span>${x.s} p</span></div>`).join('')+`</div><p class="ph-sub">Mulțumim că ați jucat! Așa arată Câmpulungul vostru în 2050.</p>`;if(pos===1)buzz([60,60,60,60,200]);return}
-    body.innerHTML=`<p class="kick">Câmpulung 2050</p>${goal}<div class="look">Privește proiectorul</div>`}
+      body.innerHTML=`<p class="kick">Final</p><h2 class="win">${pos===1?icon('trophy')+' Echipa ta a câștigat!':'Echipa ta: locul '+pos}</h2><div class="rank">`+order.map((x,k)=>`<div class="${x.t.k===T.k?'me':''}" style="--tc:${x.t.c}"><span>${k+1}.</span><span class="tile">${icon(x.t.ic)}</span><b>${esc(x.t.n)}</b><span>${x.s} p</span></div>`).join('')+`</div><p class="ph-sub">Mulțumim că ați jucat! Așa arată Câmpulungul vostru în 2050.</p>`;if(pos===1)buzz([60,60,60,60,200]);return}
+    body.innerHTML=`<p class="kick">Câmpulung 2050</p>${goal}<div class="look">${icon('arrowU')}Privește proiectorul</div>`}
   setInterval(()=>{if(S)render()},250);
 }
 
@@ -892,7 +966,7 @@ function onMsg(m){if(!m||typeof m.id!=='string'||m.id.length>24)return;
   if(m.t==='j'){if(players[m.id]===undefined){const c=cnt();let best=0;for(let i=1;i<4;i++)if(c[i]<c[best])best=i;players[m.id]=best;updLobby()}publish()}
   else if(m.t==='v'){const s=SEQ[si];if(s.ph==='vote'&&m.r===s.r&&players[m.id]!==undefined&&m.o>=0&&m.o<3){
     if(votes[m.id]===undefined&&!m.bot)SFX.vote();votes[m.id]=m.o;
-    if(m.x&&jk[m.id]===undefined){jk[m.id]=s.r;const T=TEAMS[players[m.id]];toast('⚡ Joker! Cineva din '+T.n+' votează dublu');SFX.joker()}
+    if(m.x&&jk[m.id]===undefined){jk[m.id]=s.r;const T=TEAMS[players[m.id]];toast(icon('bolt')+' Joker! Cineva din '+esc(T.n)+' votează dublu');SFX.joker()}
     pubT=Math.min(pubT,.3)}}}
 function connect(b){if(net)net.end();brokerIdx=b;netOk=false;$('netB').textContent='Se conectează la server…';
   net=makeNet(room,b,'p',onMsg,st=>{if(st==='ok'){netOk=true;$('netB').textContent='';updJoin();publish()}else if(!netOk)$('netB').textContent='Se reconectează…'});
@@ -901,24 +975,24 @@ function joinURL(){return location.origin+location.pathname+'?j='+room+(brokerId
 function qrSVG(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return ''}}
 function updJoin(){const code=room+(brokerIdx?'-'+brokerIdx:'');const svg=qrSVG(joinURL());$('qrB').innerHTML=svg;$('qrS').innerHTML=svg;$('codeB').textContent=code;$('codeS').textContent=code;
   $('urlB').textContent=(location.host+location.pathname).replace(/\/$/,'')+'  ·  cod:'}
-function updLobby(){const c=cnt();$('teamsB').innerHTML=TEAMS.map((t,i)=>`<div style="--c:${t.c}"><span>${t.ic}</span><b>${esc(t.n)}</b><em>${c[i]}</em></div>`).join('');const n=Object.keys(players).length;$('cntS').textContent=n+(n===1?' jucător':' jucători')}
+function updLobby(){const c=cnt();$('teamsB').innerHTML=TEAMS.map((t,i)=>`<div style="--c:${t.c}"><span class="tile">${icon(t.ic)}</span><b>${esc(t.n)}</b><em>${c[i]}</em></div>`).join('');const n=Object.keys(players).length;$('cntS').textContent=n+(n===1?' jucător':' jucători')}
 /* ---------- HUD ---------- */
-$('inds').innerHTML=IND.map(d=>`<div class="ind"><small>${d.ic} ${esc(d.n)}</small><b id="iv_${d.k}"></b><span class="d" id="id_${d.k}"></span><div class="bar"><i id="ib_${d.k}"></i></div></div>`).join('');
+$('inds').innerHTML=IND.map(d=>`<div class="ind"><small><span class="tile">${icon(d.ic)}</span>${esc(d.n)}</small><b id="iv_${d.k}"></b><span class="d" id="id_${d.k}"></span><div class="bar"><i id="ib_${d.k}"></i></div></div>`).join('');
 function drawInd(){IND.forEach(d=>{const v=shown[d.k];$('iv_'+d.k).textContent=Math.round(v)+d.u;const f=Math.max(.03,indFrac(d.k,v));
   const b=$('ib_'+d.k);b.style.width=(f*100)+'%';b.style.background=f>.6?'#5fd38a':f>.35?'#f2b134':'#ff6b6b'})}
 function showDelta(e){IND.forEach((d,i)=>{const el=$('id_'+d.k),v=e[i];if(!v){el.textContent='';return}const good=(v>0)===(d.good>0);el.textContent=(v>0?'+':'')+v;el.style.color=good?'#5fd38a':'#ff6b6b'});clearTimeout(showDelta.t);showDelta.t=setTimeout(()=>IND.forEach(d=>$('id_'+d.k).textContent=''),8000)}
 function applyE(e){ind.bani=Math.max(-80,ind.bani+e[0]);ind.timp=Math.max(8,Math.min(45,ind.timp+e[1]));ind.pol=Math.max(0,Math.min(100,ind.pol+e[2]));ind.fer=Math.max(0,Math.min(100,ind.fer+e[3]));showDelta(e)}
 function drawBoard(delta){const order=TEAMS.map((t,i)=>({t,i})).sort((a,b)=>pts[b.i]-pts[a.i]||a.i-b.i);
-  $('boardL').innerHTML=order.map((x,k)=>`<div style="--c:${x.t.c}"><span>${k+1}.</span><span>${x.t.ic}</span><b>${esc(x.t.n)}</b><i>${delta&&delta[x.i]?'+'+delta[x.i]:''}</i><em>${pts[x.i]}</em></div>`).join('')}
+  $('boardL').innerHTML=order.map((x,k)=>`<div style="--c:${x.t.c}"><span>${k+1}.</span><span class="tile">${icon(x.t.ic)}</span><b>${esc(x.t.n)}</b><i>${delta&&delta[x.i]?'+'+delta[x.i]:''}</i><em>${pts[x.i]}</em></div>`).join('')}
 function qPanel(RD,mode){const crisis=RD.kind==='crisis';$('qp').hidden=false;$('qp').classList.toggle('crisis',crisis);$('qK').textContent=RD.kick;$('qT').textContent=RD.q;$('qS').textContent=RD.s;$('qS').hidden=mode!=='vote';$('qp').classList.toggle('rv',mode==='reveal');
-  $('qO').innerHTML=(RD.opts||[]).map((o,i)=>`<div class="hopt" id="ho${i}"><i class="fill" id="hf${i}"></i><div class="row"><span>${o.ic}</span><div><b>${esc(o.t)}</b><small>${esc(o.d)}</small></div><em id="hp${i}">0%</em></div><span class="zap" id="hz${i}"></span></div>`).join('');
+  $('qO').innerHTML=(RD.opts||[]).map((o,i)=>`<div class="hopt" id="ho${i}"><i class="fill" id="hf${i}"></i><div class="row"><span class="tile">${icon(o.ic)}</span><div><b>${esc(o.t)}</b><small>${esc(o.d)}</small></div><em id="hp${i}">0%</em></div><span class="zap" id="hz${i}"></span></div>`).join('');
   $('howB').hidden=true;
   if(mode==='vote')$('qO').querySelectorAll('.hopt').forEach((el,i)=>{el.style.pointerEvents='auto';el.style.cursor='pointer';el.title='Click = +1 vot (vot cu mâna ridicată)';el.onclick=()=>{votes['m'+Math.random().toString(36).slice(2,8)]=i;SFX.vote();drawVotes()}})}
 function tally(){const t=[0,0,0],s=SEQ[si];for(const id in votes)t[votes[id]]+=jk[id]===s.r?2:1;return t}
 function drawVotes(){const t=tally(),n=t[0]+t[1]+t[2],s=SEQ[si],z=[0,0,0];for(const id in votes)if(jk[id]===s.r)z[votes[id]]++;
-  for(let i=0;i<3;i++){const p=n?Math.round(t[i]/n*100):0;const e=$('hp'+i),f=$('hf'+i);if(e){e.innerHTML=p+'%<small>'+t[i]+' vot'+(t[i]===1?'':'uri')+'</small>';f.style.width=p+'%';$('hz'+i).textContent='⚡'.repeat(Math.min(5,z[i]))}}}
-function banner(txt,sub,ms){const b=$('banner');b.innerHTML=esc(txt)+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('off');clearTimeout(banner.t);if(ms)banner.t=setTimeout(()=>b.classList.add('off'),ms)}
-function toast(txt){const t=$('toast');t.textContent=txt;t.classList.remove('off');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('off'),2600)}
+  for(let i=0;i<3;i++){const p=n?Math.round(t[i]/n*100):0;const e=$('hp'+i),f=$('hf'+i);if(e){e.innerHTML=p+'%<small>'+t[i]+' vot'+(t[i]===1?'':'uri')+'</small>';f.style.width=p+'%';$('hz'+i).innerHTML=icon('bolt').repeat(Math.min(5,z[i]))}}}
+function banner(html,sub,ms){const b=$('banner');b.classList.toggle('crisis',/Criză/.test(sub||''));b.innerHTML='<div class="bt">'+html+'</div>'+(sub?`<small>${esc(sub)}</small>`:'');b.classList.remove('off');clearTimeout(banner.t);if(ms)banner.t=setTimeout(()=>b.classList.add('off'),ms)}
+function toast(html){const t=$('toast');t.innerHTML=html;t.classList.remove('off');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('off'),2600)}
 
 /* ---------- camera director ---------- */
 const VIEWS={over:[[96,88,150],[-8,0,-6]],centru:[[40,30,56],[0,2,-6]],blv:[[64,62,116],[0,0,-4]],matau:[[-42,52,62],[-92,18,-6]],tir:[[150,96,190],[36,0,60]],freight:[[64,40,186],[10,0,136]],
@@ -958,29 +1032,29 @@ let chaseAt=0,chaseK=null,lastTick=0,autoCut=false,rideV=0;
 function enter(i){si=i;const s=SEQ[i];left=s.dur||0;phT=0;chaseAt=0;chaseK=null;autoCut=false;building=null;lastTick=99;
   const game=s.ph!=='lobby'&&s.ph!=='final'&&s.ph!=='rules';$('rules').hidden=s.ph!=='rules';$('hint').hidden=s.ph!=='vote';$('cap').classList.add('off');$('side').hidden=!game;$('hctl').hidden=!game;$('lobby').hidden=s.ph!=='lobby';$('final').hidden=s.ph!=='final';$('qp').hidden=true;$('ride').hidden=true;
   if(s.ph==='lobby'){$('hPhase').textContent='Intrați în joc';flyTo('over',2);updLobby();updJoin()}
-  else if(s.ph==='rules'){$('hPhase').textContent='Regulile jocului';$('rTeams').innerHTML=TEAMS.map(t=>`<span style="--c:${t.c}">${t.ic} <b>${esc(t.n)}</b>: ${esc(t.goal)}</span>`).join('');const g=$('rules').querySelector('.rg');g.innerHTML=g.innerHTML;flyTo('over',3)}
-  else if(s.ph==='intro'){$('hPhase').textContent='Anul 2050';banner('2026 → 2050','Voi decideți cum se circulă în Câmpulung',4500);cam.position.set(...VIEWS.intro[0]);flyTo('over',4.6);SFX.whoosh();drawBoard()}
+  else if(s.ph==='rules'){$('hPhase').textContent='Regulile jocului';$('rTeams').innerHTML=TEAMS.map(t=>`<span style="--c:${t.c}"><span class="tile">${icon(t.ic)}</span><span><b>${esc(t.n)}</b>: ${esc(t.goal)}</span></span>`).join('');const g=$('rules').querySelector('.rg');g.innerHTML=g.innerHTML;flyTo('over',3)}
+  else if(s.ph==='intro'){$('hPhase').textContent='Anul 2050';banner('2026 '+icon('arrowR')+' 2050','Voi decideți cum se circulă în Câmpulung',4500);cam.position.set(...VIEWS.intro[0]);flyTo('over',4.6);SFX.whoosh();drawBoard()}
   else if(s.ph==='vote'){const RD=ROUNDS[s.r];for(const k in votes)delete votes[k];res=null;rp=null;const crisis=RD.kind==='crisis';qPanel(RD,'vote');$('hPhase').textContent=crisis?'Criză!':RD.kick;
-    if(crisis){banner('⚠ '+RD.q,'Criză · votați repede pe telefon',3500);startCrisis(RD.k);SFX.crisis()}else{banner(RD.q,'Votați pe telefon',2600);flyTo(ROUNDVIEW[RD.k]||'over',2.6);SFX.whoosh()}botsVote(s)}
+    if(crisis){banner(icon('warn')+esc(RD.q),'Criză · votați repede pe telefon',3500);startCrisis(RD.k);SFX.crisis()}else{banner(esc(RD.q),'Votați pe telefon',2600);flyTo(ROUNDVIEW[RD.k]||'over',2.6);SFX.whoosh()}botsVote(s)}
   else if(s.ph==='reveal'){const RD=ROUNDS[s.r];const t=tally();const mx=Math.max(...t);const tied=[0,1,2].filter(k=>t[k]===mx);const win=tied[Math.floor(Math.random()*tied.length)];
     res={win,tally:t};const o=RD.opts[win];const chB={...choices};rp=roundPoints(RD,chB,win);choices[RD.k]=o.k;applyE(optEffect(o,chB));tp+=o.tp||0;
     for(let k=0;k<4;k++)pts[k]+=rp[k];drawBoard(rp);
     qPanel(RD,'reveal');drawVotesFinal(t,win);
-    $('howB').innerHTML=`<div class="how"><b>Cum funcționează</b>${esc(optHow(o,chB))}</div><div class="tpts" style="margin-top:8px">${TEAMS.map((T,k)=>`<div class="${rp[k]===100?'g':rp[k]===0?'b':''}"><span>${T.ic}</span>+${rp[k]}</div>`).join('')}</div>`;$('howB').hidden=false;
-    $('hPhase').textContent='Clasa a ales: '+o.t;banner(o.ic+' '+o.t,'Clasa a decis',3200);SFX.reveal();setTimeout(()=>SFX.pts(),900);
+    $('howB').innerHTML=`<div class="how"><b>Cum funcționează</b>${esc(optHow(o,chB))}</div><div class="tpts" style="margin-top:8px">${TEAMS.map((T,k)=>`<div class="${rp[k]===100?'g':rp[k]===0?'b':''}"><span class="tile" style="--tc:${T.c}">${icon(T.ic)}</span>+${rp[k]}</div>`).join('')}</div>`;$('howB').hidden=false;
+    $('hPhase').textContent='Clasa a ales: '+o.t;banner(icon(o.ic)+esc(o.t),'Clasa a decis',3200);SFX.reveal();setTimeout(()=>SFX.pts(),900);
     if(RD.kind==='build'){setVis(o.k,true);setBuild(o.k,0);building=o.k;flyTo(BUILDVIEW[o.k]||'over',2.4);chaseAt=8;chaseK=o.k}
     else{crisisReact(RD.k,o.k);chaseAt=3.5;chaseK=o.k}
-    $('cap').innerHTML='<b>'+esc(o.ic+' '+o.t+' · cum funcționează')+'</b>'+esc(optHow(o,chB));setTimeout(()=>{if(SEQ[si]===s)$('cap').classList.remove('off')},RD.kind==='build'?4200:1800)}
-  else if(s.ph==='sim'){$('hPhase').textContent='Ora de vârf · 7:30';banner('🕢 Ora de vârf','Mergem cu mașina la școală',3000);rush=1;chaseM(cars[0],12,5);rideV=0;$('ride').hidden=false;SFX.whoosh()}
+    $('cap').innerHTML='<b>'+icon(o.ic)+esc(o.t+' · cum funcționează')+'</b>'+esc(optHow(o,chB));setTimeout(()=>{if(SEQ[si]===s)$('cap').classList.remove('off')},RD.kind==='build'?4200:1800)}
+  else if(s.ph==='sim'){$('hPhase').textContent='Ora de vârf · 7:30';banner(icon('clock')+'Ora de vârf','Mergem cu mașina la școală',3000);rush=1;chaseM(cars[0],12,5);rideV=0;$('ride').hidden=false;SFX.whoosh()}
   else if(s.ph==='final'){endCrisis();rush=0;const bonus=finalBonus(ind,tp);for(let k=0;k<4;k++)pts[k]+=bonus[k];showFinal(bonus);$('hPhase').textContent='Câmpulung 2050';flyTo('over',4);setTimeout(()=>{controls.autoRotate=true;controls.autoRotateSpeed=.5},4200);SFX.fanfare();confetti()}
   publish()}
 function drawVotesFinal(t,win){const n=t[0]+t[1]+t[2];for(let i=0;i<3;i++){const p=n?Math.round(t[i]/n*100):0;$('hp'+i).innerHTML=p+'%<small>'+t[i]+' vot'+(t[i]===1?'':'uri')+'</small>';$('hf'+i).style.width=p+'%';$('ho'+i).classList.add(i===win?'win':'lose')}}
 function next(){if(si<SEQ.length-1){const s=SEQ[si];if(s.ph==='sim'){const adj=Math.round((22-ind.timp)*.8);applyE([0,0,0,adj]);rush=0}if(building){setBuild(building,1);building=null}enter(si+1)}}
-function showFinal(bonus){const order=TEAMS.map((t,i)=>({t,i,s:pts[i]})).sort((a,b)=>b.s-a.s);const mx=order[0].s||1;$('winT').textContent=order[0].t.ic+' '+order[0].t.n;
-  const st=cityStars(ind);$('starsB').innerHTML='★'.repeat(st)+'☆'.repeat(5-st)+`<small>nota orașului vostru</small>`;
-  $('rankB').innerHTML=order.map((x,k)=>`<div style="--c:${x.t.c}"><i style="width:0"></i><span>${k+1}. ${x.t.ic}</span><b>${esc(x.t.n)}</b><small>+${bonus[x.i]} bonus la final</small><em>${x.s} p</em></div>`).join('');
+function showFinal(bonus){const order=TEAMS.map((t,i)=>({t,i,s:pts[i]})).sort((a,b)=>b.s-a.s);const mx=order[0].s||1;$('winT').innerHTML=icon(order[0].t.ic)+esc(order[0].t.n);
+  const st=cityStars(ind);$('starsB').innerHTML=icon('star').repeat(st)+icon('star','off').repeat(5-st)+`<small>nota orașului vostru</small>`;
+  $('rankB').innerHTML=order.map((x,k)=>`<div style="--c:${x.t.c}"><i style="width:0"></i><span>${k+1}. <span class="tile">${icon(x.t.ic)}</span></span><b>${esc(x.t.n)}</b><small>+${bonus[x.i]} bonus la final</small><em>${x.s} p</em></div>`).join('');
   setTimeout(()=>$('rankB').querySelectorAll('i').forEach((el,k)=>el.style.width=(order[k].s/mx*100)+'%'),100)}
-function confetti(){const cv=$('conf'),g=cv.getContext('2d');const w=cv.width=innerWidth,h=cv.height=innerHeight;const cols=['#f2b134','#4fb8ff','#5fd38a','#ff7a9a','#ffffff'];
+function confetti(){const cv=$('conf'),g=cv.getContext('2d');const w=cv.width=innerWidth,h=cv.height=innerHeight;const cols=['#ffcd00','#0a57b0','#00964b','#e1251b','#ffffff'];
   const P=[];for(let i=0;i<(reduce?0:220);i++)P.push({x:Math.random()*w,y:-Math.random()*h*.6,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,c:cols[i%5],s:6+Math.random()*6});
   const t0=performance.now();(function f(){const t=performance.now()-t0;g.clearRect(0,0,w,h);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});if(t<7000&&!$('final').hidden)requestAnimationFrame(f);else g.clearRect(0,0,w,h)})()}
 /* ---------- crises ---------- */
@@ -997,8 +1071,8 @@ function botsVote(s){const RD=ROUNDS[s.r];bots.forEach(id=>{const T=TEAMS[player
   const best=pref.indexOf(Math.max(...pref)),x=jk[id]===undefined&&rnd()<.08?1:0;setTimeout(()=>{if(SEQ[si]===s)onMsg({t:'v',id,r:s.r,o:best,x,bot:1})},R(1200,(s.dur-4)*1000))})}
 /* ---------- controls ---------- */
 $('bStart').onclick=()=>{SFX.ctx();enter(1)};$('bRules').onclick=()=>next();$('bBots').onclick=()=>{SFX.ctx();addBots(10);publish()};
-$('bSkip').onclick=()=>next();$('bPause').onclick=()=>{paused=!paused;$('bPause').textContent=paused?'▶':'⏸';$('bPause').title=paused?'Continuă':'Pauză'};
-$('bSound').onclick=()=>{$('bSound').textContent=SFX.toggle()?'🔊':'🔇'};
+$('bSkip').onclick=()=>next();$('bPause').onclick=()=>{paused=!paused;$('bPause').innerHTML=icon(paused?'play':'pause');$('bPause').title=paused?'Continuă':'Pauză'};
+$('bSound').onclick=()=>{$('bSound').innerHTML=icon(SFX.toggle()?'sound':'mute')};
 $('bAgain').onclick=()=>{Object.keys(GR).forEach(k=>setVis(k,false));ind={...START};choices={};tp=0;pts=[0,0,0,0];rp=null;jk={};res=null;carMul=1;movers.filter(m=>m.kind==='cab').forEach(m=>m.sp=.35);for(const k in votes)delete votes[k];BUILDK.forEach(k=>setBuild(k,1));enter(0)};
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')next();if(e.key===' '&&SEQ[si].ph!=='lobby'){e.preventDefault();$('bPause').click()}});
 connect(0);enter(0);drawInd();drawBoard();
@@ -1013,13 +1087,13 @@ function frame(now){requestAnimationFrame(frame);if(now-lastF<1000/62)return;if(
   const s=SEQ[si];const run=!paused&&s.ph!=='lobby'&&s.ph!=='final';
   if(run){phT+=dt;if(s.dur){left-=dt;if(left<=0)next()}}
   if(s.ph==='vote'){drawVotes();
-    const ids=Object.keys(players);if(!autoCut&&ids.length&&ids.every(id=>votes[id]!==undefined)&&left>2.2){autoCut=true;left=2.2;toast('✓ Au votat toți!')}
+    const ids=Object.keys(players);if(!autoCut&&ids.length&&ids.every(id=>votes[id]!==undefined)&&left>2.2){autoCut=true;left=2.2;toast(icon('check')+' Au votat toți!')}
     const sec=Math.ceil(left);if(sec!==lastTick&&sec<=3&&sec>0&&run){lastTick=sec;sec===1?SFX.last():SFX.tick()}}
   $('qBar').style.width=(s.dur?Math.max(0,left)/s.dur*100:0)+'%';$('qTime').textContent=Math.ceil(Math.max(0,left));
   if(s.ph==='reveal'&&run){if(building)setBuild(building,Math.min(1,Math.max(0,(phT-.8)/5.5)));if(building&&BUILD[building].t>=1)building=null;
     if(chaseAt&&phT>=chaseAt){chaseAt=0;const c=chaseFor(chaseK);if(c&&c[0])chaseM(c[0],c[1],c[2])}}
   if(s.ph==='rules')$('rBar').style.width=(Math.max(0,left)/s.dur*100)+'%';
-  if(s.ph==='sim'){rideV=Math.min(ind.timp,rideV+dt*ind.timp/9);$('ride').innerHTML=`<small>⏱ Drum la școală</small>${Math.round(rideV)} min`}
+  if(s.ph==='sim'){rideV=Math.min(ind.timp,rideV+dt*ind.timp/9);$('ride').innerHTML=`<small>${icon('clock')} Drum la școală</small>${Math.round(rideV)} min`}
   pubT-=dt;if(pubT<=0){publish();pubT=2}
   let ch=false;for(const k in ind){const d=ind[k]-shown[k];if(Math.abs(d)>.05){shown[k]+=d*Math.min(1,dt*2.2);ch=true}else shown[k]=ind[k]}if(ch||time<.2)drawInd();
   // traffic density follows travel time
