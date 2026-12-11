@@ -366,11 +366,11 @@ function phoneMain(room,b){
       const order=Object.keys(groups).map(Number).sort((a,b)=>(a===D?-1:b===D?1:kmTo(a,D)-kmTo(b,D)));
       const counts={};Object.keys(S.vt).forEach(pid=>{if(S.pl[pid]===i){const k=S.vt[pid];counts[k]=(counts[k]||0)+1}});
       body.innerHTML=`<div class="kick">Votați · ${CITIES[t.pos].n}</div><h2 class="ph-q">Unde mergeți și cu ce?</h2><div class="row" style="display:flex;gap:10px;align-items:center"><div class="tbar" style="flex:1"><i id="pTime"></i></div><b id="pTT" style="font-family:var(--fh)">20</b></div>
-      ${stats(t)}${t.tb?'<div class="note" style="border-color:var(--amber)">⚡ Turbo activ: următorul drum e cu 40% mai scurt (timpii de mai jos sunt deja micșorați).</div>':''}${t.pen?`<div class="note" style="border-color:var(--bad)">💣 Ați fost sabotați: plecați cu ${t.pen} ore mai târziu.</div>`:''}${mini(t,opts)}
+      ${stats(t)}${t.tb?'<div class="note" style="border-color:var(--amber)">⚡ Turbo activ: următorul drum e cu 40% mai scurt (timpii de mai jos sunt deja micșorați).</div>':''}${t.pen?`<div class="note" style="border-color:var(--bad)">💣 Ați fost sabotați: plecați cu ${t.pen} ore mai târziu.</div>`:''}${voteKey&&!t.arr?'<div class="note" style="border-color:var(--good)">✓ Ai votat. Cât așteaptă ceilalți, răspunde la întrebări (poți schimba votul mai jos).</div>'+quizPanel():''}${mini(t,opts)}
       ${order.map(to=>`<div class="dest"><h4><span>${to===D?'<span class="win">🏁 '+CITIES[to].n+'</span>':CITIES[to].n}${S.gift&&S.gift[to]?`<span class="gb">🎁 ${GIFTS[S.gift[to]].ic} ${GIFTS[S.gift[to]].n}</span>`:''}</span><small>${to===D?'destinația!':kmTo(to,D)+' km până la 🏁'}</small></h4><div class="mo">${groups[to].map(o=>`<button class="mb${voteKey===o.key?' sel':''}" data-k="${o.key}" ${o.can?'':'disabled'}><span class="i">${MODES[o.m].ic}</span><span class="t"><b>${fmtD(o.h)}${o.warn.length?' <span class="w">'+o.warn.join('')+'</span>':''}</b><span>${o.closed?'închis':o.lei+' lei'} · ${o.co2} kg CO₂</span></span>${counts[o.key]?`<span class="vc">${counts[o.key]}</span>`:''}</button>`).join('')}</div></div>`).join('')}
       <p class="ph-sub" style="font-size:.88rem">Câștigă varianta cu cele mai multe voturi din echipă. Dacă nu votează nimeni, alege calculatorul.</p>${sabPanel()}`;
       body.querySelectorAll('.mb').forEach(bt=>bt.onclick=()=>{voteKey=bt.dataset.k;buzz(15);net.pub('p',{t:'v',id,key:voteKey});render()});
-      bindSab();return}
+      bindSab();bindQuiz();return}
     if(S.ph==='decide'||S.ph==='run'){let st;
       if(t.arr)st=`<div class="kick">Gata!</div><h2 class="ph-q">🏁 Ați ajuns! Locul ${t.arr.r}</h2><p class="ph-sub">Ați ajuns la ${fmtT(t.arr.t)}. Mai puteți sabota pe cei care vin din urmă.</p>`;
       else if(t.dnf)st=`<h2 class="ph-q">⌛ N-ați ajuns la timp</h2>`;
@@ -414,7 +414,7 @@ function hostMain(){
     if(m.t==='v'&&G.ph==='decide'&&G.dec.includes(ti)){const t=G.T[ti];const o=optionsAt(t.pos,t.money,G.ev,t.tb>0).find(x=>x.key===m.key);if(!o||!o.can)return;
       if(G.vt[m.id]!==m.key){G.vt[m.id]=m.key;G.vtT[m.id]=performance.now()}
       const need=G.dec.filter(i=>humans(i)>0);const all=need.every(i=>Object.keys(G.pl).filter(id=>G.pl[id]===i).every(id=>G.vt[id]));
-      if(all)decEnd=Math.min(decEnd,performance.now()+1500);drawSide();pub(true);return}
+      if(all)decEnd=Math.min(decEnd,performance.now()+3000);drawSide();pub(true);return}
     if(m.t==='s')sabotage(ti,+m.tg);
     if(m.t==='q')quiz(m.id,ti,String(m.qid||''),String(m.a||''))}
   function quiz(id,ti,qid,a){if(!(G.ph==='decide'||G.ph==='run'))return;const now=performance.now();if(now-(G.qT[id]||0)<900)return;G.qT[id]=now;
@@ -500,7 +500,7 @@ function hostMain(){
     if(G.clock>0.5&&G.T.some(t=>t.mv&&!t.arr)&&Math.random()<.3+.05*G.mi)randomEvent();
     G.T.forEach((t,i)=>{if(!humans(i))botSab(i)});
     const n=nextT();if(!isFinite(n))return endMission();
-    const span=Math.max(.01,n-G.clock);const dur=Math.max(1.6,Math.min(5,span*.55));runSpeed=span/dur;drawTrails();drawSide();pub(true)}
+    const span=Math.max(.01,n-G.clock);const dur=G.T.some((t,i)=>humans(i)&&!t.arr&&!t.dnf)?Math.max(4,Math.min(14,span*2)):Math.max(1.6,Math.min(5,span*.55));runSpeed=span/dur;drawTrails();drawSide();pub(true)}
   function randomEvent(){const free=EVENTS.filter(e=>!G.ev.some(a=>a.k===e.k));if(!free.length)return;const e=free[Math.floor(Math.random()*free.length)];
     G.ev.push({k:e.k,u:G.clock+e.dur});
     G.T.forEach((t,i)=>{if(t.mv&&!t.arr){const l=LINKS[t.mv.l];if(evHits(e,l,t.mv.m)){t.mv.t1+=e.add;if(t.mv.t0>G.clock)t.mv.t0+=e.add}}});
