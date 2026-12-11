@@ -417,7 +417,7 @@ function hostMain(){
       if(all)decEnd=Math.min(decEnd,performance.now()+1500);drawSide();pub(true);return}
     if(m.t==='s')sabotage(ti,+m.tg);
     if(m.t==='q')quiz(m.id,ti,String(m.qid||''),String(m.a||''))}
-  function quiz(id,ti,qid,a){if(!(G.ph==='decide'||G.ph==='run'))return;const now=performance.now();if(now-(G.qT[id]||0)<1500)return;G.qT[id]=now;
+  function quiz(id,ti,qid,a){if(!(G.ph==='decide'||G.ph==='run'))return;const now=performance.now();if(now-(G.qT[id]||0)<900)return;G.qT[id]=now;
     let q;try{q=genQ(qid)}catch(e){return}if(!q||!q.q||a!==q.ok)return;const t=G.T[ti];if(t.qz>=QZ_CAP)return;t.qz+=10;t.money+=10;drawSide();pub(true)}
   /* ---------- map ---------- */
   $('mapBox').innerHTML=mapSVG({});
