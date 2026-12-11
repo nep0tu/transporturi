@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cursa prin România</title>
+<meta name="theme-color" content="#0b1016">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1016;--panel:rgba(12,18,26,.92);--line:rgba(255,255,255,.13);--fg:#eef3f7;--soft:#a9b6c3;--amber:#f2b134;--good:#5fd38a;--bad:#ff6b6b;--blue:#4fb8ff;
+--sea:#0e2233;--nb:#17222d;--nbs:#22303d;--land:#1f2f26;--lands:#3c5446;--riv:#3d7fae;--road:#c9a25a;--rail:#5aa8e6;--air:#c58cf0;--ship:#5fd3c8;--city:#eef3f7;--cityS:#0b1016;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px));--fh:'Space Grotesk',Inter,system-ui,sans-serif;--fb:Inter,system-ui,-apple-system,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--fb);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+.map{display:block;width:100%;height:100%}
+.map .cn{font:700 15px var(--fh);fill:#fff;paint-order:stroke;stroke:#0b1016;stroke-width:4px;stroke-linejoin:round}
+.map .ap{font-size:11px;fill:var(--air)}
+.map .lk{opacity:.55}
+/* landing */
+#land{position:fixed;inset:0;display:grid;place-items:center;padding:calc(var(--st) + 24px) var(--gr) calc(var(--sb) + 24px) var(--gl);background:radial-gradient(120% 80% at 50% 0%,#1d3348 0%,#0b1016 60%)}
+.lw{width:min(440px,100%);display:flex;flex-direction:column;gap:18px;text-align:center}
+.logo{font:700 clamp(2.4rem,11vw,4rem)/.95 var(--fh);letter-spacing:-.02em;margin:0}.logo span{color:var(--amber)}
+.tag{color:var(--soft);margin:0;font-size:1.05rem;line-height:1.5}
+.big{display:block;width:100%;border:0;border-radius:18px;padding:18px 20px;font:700 1.15rem var(--fh);background:var(--amber);color:#1a1205}
+.big.ghost{background:rgba(255,255,255,.08);color:var(--fg);border:1px solid var(--line)}
+.code{width:100%;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--fg);font:700 2rem var(--fh);letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:14px 10px}
+.err{color:var(--bad);min-height:1.2em;font-size:.95rem}
+/* phone */
+#ph{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+#ph .top{display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 12px) var(--gr) 12px var(--gl);border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
+.tbadge{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:1.5rem;background:var(--tc,#333);flex:none}
+#ph .tname{flex:1;min-width:0}#ph .tname b{display:block;font:700 1.15rem var(--fh)}#ph .tname small{color:var(--soft);font-size:.85rem}
+.pill{font-size:.75rem;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--soft);white-space:nowrap}
+.pill.ok{color:var(--good)}.pill.bad{color:var(--bad)}
+#ph .body{flex:1;overflow:auto;padding:16px var(--gr) calc(var(--sb) + 22px) var(--gl);display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.kick{font:700 .8rem/1 var(--fh);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.ph-q{font:700 1.55rem/1.12 var(--fh);margin:0}
+.ph-sub{color:var(--soft);margin:0;font-size:1rem;line-height:1.45}
+.tbar{height:8px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}.tbar i{display:block;height:100%;background:var(--amber);width:100%;transition:width .25s linear}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:8px 10px}.stats small{display:block;color:var(--soft);font-size:.72rem}.stats b{font:700 1.1rem var(--fh)}
+.mini{height:190px;border-radius:16px;overflow:hidden;border:1px solid var(--line);flex:none}
+.mini .cn{font-size:var(--fs);stroke-width:calc(var(--fs) / 4)}
+.dest{border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.04);padding:12px}
+.dest h4{margin:0 0 8px;font:700 1.1rem var(--fh);display:flex;justify-content:space-between;gap:8px;align-items:baseline}.dest h4 small{font:600 .8rem var(--fb);color:var(--soft)}
+.dest h4 .win{color:var(--good)}
+.mo{display:flex;flex-wrap:wrap;gap:8px}
+.mb{flex:1 1 calc(50% - 8px);min-width:0;display:flex;align-items:center;gap:8px;text-align:left;padding:10px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.05)}
+.mb .i{font-size:1.5rem}.mb .t{flex:1;min-width:0}.mb .t b{display:block;font:700 1rem var(--fh)}.mb .t span{display:block;color:var(--soft);font-size:.8rem}
+.mb .vc{font:700 .8rem var(--fh);background:var(--tc,#555);color:#111;border-radius:999px;padding:2px 7px}
+.mb.sel{border-color:var(--tc,var(--amber));background:color-mix(in srgb,var(--tc,#f2b134) 20%,transparent)}
+.mb:disabled{opacity:.35}
+.mb .w{color:var(--bad)}
+.note{border-radius:18px;padding:14px 16px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:1rem;line-height:1.5}
+.note b{font-family:var(--fh)}
+.goal{border-left:4px solid var(--tc,#888)}
+.sab{display:flex;flex-direction:column;gap:8px}
+.sabb{border:0;border-radius:16px;padding:14px;font:700 1.05rem var(--fh);background:#3a1820;color:#ffb3b3;border:1px solid #6b2a35}
+.sabb:disabled{opacity:.4}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tg button{border-radius:14px;padding:12px 8px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);font:700 1rem var(--fh)}
+.tg button:disabled{opacity:.35}
+.toast{color:var(--good);font-weight:600;min-height:1.3em}
+.lb{display:flex;flex-direction:column;gap:6px}.lb div{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05)}.lb div.me{outline:2px solid var(--tc)}.lb b{flex:1;font-family:var(--fh)}
+.look{display:flex;align-items:center;gap:12px;justify-content:center;color:var(--soft);font-size:1rem;padding:8px}
+/* host */
+#host{position:fixed;inset:0;display:grid;grid-template-columns:1fr 400px;background:var(--sea)}
+#mapW{position:relative;min-width:0;overflow:hidden}
+#mapW .map .cn{font-size:16px}
+#side{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:12px;padding:18px;overflow:hidden}
+.hk{font:700 .78rem/1 var(--fh);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+#mis{position:absolute;left:18px;top:16px;max-width:min(560px,70%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+#mis h2{margin:6px 0 4px;font:700 1.55rem/1.15 var(--fh)}#mis p{margin:0;color:var(--soft)}
+#clock{position:absolute;right:18px;top:16px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 16px;text-align:right}
+#clock b{display:block;font:700 2rem/1 var(--fh)}#clock small{color:var(--soft)}
+#legend{position:absolute;left:18px;bottom:16px;display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:.85rem;color:var(--soft)}
+#legend i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+#evs{position:absolute;right:18px;bottom:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#evs div{background:#2a2012;border:1px solid #6b5220;border-radius:12px;padding:6px 12px;font-size:.9rem}
+.tc{border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.04);padding:12px 14px;border-left:5px solid var(--c)}
+.tc .h{display:flex;align-items:center;gap:8px}.tc .h b{flex:1;font:700 1.1rem var(--fh)}.tc .h .pt{font:700 1.1rem var(--fh);color:var(--amber)}
+.tc .s{color:var(--soft);font-size:.9rem;margin-top:6px;line-height:1.35}.tc .s b{color:var(--fg)}
+.tc .r{display:flex;gap:12px;margin-top:6px;font-size:.85rem;color:var(--soft)}.tc .r span b{color:var(--fg)}
+.tc.dec{box-shadow:0 0 0 2px var(--c)}
+.tc.fin{background:color-mix(in srgb,var(--c) 14%,transparent)}
+#dbar{height:10px;border-radius:10px;background:rgba(255,255,255,.1);overflow:hidden}#dbar i{display:block;height:100%;width:0;background:var(--amber)}
+#log{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--soft);justify-content:flex-end}
+#log div b{color:var(--fg)}
+#ctrl{display:flex;gap:8px}#ctrl button{flex:1;border-radius:12px;padding:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:.85rem}
+#ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,10,15,.72);backdrop-filter:blur(3px);z-index:5;padding:30px}
+.card{width:min(1100px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:34px 40px}
+.card h1{font:700 3.2rem/1 var(--fh);margin:8px 0 14px;letter-spacing:-.02em}.card h1 span{color:var(--amber)}
+.card p.lead{color:var(--soft);font-size:1.25rem;margin:0 0 20px;line-height:1.45}
+.lob{display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:start}
+.qr{background:#fff;border-radius:20px;padding:14px;width:270px}.qr img,.qr svg{display:block;width:100%;height:auto}
+.codebig{font:700 4rem/1 var(--fh);letter-spacing:.18em;color:var(--amber);margin:8px 0}
+.teams4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}.teams4 div{border-radius:16px;padding:14px;background:color-mix(in srgb,var(--c) 16%,transparent);border:2px solid var(--c);text-align:center}.teams4 b{display:block;font:700 1.1rem var(--fh)}.teams4 span{font:700 2rem var(--fh)}
+.btn{border:0;border-radius:16px;padding:16px 26px;font:700 1.2rem var(--fh);background:var(--amber);color:#1a1205}
+.btn.g{background:rgba(255,255,255,.08);color:var(--fg);border:1px solid var(--line)}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 24px}.rules div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:16px 18px;font-size:1.12rem;line-height:1.45}.rules div b{display:block;font:700 1.25rem var(--fh);margin-bottom:4px}
+.res{display:flex;flex-direction:column;gap:10px;margin:14px 0 20px}.res div{display:grid;grid-template-columns:44px 1fr 140px 110px 110px 90px;gap:10px;align-items:center;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.05);border-left:6px solid var(--c);font-size:1.1rem}
+.res div b{font:700 1.25rem var(--fh)}.res div .p{font:700 1.4rem var(--fh);color:var(--amber);text-align:right}.res .hd{background:none;border:0;color:var(--soft);font-size:.85rem;padding:0 16px}
+.fact{background:rgba(79,184,255,.1);border:1px solid rgba(79,184,255,.35);border-radius:18px;padding:14px 18px;font-size:1.1rem;line-height:1.45}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#banner{position:fixed;left:calc(50% - 200px);top:100px;transform:translate(-50%,0);z-index:6;background:var(--panel);border:2px solid var(--amber);border-radius:22px;padding:18px 28px;text-align:center;max-width:70vw;transition:opacity .4s,transform .4s}
+#banner.off{opacity:0;transform:translate(-50%,-14px);pointer-events:none}
+#banner b{display:block;font:700 2rem/1.1 var(--fh)}#banner span{color:var(--soft);font-size:1.15rem}
+#banner.sab{border-color:var(--bad)}
+.tok{transition:none}
+.tok text{font-size:20px}
+@keyframes pulse{50%{r:20;opacity:.25}}
+.goalp{animation:pulse 1.6s ease-in-out infinite}
+@media (max-width:900px){#banner{left:50%}#host{grid-template-columns:1fr}#side{display:none}}
+</style>
+</head>
+<body>
+<div id="land" hidden><div class="lw">
+<h1 class="logo">Cursa prin <span>România</span></h1>
+<p class="tag">Joc pe echipe: duceți coletul primii, cu mașina, trenul, avionul sau vaporul.</p>
+<input id="codeIn" class="code" maxlength="6" placeholder="COD" autocomplete="off" autocapitalize="characters">
+<div class="err" id="landErr"></div>
+<button class="big" id="joinBtn">Intră în joc</button>
+<button class="big ghost" id="hostBtn">Pornește jocul pe proiector</button>
+</div></div>
+<div id="ph" hidden><div class="top"><div class="tbadge" id="pBadge">🚚</div><div class="tname"><b id="pTeam">Se conectează…</b><small id="pSub"></small></div><span class="pill" id="pNet">● …</span></div><div class="body" id="pBody"></div></div>
+<div id="host" hidden><div id="mapW"><div id="mapBox" style="position:absolute;inset:0"></div>
+<div id="mis" hidden></div><div id="clock" hidden><small id="clkD">Ora în joc</small><b id="clk">08:00</b></div>
+<div id="legend"><span><i style="border-color:var(--road)"></i>Drum</span><span><i style="border-color:var(--rail);border-top-style:dashed"></i>Cale ferată</span><span><i style="border-color:var(--air);border-top-style:dotted"></i>Zbor</span><span><i style="border-color:var(--ship);border-top-style:dashed"></i>Vapor</span></div>
+<div id="evs"></div></div>
+<div id="side"><div class="hk" id="sTitle">Echipe</div><div id="dbarW" hidden><div id="dbar"><i></i></div></div><div id="teamsL" style="display:flex;flex-direction:column;gap:10px"></div><div id="log"></div><div id="ctrl"><button id="bPause">⏸ Pauză</button><button id="bSkip">⏭ Mai departe</button></div></div></div>
+<div id="ov" hidden></div>
+<div id="banner" class="off"><b></b><span></span></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@4.3.7/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+const GEO={"W":1000,"H":732,"L0":19.9,"B1":48.6,"k":0.6959127965923143,"sx":138.16938936125902,"ro":"M286 90L290 89L291 87L290 84L291 82L292 82L299 85L300 85L304 82L308 73L309 70L311 69L320 72L333 84L336 84L342 87L344 87L348 83L352 82L366 85L373 85L380 90L380 92L382 92L392 88L395 88L403 91L407 95L416 97L423 94L428 94L434 90L441 91L446 91L448 91L455 96L457 97L458 103L460 105L472 111L479 122L480 123L492 121L498 118L502 115L511 100L516 97L563 92L569 89L574 89L577 88L583 88L589 86L599 86L603 84L606 78L611 73L613 70L615 61L616 54L618 54L625 52L629 51L643 48L651 45L653 45L656 47L657 45L658 48L660 48L664 47L666 48L668 51L669 50L673 54L674 57L677 55L678 56L679 59L682 60L682 61L681 62L679 62L679 63L684 65L685 64L687 65L687 67L686 69L687 72L688 75L693 78L693 79L691 80L692 82L694 81L697 85L698 84L699 85L699 87L697 89L700 91L700 91L698 94L703 98L703 104L706 105L707 107L704 109L708 115L710 117L711 122L709 122L710 125L718 137L721 140L724 141L725 147L727 147L728 153L731 155L735 156L738 157L739 159L737 160L737 164L738 165L738 169L740 171L744 179L747 180L753 183L755 186L755 188L758 193L760 199L759 200L760 201L764 203L764 205L773 213L773 215L780 217L782 217L787 225L789 230L789 232L788 235L790 236L790 239L791 240L791 244L796 254L796 257L801 268L803 275L801 281L801 283L800 284L800 290L801 293L802 294L803 300L801 302L801 304L799 306L799 310L797 311L797 316L796 320L792 322L792 326L789 327L793 334L791 341L788 349L788 351L787 357L791 371L790 374L791 377L789 379L790 383L794 392L795 410L789 411L785 415L792 420L795 424L795 429L799 435L802 435L805 437L806 439L806 442L811 453L818 457L826 459L834 463L847 466L854 465L856 464L853 462L852 460L852 458L855 457L855 453L857 452L859 453L861 455L864 455L868 459L870 458L871 454L872 453L875 452L882 448L887 446L889 444L892 444L893 441L897 439L902 439L906 436L909 437L916 438L930 443L938 450L939 454L940 460L938 464L939 467L938 468L935 467L935 468L939 475L942 475L940 477L939 481L938 493L935 507L936 510L933 514L934 517L934 518L931 519L929 522L927 521L905 525L893 526L890 527L880 534L875 540L873 533L884 528L888 524L889 521L888 520L884 515L885 519L883 519L881 521L879 516L879 508L880 505L885 503L886 502L885 500L881 497L873 496L872 496L871 499L867 500L862 505L862 508L863 511L862 512L862 514L870 521L868 523L869 524L868 527L870 530L868 531L862 531L856 536L855 540L855 541L857 539L856 541L854 542L854 546L855 546L860 546L862 544L867 539L865 537L872 539L873 540L874 542L873 545L871 547L869 548L872 543L873 541L870 539L871 542L869 542L867 541L861 548L853 553L855 548L853 548L852 549L851 551L853 551L852 553L855 555L851 556L849 557L849 559L851 557L853 559L851 568L851 571L852 571L854 565L857 563L861 557L865 556L866 554L868 550L866 555L860 567L855 571L847 583L845 588L844 587L843 587L840 592L840 599L843 608L843 611L843 612L842 611L841 612L840 614L843 636L840 647L837 653L835 663L836 664L834 671L821 672L800 668L780 659L777 656L773 640L770 636L765 637L758 641L752 643L748 636L746 632L744 631L738 633L720 633L716 628L710 626L708 623L709 620L707 619L704 619L702 618L692 616L685 611L683 613L672 614L662 620L659 621L655 621L646 624L616 628L609 632L601 634L598 636L594 640L592 645L580 653L579 657L574 663L571 665L568 668L565 673L561 674L555 675L550 679L544 681L535 681L529 684L525 683L515 676L511 675L498 674L487 670L467 672L462 671L442 663L439 663L436 664L429 669L410 670L375 661L370 657L367 657L359 659L355 658L345 652L329 651L321 653L311 657L290 658L287 658L285 656L284 653L284 650L286 639L287 636L289 635L297 633L300 631L302 627L301 623L289 619L268 604L268 595L267 593L258 590L255 587L252 584L250 580L251 575L248 571L248 567L255 565L256 559L258 557L262 557L269 561L273 559L275 558L275 555L271 549L269 548L262 548L258 546L248 536L247 535L243 534L239 539L231 542L220 564L218 566L214 566L210 563L209 559L206 557L205 552L201 545L198 544L188 539L179 542L174 542L169 541L165 537L163 530L161 528L159 528L154 528L144 526L142 523L139 521L140 517L144 515L152 515L156 514L157 513L158 510L157 508L155 507L150 504L145 503L143 502L143 499L140 499L140 498L141 495L145 494L146 493L147 489L148 487L148 485L150 483L153 481L153 477L150 473L145 470L135 467L129 466L126 463L119 455L116 458L115 458L112 455L104 451L99 445L93 440L88 433L83 431L83 429L86 426L87 424L83 416L82 414L84 407L85 393L83 391L82 392L80 396L77 396L76 395L72 388L71 383L68 380L65 375L61 373L56 371L51 367L44 362L39 352L33 344L37 339L52 339L55 335L62 338L67 341L73 340L77 338L78 333L80 333L81 333L80 328L81 326L86 322L90 322L94 324L97 323L102 325L106 324L109 327L111 327L115 321L120 320L122 315L122 309L123 306L125 304L131 303L133 302L132 299L129 293L130 291L134 284L135 276L136 274L142 274L144 273L148 266L152 265L154 262L154 259L151 257L154 248L157 244L162 242L163 240L162 234L168 229L170 222L169 220L167 219L167 218L173 212L179 207L181 202L185 197L185 191L189 180L194 173L200 170L202 167L201 153L203 150L211 142L218 140L219 136L221 133L222 128L228 121L232 120L237 120L240 119L241 118L243 113L246 112L253 116L256 116L263 114L270 108L274 107L275 105L274 102L275 100L281 98L286 90Z","nb":"M1000 369L984 384L983 374L980 385L977 385L970 380L968 381L967 391L965 385L963 387L965 397L960 392L952 396L952 400L958 405L953 408L951 407L951 410L946 413L945 405L941 401L942 389L937 383L936 384L938 388L935 394L936 399L933 402L932 420L937 422L943 418L933 431L937 436L940 431L940 435L943 434L944 437L945 432L948 436L947 440L945 440L947 444L948 454L945 465L942 467L938 468L940 460L938 450L930 443L916 438L906 436L902 439L897 439L892 444L872 453L870 458L868 459L859 453L855 453L855 457L852 460L856 464L847 466L834 463L811 453L806 442L806 439L798 434L800 429L805 425L819 428L827 427L827 420L830 417L828 410L824 407L828 400L833 398L834 392L843 390L843 385L850 382L850 366L871 359L869 347L876 334L876 331L869 323L870 315L867 303L870 296L893 285L895 290L895 303L893 307L894 310L902 304L904 294L911 302L919 292L922 293L921 300L927 302L931 308L934 309L937 307L938 301L943 300L944 294L952 304L955 312L963 308L979 308L984 301L979 301L973 295L971 291L968 291L962 286L961 283L965 282L966 279L965 274L966 257L964 247L961 248L956 241L948 241L942 234L936 233L929 229L933 213L930 208L925 213L921 206L927 202L927 189L931 185L929 176L921 174L919 181L914 182L910 178L908 171L904 169L897 159L894 159L893 162L890 159L886 147L893 136L894 122L898 117L892 112L898 101L892 98L889 89L886 86L881 87L877 92L873 93L867 89L859 79L856 69L853 66L843 65L831 61L829 62L825 74L819 66L821 62L818 59L816 60L812 65L809 64L810 60L814 57L813 50L807 50L800 54L797 52L796 47L788 50L786 49L788 44L786 39L772 36L766 28L758 22L743 21L741 20L741 16L739 16L731 18L721 26L716 23L703 33L686 28L686 33L677 34L667 29L665 32L661 32L663 40L661 43L657 43L652 37L646 47L643 48L616 54L613 70L603 84L599 86L577 88L563 92L516 97L511 100L498 118L480 123L472 111L460 105L455 96L446 91L434 90L428 94L416 97L407 95L395 88L380 92L373 85L352 82L342 87L333 84L320 72L311 69L308 73L304 82L299 85L291 82L290 89L286 90L282 86L285 79L284 76L279 70L274 67L260 69L255 58L248 49L236 49L232 42L231 35L227 34L228 27L221 25L215 27L215 4L219 0L1000 0L1000 369ZM959 406L983 385L962 405L953 413L945 416L959 406ZM286 90L281 98L275 100L274 107L270 108L263 114L256 116L246 112L243 113L240 119L228 121L222 128L218 140L211 142L203 150L201 153L202 167L200 170L194 173L189 180L185 197L179 207L167 218L170 222L168 229L162 234L162 242L157 244L154 248L151 257L154 259L154 262L152 265L148 266L144 273L135 276L134 284L129 293L133 302L123 306L120 320L115 321L109 327L106 324L86 322L81 326L81 333L78 333L75 339L68 341L55 335L52 339L37 339L33 344L26 339L23 340L19 338L13 339L9 337L0 337L0 66L19 55L23 49L26 49L32 45L36 48L41 44L50 24L56 17L56 10L87 4L101 11L109 12L116 15L127 11L131 13L137 7L147 5L154 9L156 14L163 15L165 22L171 31L179 37L195 31L209 31L215 27L225 26L228 27L227 34L231 35L232 42L236 49L248 49L255 58L260 69L274 67L282 73L285 79L282 86L286 90ZM219 0L215 4L215 27L213 29L209 31L195 31L179 37L171 31L165 22L163 15L156 14L154 9L147 5L137 7L131 13L127 11L116 15L109 12L101 11L87 4L59 9L56 10L56 17L50 24L43 41L38 47L36 48L32 45L26 49L23 49L19 55L0 66L0 0L219 0ZM39 352L44 362L56 371L65 375L77 396L80 396L83 391L85 393L82 414L87 424L83 429L83 431L88 433L104 451L115 458L119 455L129 466L145 470L153 477L153 481L148 485L146 493L141 495L140 498L145 503L155 507L157 513L140 517L139 521L144 526L161 528L169 541L179 542L188 539L201 545L206 557L214 566L220 564L231 542L239 539L243 534L248 536L258 546L269 548L275 555L273 559L269 561L262 557L258 557L255 565L248 567L248 571L251 575L252 584L258 590L267 593L268 604L264 606L260 611L259 627L253 628L250 633L244 634L240 636L236 662L239 669L241 679L247 684L248 696L252 708L259 714L263 715L266 719L272 721L281 732L0 732L0 337L9 337L13 339L19 338L23 340L26 339L39 352ZM281 731L272 721L266 719L263 715L259 714L252 708L248 696L247 684L241 679L239 669L236 662L240 636L244 634L250 633L253 628L259 627L260 611L264 606L268 604L289 619L301 623L302 627L300 631L287 636L284 650L285 656L287 658L311 657L329 651L345 652L355 658L370 657L375 661L410 670L429 669L439 663L462 671L487 670L498 674L515 676L525 683L529 684L535 681L544 681L555 675L565 673L580 653L592 645L594 640L601 634L616 628L659 621L672 614L685 611L692 616L707 619L710 626L716 628L720 633L738 633L744 631L746 632L752 643L770 636L777 656L800 668L821 672L834 671L834 690L837 697L833 711L826 718L824 723L817 717L810 715L802 717L794 717L788 723L784 732L281 731ZM646 46L652 37L657 43L661 43L663 40L661 32L665 32L667 29L677 34L686 33L686 28L703 33L716 23L721 26L731 18L741 16L741 20L743 21L758 22L766 28L772 36L786 39L788 44L786 49L788 50L796 47L797 52L800 54L807 50L813 50L814 57L810 60L809 64L812 65L816 60L818 59L821 62L819 66L825 74L829 62L834 61L856 67L859 79L870 92L877 92L881 87L887 86L892 98L898 101L892 112L898 117L894 122L893 136L886 147L890 159L893 162L894 159L897 159L904 169L908 171L910 178L914 182L919 181L921 174L929 176L931 185L927 189L927 202L921 206L925 213L930 208L933 213L929 229L936 233L942 234L948 241L956 241L961 248L964 247L966 257L965 274L966 279L965 282L961 283L962 286L968 291L971 291L973 295L979 301L984 301L981 305L975 308L962 308L955 312L952 304L944 294L943 300L938 301L937 307L933 309L927 302L921 300L922 293L919 292L911 302L904 294L902 304L894 310L893 307L895 303L895 290L893 285L870 296L867 303L870 315L869 323L876 331L876 334L869 347L871 359L850 366L850 382L843 385L843 390L834 392L833 398L828 400L824 407L828 410L830 417L827 420L827 427L819 428L805 425L800 429L798 434L795 429L792 420L785 415L789 411L795 410L794 392L790 383L791 371L787 357L788 349L793 334L789 327L792 326L792 322L796 320L797 311L803 300L802 294L800 290L803 273L791 244L787 225L782 217L780 217L773 215L773 213L764 205L764 203L760 201L758 193L753 183L744 179L738 169L738 157L728 153L724 141L721 140L712 129L709 122L711 122L710 117L704 109L707 107L703 104L703 98L698 94L700 91L697 89L699 85L697 85L694 81L692 82L691 80L693 78L687 72L687 65L679 63L682 60L679 59L677 55L674 57L673 54L664 47L660 48L653 45L646 46Z","riv":[["d","M0 459L6 470L8 471L16 473L27 472L34 476L43 487L44 493L38 501L40 506L48 516L53 519L62 520L65 517L71 518L71 530L83 543L89 544L95 543L105 537L113 535L117 533L122 532L124 528L132 523L140 521L145 527L161 528L163 530L165 537L169 541L178 542L188 539L201 545L206 556L209 559L210 563L216 566L220 564L231 542L238 539L243 534L247 535L258 546L262 547L269 548L275 555L273 559L269 561L262 557L258 557L255 565L248 566L248 571L250 575L250 580L252 584L258 590L267 593L268 604L289 619L301 623L302 627L300 631L287 636L284 650L285 656L290 658L311 657L321 653L329 651"],["d","M329 651L329 651L329 651L329 651"],["d","M329 651L345 652L355 658L359 659L369 657L375 661L410 670L429 669L439 663L462 671L467 672L487 670L498 674L515 676L525 683L529 684L535 681L544 681L550 679L555 675L561 674L565 673L568 668L574 663L580 653L592 645L598 636L616 628L659 621L671 614L683 613L685 611L692 616L704 619L711 615L727 617L737 609L741 607L753 607L759 602L772 599L776 597L778 594L783 581L789 574L787 566L781 563L779 561L781 559L782 548L777 542L771 540L769 538L767 530L762 528L761 523L767 514L769 503L767 497L774 480L773 475L773 466L781 450L782 442L785 439L789 438L797 440L798 436L802 435L806 439L806 442L809 449L813 454L826 459L834 463L847 466L851 466"],["r","M450 43L449 31L453 28L454 26L448 24L447 21L454 9L474 3L481 2L489 6L495 15L502 14L512 18L520 19L523 20L535 19L543 21L555 33L565 30L570 33L574 34L596 49L600 49L609 52L618 54L625 52L643 48L653 45L656 47L657 45L658 48L666 48L673 54L674 57L677 55L679 59L682 60L682 61L679 63L687 65L687 72L693 78L691 80L692 82L694 81L696 85L698 84L699 85L697 89L700 91L698 94L703 98L703 104L707 107L704 109L710 117L711 122L709 122L710 125L718 137L724 141L728 153L738 157L739 159L737 163L738 165L738 169L740 171L744 179L753 183L758 193L760 201L764 203L764 205L773 213L773 215L780 217L781 216L785 223L789 230L788 234L790 236L790 244L801 268L803 275L800 281L801 283L800 284L800 290L802 293L802 300L801 302L801 304L799 305L799 310L797 311L797 316L796 320L792 322L792 326L789 327L793 334L787 349L788 351L787 357L791 370L790 374L791 377L789 379L790 383L794 392L795 410L789 411L785 415L792 420L795 424L795 429L799 435"],["r","M566 265L567 266L567 273L563 286L563 306L565 312L573 317L577 329L577 334L570 356L573 363L573 370L568 377L568 382L564 393L555 394L555 389L545 381L544 377L543 368L545 354L540 352L537 356L525 358L527 360L526 361L525 362L523 359L522 359L515 363L512 367L512 369L510 369L511 373L509 373L509 376L505 379L496 379L494 381L485 381L475 384L446 389L434 392L428 397L428 399L419 412L420 415L418 420L424 431L423 434L424 436L424 445L423 448L421 449L421 453L428 469L428 473L431 478L430 484L428 486L427 490L424 492L418 509L419 512L419 517L422 519L421 521L423 545L426 552L426 560L423 565L423 568L429 579L429 585L432 590L432 595L437 606L442 611L440 615L444 618L451 631L450 636L454 643L456 651L459 659L465 662L469 671"],["r","M555 271L549 271L540 267L534 261L533 256L535 247L535 241L533 237L530 234L507 226L497 226L490 223L486 223L482 225L473 233L462 251L453 272L447 282L438 289L428 294L419 295L409 292L406 296L405 297L405 293L403 293L399 297L397 296L393 300L369 309L368 310L370 314L367 324L368 326L365 340L360 344L355 354L340 359L334 364L329 364L322 368L318 372L307 377L304 377L297 372L286 367L275 368L264 366L252 366L247 363L242 357L240 356L214 357L208 352L203 345L201 344L181 344L177 343L171 345L154 339L144 338L138 332L136 332L122 336L106 336L99 346L94 348L88 346L82 340L68 340L48 330L40 327L30 326L27 323"]]};
+const CITIES=[
+['buc','București',44.43,26.10,1],['cta','Constanța',44.18,28.65,1],['cpl','Câmpulung',45.27,25.05,0],['pit','Pitești',44.86,24.87,0],
+['bv','Brașov',45.65,25.61,1],['sb','Sibiu',45.79,24.15,1],['cj','Cluj-Napoca',46.77,23.60,1],['tm','Timișoara',45.75,21.23,1],
+['or','Oradea',47.07,21.93,1],['cv','Craiova',44.32,23.80,1],['is','Iași',47.16,27.59,1],['sv','Suceava',47.65,26.26,1],
+['gl','Galați',45.44,28.05,0],['tl','Tulcea',45.18,28.80,0],['bm','Baia Mare',47.66,23.58,1],['ms','Târgu Mureș',46.54,24.56,1],
+['bc','Bacău',46.57,26.91,1],['dv','Deva',45.88,22.90,0],['dr','Drobeta',44.63,22.66,0],['ar','Arad',46.18,21.31,1],['fs','Focșani',45.70,27.18,0]
+].map(([k,n,la,lo,air],i)=>({i,k,n,la,lo,air}));
+const CI=Object.fromEntries(CITIES.map(c=>[c.k,c]));
+const MODES={
+ car:{n:'Mașină',ic:'🚗',v:70,f:1.25,lei:0.7,co2:0.17,oh:0,c:'#f2b134'},
+ tren:{n:'Tren',ic:'🚆',v:50,f:1.3,lei:0.22,co2:0.03,oh:0.5,c:'#4fb8ff'},
+ avion:{n:'Avion',ic:'✈️',v:650,f:1,lei:0.3,base:180,co2:0.25,oh:2.5,c:'#e07cff'},
+ vapor:{n:'Vapor',ic:'🚢',v:18,f:1.2,lei:0.08,co2:0.02,oh:0.5,c:'#5fd3c8'},
+ auto:{n:'Autostop',ic:'👍',v:70,f:1.25,lei:0,co2:0.17,oh:1,slow:1.8,c:'#a9b6c3'}
+};
+const ROAD='cpl-pit cpl-bv pit-buc pit-sb pit-cv buc-cta buc-bv buc-cv buc-fs buc-gl cta-tl tl-gl gl-fs fs-bc bc-is is-sv sv-bc sv-bm bv-sb bv-ms bv-bc sb-dv sb-cj ms-cj cj-or cj-bm or-ar or-bm ar-tm tm-dv ar-dv tm-dr dr-cv cv-dv sv-ms';
+const RAIL='cpl-pit pit-buc pit-sb pit-cv buc-cta buc-bv buc-cv buc-fs buc-gl gl-fs fs-bc bc-is is-sv sv-bc bv-sb bv-ms sb-dv sb-cj ms-cj cj-or cj-bm or-ar ar-tm tm-dv ar-dv tm-dr dr-cv cv-dv';
+const AIR='buc-cj buc-tm buc-or buc-is buc-sv buc-bm buc-cta buc-sb buc-bc buc-ms cj-tm cj-is tm-is cj-cta bv-tm bv-cta';
+const SEA='gl-tl tl-cta';
+function hav(a,b){const R=6371,r=Math.PI/180,dl=(b.la-a.la)*r,dn=(b.lo-a.lo)*r;const h=Math.sin(dl/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const LINKS=[];
+[['car',ROAD],['tren',RAIL],['avion',AIR],['vapor',SEA]].forEach(([m,s])=>s.split(' ').forEach(p=>{const [a,b]=p.split('-');LINKS.push({m,a:CI[a].i,b:CI[b].i,d:hav(CI[a],CI[b])})}));
+LINKS.forEach((l,i)=>l.i=i);
+function legOf(l,m){const M=MODES[m];const km=Math.round(l.d*M.f);let h=km/M.v+M.oh;if(M.slow)h=h*M.slow;const lei=Math.round((M.base||0)+km*M.lei);return {km,h,lei,co2:Math.round(km*M.co2)}}
+const MISSIONS=[
+ {a:'cpl',b:'or',lei:420,what:'un colet urgent cu piese de schimb',fact:'Pe kilometru, trenul costă de câteva ori mai puțin decât mașina și poluează mult mai puțin. Dar multe linii de tren din România sunt vechi, așa că trenurile merg încet.'},
+ {a:'tm',b:'tl',lei:480,what:'o cutie cu vaccinuri pentru animalele din Deltă',fact:'Avionul e cel mai rapid pe distanțe lungi, dar pierzi ore la aeroport și poluează cel mai mult pe kilometru.'},
+ {a:'sv',b:'dr',lei:380,what:'un tort de nuntă (nu-l scăpați)',fact:'Vaporul e cel mai lent, dar și cel mai ieftin și mai curat. De-asta marfa grea merge mult pe Dunăre.'}
+];
+const EVENTS=[
+ {k:'snow',ic:'❄️',n:'Ninsoare în munți',d:'Drumurile și trenurile prin Carpați merg mai greu: +3 ore.',dur:8,links:'cpl-bv pit-sb bv-sb sb-dv cv-dv bv-bc sv-ms bv-ms',modes:['car','tren','auto'],add:3},
+ {k:'fog',ic:'🌫️',n:'Ceață pe aeroporturi',d:'Toate zborurile întârzie 3 ore.',dur:6,modes:['avion'],add:3},
+ {k:'strike',ic:'🪧',n:'Grevă la CFR',d:'Trenurile stau pe loc 3 ore.',dur:6,modes:['tren'],add:3},
+ {k:'wind',ic:'🌊',n:'Furtună pe Marea Neagră',d:'Vapoarele nu mai pleacă din port.',dur:8,modes:['vapor'],closed:1,add:2},
+ {k:'jam',ic:'🚧',n:'Ambuteiaj în București',d:'Mașinile care intră sau ies din București: +2 ore.',dur:5,modes:['car','auto'],city:'buc',add:2}
+];
+const EV=Object.fromEntries(EVENTS.map(e=>[e.k,e]));
+const lkey=l=>CITIES[l.a].k+'-'+CITIES[l.b].k;
+function evHits(e,l,m){if(!e.modes.includes(m))return false;
+  if(e.links){const s=e.links.split(' ');return s.includes(lkey(l))||s.includes(CITIES[l.b].k+'-'+CITIES[l.a].k)}
+  if(e.city)return CITIES[l.a].k===e.city||CITIES[l.b].k===e.city;return true}
+function legNow(l,m,evs){const g=legOf(l,m);g.warn=[];
+  for(const a of evs||[]){const e=EV[a.k];if(e&&evHits(e,l,m)){if(e.closed)g.closed=1;else g.h+=e.add;g.warn.push(e.ic)}}return g}
+function optionsAt(c,money,evs){const o=[];
+  LINKS.forEach(l=>{if(l.a!==c&&l.b!==c)return;const to=l.a===c?l.b:l.a;const g=legNow(l,l.m,evs);
+    o.push(Object.assign({key:l.i+':'+l.m,l:l.i,m:l.m,to,can:!g.closed&&g.lei<=money},g));
+    if(l.m==='car'&&money<150){const a=legNow(l,'auto',evs);o.push(Object.assign({key:l.i+':auto',l:l.i,m:'auto',to,can:true},a))}});
+  return o}
+const kmTo=(a,b)=>Math.round(hav(CITIES[a],CITIES[b]));
+function fmtT(t){const m=Math.round((8+t)*60);const d=Math.floor(m/1440)+1,h=Math.floor(m%1440/60),mi=m%60;return (h<10?'0':'')+h+':'+(mi<10?'0':'')+mi+(d>1?' (ziua '+d+')':'')}
+function fmtD(h){const m=Math.round(h*60);const a=Math.floor(m/60),b=m%60;return a?(a+'h'+(b?' '+(b<10?'0':'')+b+'m':'')):b+'m'}
+/* route search: pareto labels on (time, money) */
+function routes(a,b,money,evs,limit){
+  const res=[],done=[],Q=[{c:a,h:0,lei:0,co2:0,p:[]}];let it=0;
+  while(Q.length&&it++<6000){let bi=0;for(let i=1;i<Q.length;i++)if(Q[i].h<Q[bi].h)bi=i;const L=Q.splice(bi,1)[0];
+    if(L.c===b){res.push(L);if(res.length>=(limit||6))break;continue}
+    if(done.some(d=>d.c===L.c&&d.h<=L.h+1e-9&&d.lei<=L.lei))continue;done.push(L);
+    for(const o of optionsAt(L.c,money-L.lei,evs)){if(!o.can||o.m==='auto')continue;if(o.to===a||L.p.some(x=>x.from===o.to))continue;
+      Q.push({c:o.to,h:L.h+o.h,lei:L.lei+o.lei,co2:L.co2+o.co2,p:L.p.concat([{from:L.c,to:o.to,key:o.key}])})}}
+  return res}
+/* ---------- map geometry ---------- */
+function proj(c){return [(c.lo-GEO.L0)*GEO.k*GEO.sx,(GEO.B1-c.la)*GEO.sx]}
+const CXY=CITIES.map(proj);
+function legCurve(li,m,rev){const l=LINKS[li];let A=CXY[l.a],B=CXY[l.b];if(rev){const t=A;A=B;B=t}
+  const dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+  const s=rev?-1:1;
+  if(m==='avion')return {A,B,C:[(A[0]+B[0])/2+nx*len*0.16*s,(A[1]+B[1])/2+ny*len*0.16*s]};
+  if(m==='vapor'){const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;return {A,B,C:[Math.max(mx,A[0],B[0])+len*0.35,my]}}
+  const o=(m==='tren'?5:0)*s;return {A:[A[0]+nx*o,A[1]+ny*o],B:[B[0]+nx*o,B[1]+ny*o]}}
+function curvePt(c,f){if(c.C){const u=1-f;return [u*u*c.A[0]+2*u*f*c.C[0]+f*f*c.B[0],u*u*c.A[1]+2*u*f*c.C[1]+f*f*c.B[1]]}return [c.A[0]+(c.B[0]-c.A[0])*f,c.A[1]+(c.B[1]-c.A[1])*f]}
+function curveD(c){return c.C?`M${c.A[0].toFixed(1)} ${c.A[1].toFixed(1)}Q${c.C[0].toFixed(1)} ${c.C[1].toFixed(1)} ${c.B[0].toFixed(1)} ${c.B[1].toFixed(1)}`:`M${c.A[0].toFixed(1)} ${c.A[1].toFixed(1)}L${c.B[0].toFixed(1)} ${c.B[1].toFixed(1)}`}
+function mapSVG(o){o=o||{};const big=!o.small;
+  let s=`<svg class="map" viewBox="${o.vb||('0 0 '+GEO.W+' '+GEO.H)}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">`;
+  s+=`<rect width="${GEO.W}" height="${GEO.H}" fill="var(--sea)"/><path d="${GEO.nb}" fill="var(--nb)" stroke="var(--nbs)" stroke-width="1"/>`;
+  s+=`<path d="${GEO.ro}" fill="var(--land)" stroke="var(--lands)" stroke-width="2"/>`;
+  GEO.riv.forEach(([t,d])=>{s+=`<path d="${d}" fill="none" stroke="var(--riv)" stroke-width="${t==='d'?3:1.4}" stroke-linecap="round" opacity="${t==='d'?.9:.6}"/>`});
+  s+='<g class="links">';
+  LINKS.forEach(l=>{const c=legCurve(l.i,l.m);const st=l.m==='car'?'stroke="var(--road)" stroke-width="2.4"':l.m==='tren'?'stroke="var(--rail)" stroke-width="2" stroke-dasharray="7 5"':l.m==='avion'?'stroke="var(--air)" stroke-width="1.3" stroke-dasharray="2 6" stroke-linecap="round"':'stroke="var(--ship)" stroke-width="2.2" stroke-dasharray="10 6"';
+    s+=`<path id="${o.pre||''}L${l.i}" d="${curveD(c)}" fill="none" ${st} class="lk m-${l.m}"/>`});
+  s+='</g><g class="trails"></g><g class="cities">';
+  CITIES.forEach(c=>{const [x,y]=CXY[c.i];const r=big?6:9;
+    s+=`<g class="ct" id="${o.pre||''}C${c.i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${r}" fill="var(--city)" stroke="var(--cityS)" stroke-width="2"/>${c.air&&big?'<text class="ap" x="8" y="-7">✈</text>':''}<text class="cn" x="0" y="${big?-12:-15}" text-anchor="middle">${c.n}</text></g>`});
+  s+='</g><g class="marks"></g><g class="toks"></g></svg>';return s}
+const $=id=>document.getElementById(id);
+const QS=new URLSearchParams(location.search);
+const LOCAL=QS.get('local')==='1';
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const TEAMS=[{k:'r',n:'Fulgerul',ic:'⚡',c:'#ff6b6b'},{k:'b',n:'Vulturii',ic:'🦅',c:'#4fb8ff'},{k:'g',n:'Melcii Turbo',ic:'🐌',c:'#5fd38a'},{k:'y',n:'Rapid Cargo',ic:'📦',c:'#f2b134'}];
+const DECIDE_S=20,SAB_H=2;
+const SABTXT={car:'Poliția i-a oprit la control.',auto:'Nu-i mai ia nimeni la autostop.',tren:'Trenul a stat în câmp.',avion:'Le-au pierdut bagajele pe aeroport.',vapor:'Vaporul s-a împotmolit.',idle:'Le-a dispărut harta, pleacă mai târziu.'};
+function makeNet(room,b,sub,onMsg,onStatus){
+  const base='cursaro/'+room;
+  if(LOCAL){const bc=new BroadcastChannel('cursaro-'+room);bc.onmessage=e=>{if(e.data&&e.data.t===sub)onMsg(e.data.m)};setTimeout(()=>onStatus('ok'),60);
+    return {pub(t,m){bc.postMessage({t,m})},end(){bc.close()}}}
+  if(!window.mqtt){onStatus('bad');return {pub(){},end(){}}}
+  const c=mqtt.connect(BROKERS[b]||BROKERS[0],{clientId:'c'+Math.random().toString(36).slice(2,10),clean:true,reconnectPeriod:2000,connectTimeout:8000,keepalive:30});
+  c.on('connect',()=>{c.subscribe(base+'/'+sub);onStatus('ok')});
+  c.on('reconnect',()=>onStatus('wait'));c.on('offline',()=>onStatus('bad'));c.on('error',()=>onStatus('bad'));
+  c.on('message',(tp,pl)=>{try{onMsg(JSON.parse(pl.toString()))}catch(e){}});
+  return {pub(t,m,retain){if(c.connected)c.publish(base+'/'+t,JSON.stringify(m),{qos:0,retain:!!retain})},end(){try{c.end(true)}catch(e){}}}}
+function landing(){$('land').hidden=false;const inp=$('codeIn');
+  const go=()=>{const v=inp.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');const m=v.match(/^([A-Z]{4})-?(\d)?$/);if(!m){$('landErr').textContent='Codul are 4 litere, de exemplu KXPM.';return}
+    const u=new URL(location.href);u.search='';u.searchParams.set('j',m[1]);if(m[2])u.searchParams.set('b',m[2]);if(LOCAL)u.searchParams.set('local','1');location.href=u.toString()};
+  $('joinBtn').onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  $('hostBtn').onclick=()=>{const u=new URL(location.href);u.search='';u.searchParams.set('host','1');if(LOCAL)u.searchParams.set('local','1');location.href=u.toString()}}
+function boot(){const j=(QS.get('j')||'').toUpperCase();
+  if(j){phoneMain(j,+(QS.get('b')||0));return}
+  if(QS.get('host')==='1'){hostMain();return}
+  landing()}
+function phoneMain(room,b){
+  $('ph').hidden=false;
+  let id=store.get('cursa_id');if(!id){id=Math.random().toString(36).slice(2,10);store.set('cursa_id',id)}
+  let S=null,deadline=0,myVote=null,voteKey='',lastKey='',sabOpen=false,toast='',toastT=0,lastMsg=0;
+  const body=$('pBody'),pill=$('pNet');
+  const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+  function status(s){pill.className='pill '+(s==='ok'?'ok':s==='bad'?'bad':'');pill.textContent=s==='ok'?'● conectat':s==='bad'?'● fără net':'● reconectare'}
+  const net=makeNet(room,b,'h',m=>{if(!m||m.room!==room)return;S=m;deadline=performance.now()+(m.left||0)*1000;
+    if(m.msg&&m.msg.seq!==lastMsg){if(lastMsg)buzz(60);lastMsg=m.msg.seq}render()},status);
+  setInterval(()=>{if(!S||S.pl[id]===undefined)net.pub('p',{t:'j',id})},2000);setTimeout(()=>net.pub('p',{t:'j',id}),400);
+  const ti=()=>S&&S.pl[id]!==undefined?S.pl[id]:-1;
+  const M=()=>MISSIONS[S.mi];
+  function head(){const i=ti();if(i<0){$('pTeam').textContent='Intri în joc…';$('pSub').textContent='Cod '+room;return}
+    const T=TEAMS[i];$('ph').style.setProperty('--tc',T.c);$('pBadge').textContent=T.ic;$('pTeam').textContent=T.n;
+    const n=Object.values(S.pl).filter(x=>x===i).length;$('pSub').textContent=`${n} ${n===1?'jucător':'jucători'} în echipă · ${S.T[i].pts} puncte`}
+  function stats(t){return `<div class="stats"><div><small>Bani</small><b>${t.money} lei</b></div><div><small>Ora</small><b id="pClk">${fmtT(S.clock).split(' ')[0]}</b></div><div><small>CO₂</small><b>${t.co2} kg</b></div></div>`}
+  function mini(t,opts){const D=CI[M().b].i;const pts=[CXY[t.pos],CXY[D],...opts.map(o=>CXY[o.to])];
+    let x0=Math.min(...pts.map(p=>p[0]))-70,x1=Math.max(...pts.map(p=>p[0]))+70,y0=Math.min(...pts.map(p=>p[1]))-50,y1=Math.max(...pts.map(p=>p[1]))+50;
+    const w=Math.max(x1-x0,(y1-y0)*1.6),h=w/1.6,cx=(x0+x1)/2,cy=(y0+y1)/2;const vb=`${(cx-w/2).toFixed(0)} ${(cy-h/2).toFixed(0)} ${w.toFixed(0)} ${h.toFixed(0)}`;
+    let s=mapSVG({small:1,vb,pre:'m'});const fs=(w/24).toFixed(1);
+    const me=CXY[t.pos],d=CXY[D];
+    s=s.replace('<g class="marks"></g>',`<g class="marks"><circle cx="${d[0]}" cy="${d[1]}" r="${fs*0.9}" fill="none" stroke="#fff" stroke-width="${fs/5}"/><text x="${d[0]+fs*.6}" y="${d[1]+fs*1.6}" font-size="${fs*1.5}">🏁</text><circle cx="${me[0]}" cy="${me[1]}" r="${fs*0.75}" fill="${TEAMS[ti()].c}" stroke="#0b1016" stroke-width="${fs/6}"/></g>`);
+    return `<div class="mini" style="--fs:${fs}px">${s.replace('class="map"',`class="map" style="font-size:${fs}px"`)}</div>`}
+  function sabPanel(){const i=ti(),t=S.T[i];if(!(S.ph==='decide'||S.ph==='run'))return '';
+    const targets=S.T.map((x,j)=>j).filter(j=>j!==i);
+    return `<div class="sab"><button class="sabb" id="sabB" ${t.cards>0?'':'disabled'}>💣 Sabotează altă echipă (${t.cards} rămase)</button>
+      ${sabOpen&&t.cards>0?`<div class="tg">${targets.map(j=>{const x=S.T[j];return `<button data-t="${j}" style="--c:${TEAMS[j].c}" ${x.arr||x.dnf?'disabled':''}>${TEAMS[j].ic} ${TEAMS[j].n}</button>`}).join('')}</div><div class="ph-sub" style="font-size:.85rem">Echipa aleasă pierde ${SAB_H} ore.</div>`:''}
+      <div class="toast">${performance.now()-toastT<4000?toast:''}</div></div>`}
+  function standings(){const D=CI[M().b].i;const ord=S.T.map((t,j)=>{let r=t.arr?-1e6+t.arr.r:t.dnf?1e9:kmTo(t.mv?t.mv.to:t.pos,D)+(t.mv?0:1);return {j,r,t}}).sort((a,b)=>a.r-b.r);
+    return `<div class="kick">Cine e mai aproape</div><div class="lb">${ord.map(({j,t})=>`<div class="${j===ti()?'me':''}"><span>${TEAMS[j].ic}</span><b>${TEAMS[j].n}</b><span>${t.arr?'🏁 locul '+t.arr.r:t.dnf?'⌛':kmTo(t.mv?t.mv.to:t.pos,D)+' km'}</span></div>`).join('')}</div>`}
+  function render(){if(!S)return;head();const i=ti();
+    const key=[S.ph,S.mi,i,S.dec.join(','),i>=0?JSON.stringify(S.T[i].mv)+S.T[i].pos+S.T[i].money+S.T[i].cards+!!S.T[i].arr:'',S.T.map(t=>t.arr?t.arr.r:t.dnf?'d':(t.mv?t.mv.to:t.pos)).join(','),sabOpen,voteKey,JSON.stringify(S.vt),S.ev.map(e=>e.k).join(),(performance.now()-toastT<4000)?toast:''].join('|');
+    if(key!==lastKey){lastKey=key;build()}
+    const c=$('pClk');if(c)c.textContent=fmtT(S.clock).split(' ')[0];
+    const bar=$('pTime');if(bar){const left=Math.max(0,(deadline-performance.now())/1000);bar.style.width=(left/(S.tot||20)*100)+'%';const tt=$('pTT');if(tt)tt.textContent=Math.ceil(left)}}
+  setInterval(render,250);
+  function build(){const i=ti();
+    if(i<0){body.innerHTML=`<div class="look">Te bag într-o echipă…</div>`;return}
+    const T=TEAMS[i],t=S.T[i],Mi=M();
+    if(S.ph==='lobby'||S.ph==='rules'){body.innerHTML=`<div class="kick">Ești în joc</div><h2 class="ph-q">${T.ic} Echipa ${T.n}</h2><div class="note goal">Găsiți-vă colegii din echipa <b>${T.n}</b>: votați împreună pe drum.</div>
+      <div class="note">📦 Duceți coletul primii în orașul cu 🏁<br>🚗🚆✈️🚢 În fiecare oraș votați unde mergeți și cu ce<br>💰 Aveți buget limitat<br>💣 Aveți 2 sabotaje pe misiune</div><div class="look">Uitați-vă pe proiector ⬆</div>`;return}
+    if(S.ph==='intro'){body.innerHTML=`<div class="kick">Misiunea ${S.mi+1} din ${MISSIONS.length}</div><h2 class="ph-q">${CITIES[CI[Mi.a].i].n} → ${CITIES[CI[Mi.b].i].n} 🏁</h2><p class="ph-sub">Duceți ${esc(Mi.what)}.</p>${stats(t)}<div class="look">Pregătiți-vă, începe imediat</div>`;return}
+    if(S.ph==='decide'&&S.dec.includes(i)){
+      const opts=optionsAt(t.pos,t.money,S.ev);const D=CI[Mi.b].i;
+      if(voteKey&&!opts.some(o=>o.key===voteKey&&o.can))voteKey='';
+      const groups={};opts.forEach(o=>{(groups[o.to]=groups[o.to]||[]).push(o)});
+      const order=Object.keys(groups).map(Number).sort((a,b)=>(a===D?-1:b===D?1:kmTo(a,D)-kmTo(b,D)));
+      const counts={};Object.keys(S.vt).forEach(pid=>{if(S.pl[pid]===i){const k=S.vt[pid];counts[k]=(counts[k]||0)+1}});
+      body.innerHTML=`<div class="kick">Votați · ${CITIES[t.pos].n}</div><h2 class="ph-q">Unde mergeți și cu ce?</h2><div class="row" style="display:flex;gap:10px;align-items:center"><div class="tbar" style="flex:1"><i id="pTime"></i></div><b id="pTT" style="font-family:var(--fh)">20</b></div>
+      ${stats(t)}${t.pen?`<div class="note" style="border-color:var(--bad)">💣 Ați fost sabotați: plecați cu ${t.pen} ore mai târziu.</div>`:''}${mini(t,opts)}
+      ${order.map(to=>`<div class="dest"><h4>${to===D?'<span class="win">🏁 '+CITIES[to].n+'</span>':CITIES[to].n}<small>${to===D?'destinația!':kmTo(to,D)+' km până la 🏁'}</small></h4><div class="mo">${groups[to].map(o=>`<button class="mb${voteKey===o.key?' sel':''}" data-k="${o.key}" ${o.can?'':'disabled'}><span class="i">${MODES[o.m].ic}</span><span class="t"><b>${fmtD(o.h)}${o.warn.length?' <span class="w">'+o.warn.join('')+'</span>':''}</b><span>${o.closed?'închis':o.lei+' lei'} · ${o.co2} kg CO₂</span></span>${counts[o.key]?`<span class="vc">${counts[o.key]}</span>`:''}</button>`).join('')}</div></div>`).join('')}
+      <p class="ph-sub" style="font-size:.88rem">Câștigă varianta cu cele mai multe voturi din echipă. Dacă nu votează nimeni, alege calculatorul.</p>${sabPanel()}`;
+      body.querySelectorAll('.mb').forEach(bt=>bt.onclick=()=>{voteKey=bt.dataset.k;buzz(15);net.pub('p',{t:'v',id,key:voteKey});render()});
+      bindSab();return}
+    if(S.ph==='decide'||S.ph==='run'){let st;
+      if(t.arr)st=`<div class="kick">Gata!</div><h2 class="ph-q">🏁 Ați ajuns! Locul ${t.arr.r}</h2><p class="ph-sub">Ați ajuns la ${fmtT(t.arr.t)}. Mai puteți sabota pe cei care vin din urmă.</p>`;
+      else if(t.dnf)st=`<h2 class="ph-q">⌛ N-ați ajuns la timp</h2>`;
+      else if(t.mv){const Mo=MODES[t.mv.m];st=`<div class="kick">Pe drum</div><h2 class="ph-q">${Mo.ic} Spre ${CITIES[t.mv.to].n}</h2><p class="ph-sub">${t.mv.t0>S.clock?'Plecați la '+fmtT(t.mv.t0)+', ':''}Ajungeți la <b>${fmtT(t.mv.t1)}</b>. Acolo votați din nou.</p>`}
+      else st=`<div class="kick">${CITIES[t.pos].n}</div><h2 class="ph-q">Așteptați…</h2><p class="ph-sub">Alte echipe votează acum.</p>`;
+      body.innerHTML=st+stats(t)+(S.ev.length?`<div class="note">${S.ev.map(a=>EV[a.k].ic+' '+EV[a.k].n).join('<br>')}</div>`:'')+sabPanel()+standings();bindSab();return}
+    if(S.ph==='mres'){body.innerHTML=`<div class="kick">Misiunea ${S.mi+1} gata</div><h2 class="ph-q">${t.arr?'🏁 Locul '+t.arr.r:'⌛ N-ați ajuns la timp'}</h2><div class="stats"><div><small>Puncte acum</small><b>+${t.mp}</b></div><div><small>Total</small><b>${t.pts}</b></div><div><small>CO₂</small><b>${t.co2} kg</b></div></div><div class="note">💡 ${esc(Mi.fact)}</div><div class="look">Clasamentul e pe proiector ⬆</div>`;return}
+    if(S.ph==='final'){const ord=S.T.map((x,j)=>j).sort((a,b)=>S.T[b].pts-S.T[a].pts);const top=S.T[ord[0]].pts;
+      body.innerHTML=`<div class="kick">Final</div><h2 class="ph-q">${t.pts===top?'🏆 Ați câștigat!':'Locul '+(ord.indexOf(i)+1)}</h2><div class="lb">${ord.map((j,k)=>`<div class="${j===i?'me':''}"><span>${k+1}.</span><b>${TEAMS[j].ic} ${TEAMS[j].n}</b><span>${S.T[j].pts} p</span></div>`).join('')}</div><p class="ph-sub">Mulțumim că ați jucat!</p>`}}
+  function bindSab(){const sb=$('sabB');if(sb)sb.onclick=()=>{sabOpen=!sabOpen;lastKey='';render()};
+    body.querySelectorAll('.tg button').forEach(bt=>bt.onclick=()=>{const j=+bt.dataset.t;net.pub('p',{t:'s',id,tg:j});sabOpen=false;toast=`💣 Sabotaj trimis spre ${TEAMS[j].n}!`;toastT=performance.now();buzz([30,40,80]);lastKey='';render()})}
+}
+function hostMain(){
+  $('host').hidden=false;
+  const AB='ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const room=QS.get('room')||Array.from({length:4},()=>AB[Math.floor(Math.random()*AB.length)]).join('');
+  let broker=+(QS.get('b')||0),net=null,netOk=false;
+  const G={room,ph:'lobby',mi:0,clock:0,cut:null,T:TEAMS.map(()=>({pos:0,mv:null,money:0,co2:0,arr:null,dnf:false,cards:2,pts:0,mp:0,pen:0,path:[],sabT:0})),ev:[],pl:{},vt:{},vtT:{},dec:[],msg:null,seq:0,paused:false};
+  let decEnd=0,decTot=DECIDE_S,runSpeed=0,lastPub=0,phT=null,logs=[];
+  const mis=()=>MISSIONS[G.mi];
+  const dest=()=>CI[mis().b].i;
+  const humans=ti=>Object.values(G.pl).filter(x=>x===ti).length;
+  /* ---------- network ---------- */
+  function connect(){if(net)net.end();netOk=false;
+    net=makeNet(room,broker,'p',onMsg,s=>{if(s==='ok'){netOk=true;pub(true)}});
+    if(!LOCAL)setTimeout(()=>{if(!netOk&&broker<BROKERS.length-1){broker++;connect();if(G.ph==='lobby')showLobby()}},9000)}
+  function stateMsg(){const left=G.ph==='decide'?Math.max(0,(decEnd-performance.now())/1000):0;
+    return {room,ph:G.ph,mi:G.mi,clock:+G.clock.toFixed(3),cut:G.cut,left,tot:decTot,dec:G.dec,ev:G.ev,pl:G.pl,vt:G.vt,msg:G.msg,paused:G.paused,
+      T:G.T.map(t=>({pos:t.pos,mv:t.mv,money:t.money,co2:t.co2,arr:t.arr,dnf:t.dnf,cards:t.cards,pts:t.pts,mp:t.mp,pen:t.pen}))}}
+  function pub(force){const now=performance.now();if(!force&&now-lastPub<450)return;lastPub=now;if(net)net.pub('h',stateMsg(),true)}
+  function onMsg(m){if(!m||!m.id)return;
+    if(m.t==='j'){if(G.pl[m.id]===undefined){const c=TEAMS.map((_,i)=>humans(i));const mn=Math.min(...c);const opts=c.map((v,i)=>v===mn?i:-1).filter(i=>i>=0);G.pl[m.id]=opts[Math.floor(Math.random()*opts.length)];if(G.ph==='lobby')showLobby();drawSide()}pub(true);return}
+    const ti=G.pl[m.id];if(ti===undefined)return;
+    if(m.t==='v'&&G.ph==='decide'&&G.dec.includes(ti)){const t=G.T[ti];const o=optionsAt(t.pos,t.money,G.ev).find(x=>x.key===m.key);if(!o||!o.can)return;
+      if(G.vt[m.id]!==m.key){G.vt[m.id]=m.key;G.vtT[m.id]=performance.now()}
+      const need=G.dec.filter(i=>humans(i)>0);const all=need.every(i=>Object.keys(G.pl).filter(id=>G.pl[id]===i).every(id=>G.vt[id]));
+      if(all)decEnd=Math.min(decEnd,performance.now()+1500);drawSide();pub(true);return}
+    if(m.t==='s')sabotage(ti,+m.tg)}
+  /* ---------- map ---------- */
+  $('mapBox').innerHTML=mapSVG({});
+  const svg=$('mapBox').querySelector('svg'),gTr=svg.querySelector('.trails'),gTok=svg.querySelector('.toks'),gMk=svg.querySelector('.marks');
+  const NS='http://www.w3.org/2000/svg';
+  const toks=TEAMS.map((T,i)=>{const g=document.createElementNS(NS,'g');g.setAttribute('class','tok');g.innerHTML=`<circle r="17" fill="${T.c}" stroke="#0b1016" stroke-width="3"/><text text-anchor="middle" dy="7">${T.ic}</text>`;gTok.appendChild(g);return g});
+  const OFF=[[-9,-9],[9,-9],[-9,9],[9,9]];
+  function teamXY(i){const t=G.T[i];if(t.mv&&G.clock>t.mv.t0){const f=Math.min(1,(G.clock-t.mv.t0)/(t.mv.t1-t.mv.t0));const rev=LINKS[t.mv.l].a!==t.mv.from;return curvePt(legCurve(t.mv.l,t.mv.m,rev),f)}return CXY[t.pos]}
+  function drawMarks(){const M=mis();const a=CXY[CI[M.a].i],b=CXY[CI[M.b].i];
+    gMk.innerHTML=`<circle class="goalp" cx="${b[0]}" cy="${b[1]}" r="14" fill="none" stroke="#fff" stroke-width="3"/><text x="${b[0]+12}" y="${b[1]+30}" font-size="30">🏁</text><circle cx="${a[0]}" cy="${a[1]}" r="12" fill="none" stroke="var(--good)" stroke-width="3"/>`}
+  function drawTrails(){let s='';G.T.forEach((t,i)=>{const o=OFF[i];const segs=t.path.slice();if(t.mv)segs.push(t.mv);
+    segs.forEach(p=>{const rev=LINKS[p.l].a!==p.from;const c=legCurve(p.l,p.m,rev);const sh=x=>[x[0]+o[0]*.35,x[1]+o[1]*.35];const cc={A:sh(c.A),B:sh(c.B)};if(c.C)cc.C=sh(c.C);
+      s+=`<path d="${curveD(cc)}" fill="none" stroke="${TEAMS[i].c}" stroke-width="4.5" stroke-linecap="round" opacity="${p===t.mv?.55:.9}" ${p===t.mv?'stroke-dasharray="8 6"':''}/>`})});gTr.innerHTML=s}
+  function drawToks(){G.T.forEach((t,i)=>{const p=teamXY(i),o=OFF[i];toks[i].setAttribute('transform',`translate(${(p[0]+o[0]).toFixed(1)} ${(p[1]+o[1]).toFixed(1)})`);
+    const m=t.mv&&G.clock>=t.mv.t0?t.mv.m:null;toks[i].querySelector('text').textContent=t.arr?'🏁':m?MODES[m].ic:TEAMS[i].ic;toks[i].style.opacity=t.dnf?.35:1})}
+  /* ---------- side panel ---------- */
+  function statusOf(i){const t=G.T[i];
+    if(t.arr)return `🏁 A ajuns la <b>${fmtT(t.arr.t)}</b> · locul <b>${t.arr.r}</b>`;
+    if(t.dnf)return '⌛ N-a ajuns la timp';
+    if(G.ph==='decide'&&G.dec.includes(i)){const ids=Object.keys(G.pl).filter(id=>G.pl[id]===i);const v=ids.filter(id=>G.vt[id]).length;return `📍 În <b>${CITIES[t.pos].n}</b> — ${ids.length?`votează (${v}/${ids.length})`:'se gândește…'}`}
+    if(t.mv){const M=MODES[t.mv.m];return t.mv.t0>G.clock+1e-6?`⏳ Pleacă la ${fmtT(t.mv.t0)} cu ${M.ic} spre <b>${CITIES[t.mv.to].n}</b>`:`${M.ic} Spre <b>${CITIES[t.mv.to].n}</b> · ajunge la ${fmtT(t.mv.t1)}`}
+    return `📍 În <b>${CITIES[t.pos].n}</b>`}
+  function drawSide(){if(G.ph==='lobby'||G.ph==='rules'){$('teamsL').innerHTML='';return}
+    $('teamsL').innerHTML=G.T.map((t,i)=>{const T=TEAMS[i];return `<div class="tc${G.ph==='decide'&&G.dec.includes(i)?' dec':''}${t.arr?' fin':''}" style="--c:${T.c}"><div class="h"><span>${T.ic}</span><b>${T.n}</b><span class="pt">${t.pts} p</span></div><div class="s">${statusOf(i)}</div><div class="r"><span>💰 <b>${t.money}</b> lei</span><span>💨 <b>${t.co2}</b> kg CO₂</span><span>💣 <b>${t.cards}</b></span><span>👥 ${humans(i)||'bot'}</span></div></div>`}).join('');
+    $('log').innerHTML=logs.slice(-7).map(x=>`<div>${x}</div>`).join('');
+    $('evs').innerHTML=G.ev.map(a=>{const e=EV[a.k];return `<div>${e.ic} ${e.n} · până la ${fmtT(a.u)}</div>`}).join('');
+    $('dbarW').hidden=G.ph!=='decide'}
+  function log(s){logs.push(`<span style="color:var(--soft)">${fmtT(G.clock).split(' ')[0]}</span> ${s}`)}
+  let banT=null;
+  function banner(t,s,cls,ms){const b=$('banner');b.className=cls||'';b.querySelector('b').textContent=t;b.querySelector('span').textContent=s||'';clearTimeout(banT);banT=setTimeout(()=>b.classList.add('off'),ms||3500);G.msg={seq:++G.seq,t,s};pub(true)}
+  /* ---------- overlay screens ---------- */
+  const ov=$('ov');
+  function joinURL(){const u=new URL(location.href);u.search='';u.searchParams.set('j',room);if(broker)u.searchParams.set('b',broker);if(LOCAL)u.searchParams.set('local','1');return u.toString()}
+  function qrSVG(){try{const q=qrcode(0,'M');q.addData(joinURL());q.make();return q.createSvgTag({cellSize:6,margin:0,scalable:true})}catch(e){return '<div style="color:#000;padding:20px">QR indisponibil</div>'}}
+  function teams4(){return `<div class="teams4">${TEAMS.map((T,i)=>`<div style="--c:${T.c}"><b>${T.ic} ${T.n}</b><span>${humans(i)}</span><br><small>${humans(i)?'jucători':'bot până intră cineva'}</small></div>`).join('')}</div>`}
+  function showLobby(){G.ph='lobby';ov.hidden=false;$('mis').hidden=true;$('clock').hidden=true;
+    ov.innerHTML=`<div class="card"><div class="hk">Joc pe echipe · proiect transporturi</div><h1>Cursa prin <span>România</span></h1>
+    <div class="lob"><div class="qr">${qrSVG()}</div><div><p class="lead">Scanați codul QR sau intrați pe site și scrieți codul:</p><div class="codebig">${room}${broker?'-'+broker:''}</div><p class="lead" style="font-size:1rem;margin:0">${esc(joinURL().replace(/^https?:\/\//,''))}</p>${teams4()}
+    <div class="row" style="margin-top:22px"><button class="btn" id="goRules">Începem ▶</button><span style="color:var(--soft)">${Object.keys(G.pl).length} jucători conectați</span></div></div></div></div>`;
+    $('goRules').onclick=showRules;pub(true)}
+  function showRules(){G.ph='rules';ov.hidden=false;
+    ov.innerHTML=`<div class="card"><div class="hk">Cum se joacă</div><h1>Reguli</h1><div class="rules">
+    <div><b>📦 Duceți coletul</b>Fiecare echipă pleacă din același oraș și trebuie să ajungă în orașul cu 🏁. Prima echipă care ajunge câștigă misiunea.</div>
+    <div><b>🗳️ Votați pe telefon</b>În fiecare oraș alegeți unde mergeți și cu ce: 🚗 mașină, 🚆 tren, ✈️ avion sau 🚢 vapor. Câștigă varianta cu cele mai multe voturi din echipă.</div>
+    <div><b>💰 Bani vs. timp</b>Avionul e rapid dar scump, trenul e ieftin dar lent. Dacă rămâneți fără bani, mergeți doar cu 👍 autostopul.</div>
+    <div><b>💣 Sabotaj</b>Fiecare echipă are 2 sabotaje pe misiune: întârziați altă echipă cu 2 ore. Le puteți folosi oricând.</div>
+    <div><b>⚠️ Surprize</b>Ninsoare, ceață, greve, ambuteiaje: unele drumuri devin mai lente pe parcurs.</div>
+    <div><b>🏆 Puncte</b>Locul 1 = 3 p, locul 2 = 2 p, locul 3 = 1 p. Cine poluează cel mai puțin dintre cei care ajung ia +1 p. 3 misiuni, câștigă cine are cele mai multe puncte.</div>
+    </div><button class="btn" id="goM">Misiunea 1 ▶</button></div>`;$('goM').onclick=()=>{G.mi=0;intro()};drawSide();pub(true)}
+  function intro(){const M=mis();G.ph='intro';G.clock=0;G.cut=null;G.ev=[];G.vt={};logs=[];
+    G.T.forEach(t=>Object.assign(t,{pos:CI[M.a].i,mv:null,money:M.lei,co2:0,arr:null,dnf:false,cards:2,pen:0,path:[],mp:0}));
+    ov.hidden=false;$('mis').hidden=false;$('clock').hidden=false;
+    $('mis').innerHTML=`<div class="hk">Misiunea ${G.mi+1} din ${MISSIONS.length}</div><h2>${CI[M.a].n} → ${CI[M.b].n} 🏁</h2><p>Duceți ${esc(M.what)} · buget ${M.lei} lei / echipă</p>`;
+    ov.innerHTML=`<div class="card" style="max-width:820px"><div class="hk">Misiunea ${G.mi+1} din ${MISSIONS.length}</div><h1>${CI[M.a].n} → <span>${CI[M.b].n}</span></h1><p class="lead">Duceți ${esc(M.what)}. Aveți <b>${M.lei} lei</b> de echipă. Distanța în linie dreaptă: ${kmTo(CI[M.a].i,CI[M.b].i)} km.</p><button class="btn" id="goD">Start! ▶</button> <span id="cd" style="color:var(--soft);margin-left:10px"></span></div>`;
+    drawMarks();drawTrails();drawToks();drawSide();$('clk').textContent=fmtT(0);
+    let n=12;$('cd').textContent=`pornește singur în ${n} s`;clearInterval(phT);phT=setInterval(()=>{if(G.paused)return;n--;const c=$('cd');if(c)c.textContent=`pornește singur în ${n} s`;if(n<=0){clearInterval(phT);startDecide()}},1000);
+    $('goD').onclick=()=>{clearInterval(phT);startDecide()};pub(true)}
+  /* ---------- decide ---------- */
+  function startDecide(){ov.hidden=true;G.dec=G.T.map((t,i)=>i).filter(i=>{const t=G.T[i];return !t.arr&&!t.dnf&&!t.mv});
+    if(!G.dec.length)return startRun();
+    G.ph='decide';G.vt={};G.vtT={};decTot=G.clock===0?DECIDE_S+10:DECIDE_S;decEnd=performance.now()+decTot*1000;
+    if(G.dec.every(i=>!humans(i))){decTot=1.4;decEnd=performance.now()+1400}
+    G.dec.forEach(i=>{if(!humans(i))botSab(i)});drawSide();pub(true)}
+  function botPick(i){const t=G.T[i];const r=routes(t.pos,dest(),t.money,G.ev,3);
+    if(r.length){const p=r[Math.random()<.7||r.length<2?0:1].p[0];return p.key}
+    const o=optionsAt(t.pos,t.money,G.ev).filter(x=>x.can);if(!o.length)return null;
+    o.sort((a,b)=>kmTo(a.to,dest())-kmTo(b.to,dest())||a.h-b.h);return o[0].key}
+  function endDecide(){G.dec.forEach(i=>{const t=G.T[i];const ids=Object.keys(G.pl).filter(id=>G.pl[id]===i&&G.vt[id]);let key=null;
+      if(ids.length){const c={},first={};ids.forEach(id=>{const k=G.vt[id];c[k]=(c[k]||0)+1;first[k]=Math.min(first[k]||1e15,G.vtT[id])});key=Object.keys(c).sort((a,b)=>c[b]-c[a]||first[a]-first[b])[0]}
+      const ok=key&&optionsAt(t.pos,t.money,G.ev).find(x=>x.key===key&&x.can);if(!ok)key=botPick(i);if(key)depart(i,key)});
+    G.dec=[];startRun()}
+  function depart(i,key){const t=G.T[i];const o=optionsAt(t.pos,t.money,G.ev).find(x=>x.key===key);if(!o)return;
+    const t0=G.clock+t.pen;t.pen=0;t.mv={l:o.l,m:o.m,from:t.pos,to:o.to,t0,t1:t0+o.h};t.money-=o.lei;t.co2+=o.co2;
+    log(`${TEAMS[i].ic} <b>${TEAMS[i].n}</b>: ${MODES[o.m].ic} ${CITIES[t.pos].n} → ${CITIES[o.to].n} (${fmtD(o.h)}, ${o.lei} lei)`)}
+  /* ---------- run ---------- */
+  function nextT(){let n=Infinity;G.T.forEach(t=>{if(t.mv&&!t.arr)n=Math.min(n,t.mv.t1)});if(G.cut!==null)n=Math.min(n,G.cut);return n}
+  function startRun(){G.ph='run';
+    if(G.clock>0.5&&G.T.some(t=>t.mv&&!t.arr)&&Math.random()<.38)randomEvent();
+    G.T.forEach((t,i)=>{if(!humans(i))botSab(i)});
+    const n=nextT();if(!isFinite(n))return endMission();
+    const span=Math.max(.01,n-G.clock);const dur=Math.max(1.6,Math.min(5,span*.55));runSpeed=span/dur;drawTrails();drawSide();pub(true)}
+  function randomEvent(){const free=EVENTS.filter(e=>!G.ev.some(a=>a.k===e.k));if(!free.length)return;const e=free[Math.floor(Math.random()*free.length)];
+    G.ev.push({k:e.k,u:G.clock+e.dur});
+    G.T.forEach((t,i)=>{if(t.mv&&!t.arr){const l=LINKS[t.mv.l];if(evHits(e,l,t.mv.m)){t.mv.t1+=e.add;if(t.mv.t0>G.clock)t.mv.t0+=e.add}}});
+    log(`${e.ic} <b>${e.n}</b>: ${e.d}`);banner(e.ic+' '+e.n,e.d,'',4200)}
+  function sabotage(ti,tg){const t=G.T[ti],v=G.T[tg];if(!(G.ph==='decide'||G.ph==='run'))return;if(!v||tg===ti||t.cards<=0||v.arr||v.dnf)return;
+    const now=performance.now();if(now-t.sabT<3000)return;t.sabT=now;t.cards--;
+    let why;if(v.mv&&G.clock>=v.mv.t0){v.mv.t1+=SAB_H;why=SABTXT[v.mv.m]}else if(v.mv){v.mv.t0+=SAB_H;v.mv.t1+=SAB_H;why=SABTXT.idle}else{v.pen+=SAB_H;why=SABTXT.idle}
+    log(`💣 <b>${TEAMS[ti].n}</b> i-a sabotat pe <b>${TEAMS[tg].n}</b> (+${SAB_H}h)`);
+    banner(`💣 ${TEAMS[ti].ic} ${TEAMS[ti].n} i-a sabotat pe ${TEAMS[tg].ic} ${TEAMS[tg].n}!`,`+${SAB_H} ore. ${why}`,'sab',3800);drawTrails();drawSide()}
+  function remaining(i){const t=G.T[i];if(t.arr)return -1;if(t.dnf)return 1e9;let h=0,pos=t.pos;if(t.mv){h=t.mv.t1-G.clock;pos=t.mv.to}
+    if(pos===dest())return h;const r=routes(pos,dest(),t.money,G.ev,1);return h+(r.length?r[0].h:40)}
+  function botSab(i){const t=G.T[i];if(t.cards<=0||G.clock<2||Math.random()>.15)return;
+    let best=-1,bv=1e18;G.T.forEach((x,j)=>{if(j===i||x.arr||x.dnf)return;const r=remaining(j);if(r<bv){bv=r;best=j}});
+    if(best>=0&&bv<remaining(i)+1)setTimeout(()=>sabotage(i,best),800+Math.random()*2500)}
+  function arrive(){const D=dest();let any=false;
+    G.T.forEach((t,i)=>{if(t.mv&&!t.arr&&t.mv.t1<=G.clock+1e-6){t.path.push(t.mv);t.pos=t.mv.to;t.mv=null;any=true;
+      if(t.pos===D){const r=G.T.filter(x=>x.arr).length+1;t.arr={t:G.clock,r};log(`🏁 <b>${TEAMS[i].n}</b> a ajuns în ${CITIES[D].n}! Locul ${r}.`);
+        if(r===1){G.cut=G.clock+6;banner(`🏁 ${TEAMS[i].ic} ${TEAMS[i].n} a ajuns primul!`,`Ceilalți mai au 6 ore (până la ${fmtT(G.cut)}).`,'',3800)}}}});
+    G.ev=G.ev.filter(a=>a.u>G.clock);
+    const left=G.T.filter(t=>!t.arr&&!t.dnf);
+    if(G.cut!==null&&G.clock>=G.cut-1e-6){left.forEach(t=>{t.dnf=true;if(t.mv)t.mv=null});return endMission()}
+    if(!left.length)return endMission();
+    drawTrails();startDecide()}
+  /* ---------- results ---------- */
+  function hideBan(){clearTimeout(banT);$('banner').classList.add('off')}
+  function endMission(){G.ph='mres';hideBan();const M=mis();const fin=G.T.map((t,i)=>i).filter(i=>G.T[i].arr).sort((a,b)=>G.T[a].arr.r-G.T[b].arr.r);
+    G.T.forEach(t=>t.mp=0);fin.forEach((i,k)=>G.T[i].mp=[3,2,1,0][k]||0);
+    let eco=[];if(fin.length){const mn=Math.min(...fin.map(i=>G.T[i].co2));eco=fin.filter(i=>G.T[i].co2===mn);if(eco.length===fin.length&&fin.length>1)eco=[];eco.forEach(i=>G.T[i].mp+=1)}
+    G.T.forEach(t=>t.pts+=t.mp);
+    const order=G.T.map((t,i)=>i).sort((a,b)=>{const x=G.T[a],y=G.T[b];return (x.arr?x.arr.r:9)-(y.arr?y.arr.r:9)});
+    ov.hidden=false;const last=G.mi>=MISSIONS.length-1;
+    ov.innerHTML=`<div class="card"><div class="hk">Rezultate · misiunea ${G.mi+1} din ${MISSIONS.length}</div><h1>${CI[M.a].n} → <span>${CI[M.b].n}</span></h1>
+    <div class="res"><div class="hd"><span></span><span>Echipa</span><span>Sosire</span><span>Bani rămași</span><span>CO₂</span><span style="text-align:right">Puncte</span></div>
+    ${order.map(i=>{const t=G.T[i],T=TEAMS[i];return `<div style="--c:${T.c}"><b>${t.arr?t.arr.r+'.':'⌛'}</b><b>${T.ic} ${T.n}${eco.includes(i)?' 🌱':''}</b><span>${t.arr?fmtT(t.arr.t):'n-a ajuns'}</span><span>${t.money} lei</span><span>${t.co2} kg</span><span class="p">+${t.mp}</span></div>`}).join('')}</div>
+    ${eco.length?`<p style="color:var(--soft);margin:-6px 0 14px">🌱 +1 punct pentru cea mai mică poluare (${G.T[eco[0]].co2} kg CO₂)</p>`:''}
+    <div class="fact">💡 ${esc(M.fact)}</div><div class="row" style="margin-top:20px"><button class="btn" id="goN">${last?'Clasamentul final 🏆':'Misiunea '+(G.mi+2)+' ▶'}</button><span id="cd" style="color:var(--soft)"></span></div></div>`;
+    let n=25;clearInterval(phT);phT=setInterval(()=>{if(G.paused)return;n--;const c=$('cd');if(c)c.textContent=`continuă singur în ${n} s`;if(n<=0){clearInterval(phT);nx()}},1000);
+    const nx=()=>{clearInterval(phT);if(last)showFinal();else{G.mi++;intro()}};$('goN').onclick=nx;drawToks();drawSide();pub(true)}
+  function showFinal(){G.ph='final';hideBan();const order=G.T.map((t,i)=>i).sort((a,b)=>G.T[b].pts-G.T[a].pts);G.rank=order;const top=G.T[order[0]].pts;const w=order.filter(i=>G.T[i].pts===top);
+    ov.hidden=false;ov.innerHTML=`<div class="card"><div class="hk">Final</div><h1>🏆 Câștigă: <span>${w.map(i=>TEAMS[i].ic+' '+TEAMS[i].n).join(' și ')}</span></h1>
+    <div class="res">${order.map((i,k)=>{const T=TEAMS[i];return `<div style="--c:${T.c};grid-template-columns:44px 1fr 120px"><b>${k+1}.</b><b>${T.ic} ${T.n}</b><span class="p">${G.T[i].pts} p</span></div>`}).join('')}</div>
+    <div class="row"><button class="btn" id="again">↻ Joc nou</button></div></div>`;
+    $('again').onclick=()=>{G.T.forEach(t=>t.pts=0);G.mi=0;showRules()};pub(true)}
+  /* ---------- loop ---------- */
+  let lastF=performance.now();
+  function frame(now){requestAnimationFrame(frame);const dt=Math.min(.1,(now-lastF)/1000);lastF=now;if(G.paused)return;
+    if(G.ph==='decide'){const left=Math.max(0,decEnd-now);$('dbar').firstElementChild.style.width=(left/(decTot*1000)*100)+'%';if(left<=0)endDecide()}
+    else if(G.ph==='run'){const n=nextT();G.clock=Math.min(n,G.clock+runSpeed*dt);$('clk').textContent=fmtT(G.clock);drawToks();if(G.clock>=n-1e-9){G.clock=n;arrive()}else{if(now-lastPub>900){drawSide();pub()}}}}
+  $('bPause').onclick=()=>{G.paused=!G.paused;if(!G.paused&&G.ph==='decide')decEnd+=0;$('bPause').textContent=G.paused?'▶ Continuă':'⏸ Pauză';pub(true)};
+  let pauseAt=0;$('bPause').addEventListener('click',()=>{if(G.paused)pauseAt=performance.now();else if(pauseAt){decEnd+=performance.now()-pauseAt;pauseAt=0}});
+  $('bSkip').onclick=()=>{if(G.ph==='decide')decEnd=performance.now();else if(G.ph==='run'){const n=nextT();if(isFinite(n))G.clock=n}};
+  window.__host={G,sabotage};
+  connect();showLobby();drawMarks();drawToks();requestAnimationFrame(frame);
+}
+
+boot();
+</script>
+</body>
+</html>
